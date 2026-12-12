@@ -132,6 +132,12 @@ class World:
                         chk.status == C.CHECK_PEER and c.tick > chk.deadlineTick):
                     if chk.status == C.CHECK_PEER:
                         done["peer_silent"] += 1
+                        if "second_peer" in c.fixes:     # v4: a keeper tries one more peer first
+                            out = c.invoke("ReassignPeer", h("keeper"), checkId=chk.checkId)
+                            if out.get("reassigned"):
+                                done["peer_reassigned"] += 1
+                                progressed = True
+                                continue
                     out = self.computors.vote_until_decided("AttestCheck", lambda ch=chk: (self.recompute(ch),),
                                                             checkId=chk.checkId)
                     if out.get("decided"):

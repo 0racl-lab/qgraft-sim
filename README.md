@@ -4,15 +4,15 @@ A stepped, end-to-end simulation of **[QGraft](https://github.com/0racl-lab/qgra
 
 It runs the whole system on one laptop, with no VPS, no GPU and no Qubic node: model listing, node operators, routing, chat sessions, signed receipts, settlement, peer checks, disputes, slashing, the fee split, evolution by miners, epoch payouts and governance. Every step checks its own results. Every step also checks that no QU is created or lost, and that the contract always holds what it owes.
 
-The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it found 10 issues in the contract and 3 in its routing defaults; see [Findings](#findings).
+The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. QGraft.h v4 fixes all but one; see [Findings](#findings).
 
 ```
-python3 run.py            # all 14 steps, about 40 seconds
+python3 run.py            # all 14 steps against QGraft.h v4, about 40 seconds
 python3 run.py --live     # also start real HTTP nodes on localhost (step 13)
-python3 run.py --fixed    # same run with the proposed contract fixes switched on
+python3 run.py --legacy   # the same run against v3, which reproduces every finding
 ```
 
-The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (contract as written) and [`reports/fixed/REPORT.md`](reports/fixed/REPORT.md) (with fixes).
+The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v4, current) and [`reports/legacy/REPORT.md`](reports/legacy/REPORT.md) (v3, before the fixes).
 
 ## Requirements
 
@@ -45,38 +45,40 @@ Run one step with `--step N`. Steps 1 to N−1 then run quietly first, because e
 
 ## Findings
 
-These came out of running the simulation against `QGraft.h` as written. Each F-finding has a proposed fix, implemented in the contract mirror behind a flag; `--fixed` switches them all on, and the run passes with them. The full wording and evidence are in the report.
+These came out of running the simulation against QGraft.h v3. Each fix is now in QGraft.h v4 and in the mirror, which keeps the v3 behaviour behind flags, so `--legacy` still shows every finding. The full wording and evidence are in the [v3 report](reports/legacy/REPORT.md).
 
-| # | Finding | Proposed fix |
+| # | Finding (v3) | Fix in v4 |
 |---|---|---|
 | F1 | `BEGIN_EPOCH` pays its ContentRead re-check fee from money the contract owes users and nodes | Pay it from the dividend or verifier pool, or skip it |
-| F2 | A node bonded at exactly the minimum is suspended by its first 1,000 QU penalty | Suspend below half of `minBond`, or bond with headroom |
+| F2 | A node bonded at exactly the minimum is suspended by its first 1,000 QU penalty | Suspend below half of `minBond` |
 | F3 | A lying peer's slash has no floor, so false disputes over cheap answers are cheap ways to load computors | Same floor as the server slash |
 | F4 | Four computors can block any quorum vote by filling all 4 candidate slots with junk first | Replace the weakest candidate when full |
-| F5 | `OpenSession` can send a user straight back to the node it just failed over from | Optional `excludeNode` input; later, heartbeats |
+| F5 | `OpenSession` can send a user straight back to the node it just failed over from | `excludeNode` input (heartbeats later) |
 | F6 | A suspended node can never exit, so the rest of its bond is locked forever | Allow exit from `SUSPENDED` |
 | F7 | After the first epoch, `AttestEvolution` can't judge new submissions (ids restart at 0, the vote key doesn't), so evolution stalls and cheaters get deposits back | Key the vote by epoch and submission |
-| F8 | Computors earn under 1 QU per attestation at these fee levels, so checks are effectively unpaid | Pay per decided check, cap attestations, or set a minimum check fee |
+| F8 | Computors earn under 1 QU per attestation at these fee levels, so checks are effectively unpaid | **Still open** (economics, not code): pay per decided check, cap attestations, or set a minimum check fee |
 | F9 | A proposal whose shards never verify keeps its 1 billion QU deposit forever | Let the proposer withdraw after two epochs |
 | F10 | `ExitNode` pays the bond to the node's hot key, not to the operator who paid it | Return bonds to the operator |
-| R1 | 16 sessions per node is too many for a 4-slot node: p95 time to first token is 18 s, against 3 s at 6 sessions | Default `maxSessions` to about 1.5 × slots |
-| R2 | On today's Guardians layout (one operator with 45% of nodes), the 25% cap pushes load onto fewer machines | Keep the cap, but tune it as operators diversify |
-| R3 | Offline nodes stay eligible as peers, so missed peer checks become full computor votes (about 500 transactions each) | Pick a second peer first; penalise silent peers; heartbeats |
+| R1 | 16 sessions per node is too many for a 4-slot node: p95 time to first token is 18 s, against 3 s at 6 sessions | Default `maxSessions` 6 |
+| R2 | On today's Guardians layout (one operator with 45% of nodes), the 25% cap pushes load onto fewer machines | No code change; with R1 fixed the cost disappears in the v4 run. Tune the cap by vote as operators diversify |
+| R3 | Offline nodes stay eligible as peers, so missed peer checks become full computor votes (about 500 transactions each) | `ReassignPeer`: the silent peer pays minFee and one more peer is tried first |
 
-## Scale results (from the last run)
+## Scale results (from the last runs)
 
-The node profile is assumed: a Bob-class 4-core CPU running a 2B ternary model, giving 4 parallel slots × 12.5 tokens/s = 50 tokens/s per node. Users arrive at about 60% of capacity.
+The node profile is assumed: a Bob-class 4-core CPU running a 2B ternary model, giving 4 parallel slots × 12.5 tokens/s = 50 tokens/s per node. Users arrive at about 60% of capacity; 3% of nodes fail and 2% cheat.
 
-| Nodes | Delivered tok/s | First token p50 / p95 | Failover p50 | User+node tx per 1,000 replies | Wall time |
+| Nodes | First token p95: v3 → v4 | Computor tx per 1,000 replies: v3 → v4 | User+node tx per 1,000 replies | Failover p50 | Wall time |
 |---|---|---|---|---|---|
-| 66 (today's Guardians network) | ~1,600 | 0.35 s / 18 s | 10.4 s (incl. a 10 s timeout) | ~860 | <1 s |
-| 300 | ~6,900 | 0.35 s / 8 s | 10.4 s | ~900 | ~3 s |
-| 600 | ~13,800 | 0.35 s / 8 s | 10.4 s | ~900 | ~7 s |
+| 66 (today's Guardians network) | 18.2 s → **3.2 s** | 1,480 → **452** | ~890 | 10.4 s (incl. a 10 s timeout) | <1 s |
+| 300 | 8.1 s → **2.3 s** | 2,252 → **549** | ~900 | 10.4 s | ~3 s |
+| 600 | 8.4 s → **2.3 s** | 2,544 → **676** | ~900 | 10.4 s | ~7 s |
+
+Throughput is the same in both versions (about 1,600, 6,900 and 13,800 tokens/s delivered; the median first token arrives in 0.35 s).
 
 What the numbers say:
 - **The chain carries money and proofs, not chat.** About 0.9 transactions per reply, mostly session open and close, settlements, reveals and peer checks. Larger batches and longer sessions bring this down.
-- **The tail latency comes from routing, not raw capacity.** Sessions stay on their node, so per-node session limits matter more than total throughput (R1).
-- **Computor load is driven by disputes and silent peers** (R3, F8).
+- **The tail latency comes from routing, not raw capacity.** Sessions stay on their node, so the per-node session limit (R1) matters more than total throughput.
+- **Computor load comes from disputes and silent peers.** Trying a second peer (R3) cut it by about three quarters. What computors earn for that work (F8) is still open.
 
 ## Backends
 
@@ -90,7 +92,7 @@ With `openai`, every node in the simulation calls the same server. Checks that c
 
 ## How the mirror maps to QGraft.h
 
-All 22 public procedures are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion` and `AttestEvolution`. The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
+All 24 public procedures of v4 are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion`, `AttestEvolution`, `ReassignPeer` and `WithdrawProposal`. The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
 
 Some parts are stand-ins:
 - **Hashing:** `K12` is SHA3-256 over the same fields in the same order.
@@ -103,7 +105,7 @@ Some parts are stand-ins:
 
 ```
 run.py                  command line
-qgsim/contract.py       the QGraft.h mirror (+ proposed fixes behind flags)
+qgsim/contract.py       the QGraft.h v4 mirror (v3 behaviour behind flags, for --legacy)
 qgsim/ledger.py         QU balances, transfers, burns, conservation check
 qgsim/oracles.py        ContentRead / HttpRead stand-ins
 qgsim/agents.py         nodes, users, computors, miners (with planted cheaters)
@@ -125,7 +127,7 @@ reports/                the last run's reports
 python3 -m unittest discover -s tests
 ```
 
-The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs in both modes. CI runs them, and a full simulation, on every push.
+The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs against v3 (every finding appears) and v4 (they're gone). CI runs them, and a full simulation, on every push.
 
 ## Not covered yet
 

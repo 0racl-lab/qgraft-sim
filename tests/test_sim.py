@@ -13,8 +13,7 @@ from qgsim.world import World                                  # noqa: E402
 from qgsim.steps import run_steps                              # noqa: E402
 from qgsim.backends import TernaryBackend                      # noqa: E402
 
-ALL_FIXES = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key",
-             "suspend_half", "peer_slash_floor", "withdraw_stuck", "bond_to_operator")
+from qgsim.contract import CURRENT as ALL_FIXES                # noqa: E402
 
 
 class TestCrypto(unittest.TestCase):
@@ -114,14 +113,14 @@ class TestEndToEnd(unittest.TestCase):
                "scale": [66], "minutes": 4}
         return run_steps(cfg)
 
-    def test_faithful_run_passes_and_reports_findings(self):
+    def test_legacy_v3_run_passes_and_reports_findings(self):
         ctx = self._run(())
         failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
         self.assertEqual(failed, [])
         for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
             self.assertIn(fid, ctx.findings)
 
-    def test_fixed_run_passes_and_clears_contract_findings(self):
+    def test_current_v4_run_passes_and_clears_contract_findings(self):
         ctx = self._run(ALL_FIXES)
         failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
         self.assertEqual(failed, [])

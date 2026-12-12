@@ -7,6 +7,7 @@ import sys
 
 from qgsim.steps import run_steps, STEP_MODULES
 from qgsim import report
+from qgsim.contract import CURRENT
 
 
 def main():
@@ -15,7 +16,8 @@ def main():
     ap.add_argument("--upto", type=int, help="run steps 1..N")
     ap.add_argument("--backend", default="fake", choices=["fake", "openai"],
                     help="what answers for the 2B stand-in (openai = any OpenAI-compatible server)")
-    ap.add_argument("--fixed", action="store_true", help="switch on the proposed contract fixes")
+    ap.add_argument("--legacy", action="store_true",
+                    help="simulate QGraft.h v3, before the fixes (reproduces the findings)")
     ap.add_argument("--scale", default="66,300,600", help="network sizes for step 12")
     ap.add_argument("--minutes", type=float, default=10, help="simulated minutes per scale run")
     ap.add_argument("--live", action="store_true", help="run step 13: real HTTP nodes on localhost")
@@ -25,8 +27,7 @@ def main():
     ap.add_argument("--out", default="reports")
     args = ap.parse_args()
 
-    fixes = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key",
-             "suspend_half", "peer_slash_floor", "withdraw_stuck", "bond_to_operator") if args.fixed else ()
+    fixes = () if args.legacy else CURRENT
     config = {"backend": args.backend, "fixes": fixes, "seed": args.seed, "live": args.live,
               "live_nodes": args.live_nodes, "quick": args.quick, "minutes": args.minutes,
               "scale": [int(x) for x in args.scale.split(",") if x]}

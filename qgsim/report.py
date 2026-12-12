@@ -43,13 +43,13 @@ def write(ctx, out_dir):
     passed = sum(ok for r in ctx.results for _, ok, _ in r.checks)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     L = ["# QGraft simulation report", "",
-         f"Run {now}. Backend for the 2B stand-in: `{cfg.get('backend')}`. "
-         f"Proposed fixes: {', '.join(cfg.get('fixes') or []) or 'off (behaves exactly like QGraft.h)'}.", "",
+         f"Run {now}. Contract: **{'QGraft.h v4 (current)' if len(cfg.get('fixes') or ()) >= 11 else 'QGraft.h v3 (legacy, before the fixes)' if not cfg.get('fixes') else 'v3 + ' + ', '.join(cfg['fixes'])}**. "
+         f"Backend for the 2B stand-in: `{cfg.get('backend')}`.", "",
          f"**{passed}/{total} checks passed. {len(ctx.findings)} findings.**", ""]
     if ctx.findings:
         L += ["## Findings", "",
               "Issues the simulation surfaced in `contracts/QGraft.h` (F) and in routing defaults (R). "
-              "Run with `--fixed` to see each proposed fix in action.", ""]
+              "In a v3 (`--legacy`) run these are the issues that v4 fixes; in a v4 run only the open ones remain.", ""]
         for fid, f in sorted(ctx.findings.items(), key=_fkey):
             L += [f"### {fid}. {f['title']}", "", f"Found in step {f['step']:02d}. {f['detail']}", "",
                   f"**Proposed fix:** {f['fix']}", ""]

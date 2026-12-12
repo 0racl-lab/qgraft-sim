@@ -40,6 +40,9 @@ def run(ctx):
     w.run_duties()
     w.advance(61)
     done = w.run_duties()
+    if "second_peer" in c.fixes:                     # v4 tries a second (also silent) peer first
+        w.advance(61)
+        done.update(w.run_duties())
     for n in hosts:
         n.b["peer"] = "honest"
     ctx.check("computors attested checks this epoch", c.totalAttests > 0, f"{c.totalAttests} attestations, {dict(done)}")

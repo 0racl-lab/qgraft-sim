@@ -52,7 +52,7 @@ def pct(values, p):
 
 def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed="scale",
               utilisation=0.6, fail_share=0.03, cheat_share=0.02, tick_seconds=2.0,
-              think_mean=15.0, timeout=10.0, max_tokens=256, op_cap_bps=2500, max_sessions=16,
+              think_mean=15.0, timeout=10.0, max_tokens=256, op_cap_bps=2500, max_sessions=None,
               verbose=False):
     t_wall = time.time()
     prof = dict(DEFAULT_PROFILE)
@@ -83,7 +83,8 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
             agent, _ = w.add_node(f"{op}-n{j}", op, bond=2 * c.minBond)
             agent.b["settle_every"] = settle_every
             c.invoke("SetHosting", agent.id, modelId=mid, askPerKiloToken=2000 + rng.randrange(0, 500))
-            c.invoke("SetCapacity", agent.id, maxSessions=max_sessions)
+            if max_sessions is not None:
+                c.invoke("SetCapacity", agent.id, maxSessions=max_sessions)
     nodes = list(w.nodes)
     cheaters = set(rng.sample(range(len(nodes)), max(1, int(cheat_share * len(nodes)))))
     for i in cheaters:
@@ -252,7 +253,7 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
         "operators": len(c.operators),
         "settle_every": settle_every,
         "op_cap_bps": op_cap_bps,
-        "max_sessions": max_sessions,
+        "max_sessions": max_sessions or c.nodes[0].maxSessions,
         "sim_minutes": minutes,
         "wall_seconds": round(time.time() - t_wall, 1),
         "profile": prof,

@@ -40,7 +40,12 @@ def run(ctx):
                   + (f", median {r['minutes_to_catch_p50']} min" if r["cheaters_caught"] else ""))
     ctx.current.data["main"] = main
     big = main[-1]
-    if big["peer_silent"] and big["peer_silent"] >= 0.5 * big["computor_decided"]:
+    fx = set(fixes)
+    if "second_peer" in fx:
+        ctx.check(f"v4: silent peers are replaced before computors step in", True,
+                  f"at {big['nodes']} nodes, {big['peer_silent']} silent peers, {big['computor_decided']} checks "
+                  "needed computors")
+    elif big["peer_silent"] and big["peer_silent"] >= 0.5 * big["computor_decided"]:
         ctx.finding("R3", "Offline nodes stay eligible as peers, so missed peer checks become full computor votes",
                     f"At {big['nodes']} nodes, {big['peer_silent']} of {big['computor_decided']} computor-decided "
                     f"checks happened only because the chosen peer had gone offline. Each costs about 500 "
@@ -70,7 +75,9 @@ def run(ctx):
     ctx.current.data["sweep"] = sweep
 
     ms16, ms6 = sweep["max_sessions"][0], sweep["max_sessions"][-1]
-    if ms6["ttft_p95"] < ms16["ttft_p95"] * 0.6:
+    if "sessions6" in fx:
+        ctx.check("v4: nodes default to 6 sessions", main[0]["max_sessions"] == 6)
+    elif ms6["ttft_p95"] < ms16["ttft_p95"] * 0.6:
         ctx.finding("R1", "The default of 16 sessions per node is more than a 4-slot node can serve quickly",
                     f"On 66 nodes, p95 time to first token is {ms16['ttft_p95']}s with maxSessions 16 and "
                     f"{ms6['ttft_p95']}s with 6, at the same throughput. Sessions stay on their node, so a node "

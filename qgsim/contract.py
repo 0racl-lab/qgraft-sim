@@ -190,6 +190,7 @@ class Check:
     deadlineTick: int = 0
     checkReward: int = 0
     peerCommit: bytes = ZERO
+    peerTries: int = 0
 
 
 @dataclass
@@ -244,7 +245,7 @@ class QGraft:
 
     def __init__(self, ledger, computor_ids, oracles, shareholders=None, entropy_seed=b"qgsim", fixes=()):
         self.ledger = ledger
-        # proposed fixes for issues the simulation found (off = behave exactly like QGraft.h):
+        # Fixes for issues this simulation found. All on = QGraft.h v4 (current); all off = v3 (legacy).
         #   recheck_fee   pay BEGIN_EPOCH's ContentRead fee from the dividend/verifier pools
         #   vote_evict    when all vote candidates are taken, replace the weakest, oldest one
         #   exit_suspended let a suspended node start exiting and recover what's left of its bond
@@ -254,6 +255,8 @@ class QGraft:
         #   peer_slash_floor a lying peer's slash has the same floor as a wrong server's
         #   withdraw_stuck WithdrawProposal: proposer recovers the deposit of a model that never went live
         #   bond_to_operator ExitNode returns the bond to the operator that paid it, not the node's hot key
+        #   sessions6     default maxSessions per node 6 instead of 16 (R1)
+        #   second_peer   ReassignPeer: a silent peer pays minFee and one more peer is tried (R3)
         self.fixes = set(fixes)
         self.recheck_fees = 0
         self.computor_ids = list(computor_ids)
@@ -467,6 +470,7 @@ class QGraft:
         if peer is not None:
             c.status = CHECK_PEER
             c.checkerIndex = peer
+            c.peerTries = 1
             c.deadlineTick = self.tick + PEER_WINDOW_TICKS
             if heldReward > 0:
                 c.checkReward = heldReward
@@ -586,7 +590,8 @@ class QGraft:
             self._refund_all()
             return
         opi = self.operatorByKey[self._inv]
-        n = Node(key, opi, self._reward, self.newNodeCheckBps)
+        n = Node(key, opi, self._reward, self.newNodeCheckBps,
+                 maxSessions=6 if "sessions6" in self.fixes else DEFAULT_MAX_SESSIONS_PER_NODE)
         o["nodeIndex"] = len(self.nodes)
         self.nodes.append(n)
         self.nodeByOwner[key] = o["nodeIndex"]
@@ -952,6 +957,10 @@ class QGraft:
             o["returnCode"] = ERR_NOT_FOUND
             return
         if c.status == CHECK_PEER and self.tick > c.deadlineTick:
+            if "second_peer" in self.fixes:             # v4: the silent peer pays minFee
+                sl = self._slash(c.checkerIndex, self.minFee)
+                self._burn(sl)
+                self.totalBurned += sl
             self.verifierPool += c.checkReward          # silent peer: computors take over
             c.checkReward = 0
             c.status = CHECK_COMPUTORS
@@ -993,6 +1002,31 @@ class QGraft:
         if c.checkReward > 0:
             self.verifierPool += c.checkReward
             c.checkReward = 0
+
+    def ReassignPeer(self, i, o):
+        """v4 (R3): after a peer misses its window, it pays minFee and one more peer is tried."""
+        self._refund_all()
+        c = self.checks.get(i["checkId"])
+        if "second_peer" not in self.fixes or c is None or c.status != CHECK_PEER or self.tick <= c.deadlineTick:
+            o["returnCode"] = ERR_WRONG_STATE
+            return
+        sl = self._slash(c.checkerIndex, self.minFee)
+        self._burn(sl)
+        self.totalBurned += sl
+        peer = None
+        if c.peerTries < 2:
+            peer = self._pick_node(c.modelId, 2 ** 63 - 1, exclude=c.checkerIndex,
+                                   excludeOperator=self.nodes[c.serverIndex].operatorIndex, salt=c.checkId ^ 0x5EED2)
+        o["reassigned"] = peer is not None
+        if peer is not None:
+            c.checkerIndex = peer
+            c.peerTries += 1
+            c.deadlineTick = self.tick + PEER_WINDOW_TICKS
+        else:
+            self.verifierPool += c.checkReward
+            c.checkReward = 0
+            c.status = CHECK_COMPUTORS
+            c.deadlineTick = self.tick + CHECK_WINDOW_TICKS
 
     # ---------------------------------------------------------------- evolution
     def CommitHiddenTests(self, i, o):
@@ -1247,3 +1281,8 @@ class QGraft:
             self.royaltyBps = val
             return True
         return False
+
+
+# QGraft.h v4 = every fix on; v3 (legacy) = none
+CURRENT = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key", "suspend_half",
+           "peer_slash_floor", "withdraw_stuck", "bond_to_operator", "sessions6", "second_peer")

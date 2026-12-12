@@ -110,11 +110,22 @@ def run(ctx):
     w.run_duties()
     chks = _checks_for(c, erin.session)
     ctx.check("check waits for the silent peer", chks and all(ch.status == C.CHECK_PEER for ch in chks))
+    first_peer = chks[0].checkerIndex
+    bond0 = c.nodes[first_peer].bond
     w.advance(61)
     done = w.run_duties()
-    ctx.check("after the 60-tick window computors take over and verify", all(ch.status == C.CHECK_VERIFIED for ch in chks),
-              dict(done))
-    ctx.note("silent peers aren't penalised yet (TODO in QGraft.h); their reward goes back to the verifier pool")
+    if "second_peer" in c.fixes:
+        ctx.check("v4: after the 60-tick window a second peer is tried, never the server's operator",
+                  done.get("peer_reassigned", 0) >= 1 and all(ch.checkerIndex != first_peer for ch in chks)
+                  and all(c.nodes[ch.checkerIndex].operatorIndex != c.nodes[ch.serverIndex].operatorIndex for ch in chks),
+                  dict(done))
+        ctx.check("v4: the silent peer pays minFee", bond0 - c.nodes[first_peer].bond >= c.minFee)
+        w.advance(61)
+        done = w.run_duties()
+    ctx.check("once peers have gone quiet, computors take over and verify",
+              all(ch.status == C.CHECK_VERIFIED for ch in chks), dict(done))
+    if "second_peer" not in c.fixes:
+        ctx.note("v3: silent peers aren't penalised (a TODO); their reward goes back to the verifier pool")
     for n in liars:
         n.b["peer"] = "honest"
     erin.close()

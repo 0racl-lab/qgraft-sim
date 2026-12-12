@@ -21,6 +21,8 @@ def run(ctx):
               f"node {c.nodeBps/100:.0f}%, verifiers {c.verifierBps/100:.0f}%, royalty {c.royaltyBps/100:.0f}%")
     ctx.note("IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.")
     ctx.check("contract starts with 0 QU", w.ledger.balance(c.ADDRESS) == 0)
-    if c.fixes:
-        ctx.note(f"proposed fixes switched on: {', '.join(sorted(c.fixes))}")
+    from qgsim.contract import CURRENT
+    ctx.note("contract: QGraft.h v4 (current)" if set(CURRENT) <= c.fixes else
+             "contract: QGraft.h v3 (legacy, before the fixes)" if not c.fixes else
+             f"contract: v3 plus fixes {', '.join(sorted(c.fixes))}")
     ctx.invariants()
