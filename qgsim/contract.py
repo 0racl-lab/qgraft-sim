@@ -260,11 +260,13 @@ class QGraft:
         #   sessions6     default maxSessions per node 6 instead of 16 (R1)
         #   second_peer   ReassignPeer: a silent peer pays minFee and one more peer is tried (R3)
         #   oracle_optional v5: ContentRead/HttpRead off until voted on; computors attest shards
+        #   sampled_shards v6: one assigned shard per computor per epoch (ReportShard), tallied at END_EPOCH
         self.fixes = set(fixes)
         self.recheck_fees = 0
         self.recheck_skipped = 0
         self.contentReadEnabled = "oracle_optional" not in self.fixes    # v3/v4 assume both oracles live
         self.httpReadEnabled = "oracle_optional" not in self.fixes
+        self.shardOk, self.shardMissing, self.shardReported = {}, {}, set()
         self.computor_ids = list(computor_ids)
         self.oracles = oracles
         oracles.contract = self
@@ -1017,7 +1019,7 @@ class QGraft:
         if not self._is_computor(i["computorIndex"], self._inv):
             o["returnCode"] = ERR_NOT_COMPUTOR
             return
-        if self.contentReadEnabled or i["modelId"] >= len(self.models):
+        if self.contentReadEnabled or "sampled_shards" in self.fixes or i["modelId"] >= len(self.models):
             o["returnCode"] = ERR_WRONG_STATE
             return
         m = self.models[i["modelId"]]
@@ -1038,6 +1040,69 @@ class QGraft:
                 m.status = MODEL_CANDIDATE
         elif m.status == MODEL_ACTIVE and m.failedChecks < 255:
             m.failedChecks += 1
+
+    def _shard_total(self):
+        return sum(m.shardCount for m in self.models if m.status in (MODEL_VERIFYING, MODEL_ACTIVE))
+
+    def shard_assignment(self, cidx):
+        """v6 GetShardAssignment: computor c checks shard (c + epoch offset) mod total this epoch."""
+        total = self._shard_total()
+        if total == 0 or cidx >= COMPUTORS:
+            return None
+        target = (int.from_bytes(h("shard-offset", self.epoch, 0x5A4D5A4D)[:8], "little") + cidx) % total
+        for k, m in enumerate(self.models):
+            if m.status not in (MODEL_VERIFYING, MODEL_ACTIVE):
+                continue
+            if target < m.shardCount:
+                return k, target, m.shardSha256[target]
+            target -= m.shardCount
+        return None
+
+    def ReportShard(self, i, o):
+        self._refund_all()
+        c = i["computorIndex"]
+        if not self._is_computor(c, self._inv):
+            o["returnCode"] = ERR_NOT_COMPUTOR
+            return
+        if "sampled_shards" not in self.fixes or self.contentReadEnabled:
+            o["returnCode"] = ERR_WRONG_STATE
+            return
+        if c in self.shardReported:
+            o["returnCode"] = ERR_ALREADY_VOTED
+            return
+        a = self.shard_assignment(c)
+        if a is None:
+            o["returnCode"] = ERR_WRONG_STATE
+            return
+        key = (a[0], a[1])
+        book = self.shardOk if i["available"] else self.shardMissing
+        book[key] = book.get(key, 0) + 1
+        self.shardReported.add(c)
+        self.attestCount[c] += 1
+        self.totalAttests += 1
+        o["modelId"], o["shard"] = key
+
+    def _tally_shards(self):
+        total = self._shard_total()
+        need = max(1, min(3, COMPUTORS // total)) if total else 1
+        out = {}
+        for k, m in enumerate(self.models):
+            if m.status not in (MODEL_VERIFYING, MODEL_ACTIVE):
+                continue
+            ok = [self.shardOk.get((k, j), 0) for j in range(m.shardCount)]
+            miss = [self.shardMissing.get((k, j), 0) for j in range(m.shardCount)]
+            any_missing = any(ms > o_ and ms >= 2 for o_, ms in zip(ok, miss))
+            all_ok = all(o_ >= need for o_ in ok)
+            if m.status == MODEL_VERIFYING and all_ok and not any_missing:
+                m.status = MODEL_CANDIDATE
+                m.shardsVerified = (1 << m.shardCount) - 1
+            elif m.status == MODEL_ACTIVE and any_missing and m.failedChecks < 255:
+                m.failedChecks += 1
+            elif m.status == MODEL_ACTIVE and all_ok and not any_missing:
+                m.failedChecks = 0
+            out[k] = {"min_checkers": min(ok) if ok else 0, "missing": any_missing}
+        self.shardOk, self.shardMissing, self.shardReported = {}, {}, set()
+        self.last_tally = out
 
     def ReassignPeer(self, i, o):
         """v4 (R3): after a peer misses its window, it pays minFee and one more peer is tried."""
@@ -1194,6 +1259,9 @@ class QGraft:
 
     def END_EPOCH(self):
         report = {"grafted": [], "royalties": 0, "verifierPaid": 0, "dividends": 0, "applied": []}
+        # 0. v6: tally this epoch's sampled shard reports
+        if "sampled_shards" in self.fixes and not self.contentReadEnabled:
+            self._tally_shards()
         # 1. accepted shareholder proposals
         for variable, value, accepted in self.proposals:
             if not accepted:
@@ -1326,8 +1394,8 @@ class QGraft:
 # Contract versions: v3 = before the simulation's fixes, v4 = fixes, v5 = fixes + optional oracles
 V4 = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key", "suspend_half",
       "peer_slash_floor", "withdraw_stuck", "bond_to_operator", "sessions6", "second_peer")
-VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",)}
-CURRENT = VERSIONS["v5"]
+VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",), "v6": V4 + ("oracle_optional", "sampled_shards")}
+CURRENT = VERSIONS["v6"]
 
 
 def version_of(fixes):

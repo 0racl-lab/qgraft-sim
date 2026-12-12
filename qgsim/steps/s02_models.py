@@ -68,7 +68,24 @@ def run(ctx):
     ctx.check("underpaid proposal refused", underpaid["returnCode"] == C.ERR_PAYMENT)
 
     w.advance(3)                                  # oracle replies arrive
-    if not oracle:                                # v5: computors download every shard and vote
+    if not oracle and "sampled_shards" in c.fixes:  # v6: one assigned shard per computor, tallied at epoch end
+        sent = w.report_shards()
+        total = c._shard_total()
+        w.end_epoch()
+        t = c.last_tally
+        ctx.check(f"{sent} computors each checked one assigned shard ({total} shards in all)",
+                  sent == C.COMPUTORS and t[out0["modelId"]]["min_checkers"] >= 3 and t[out1["modelId"]]["min_checkers"] >= 3,
+                  f"each shard of the two real models confirmed by at least "
+                  f"{min(t[out0['modelId']]['min_checkers'], t[out1['modelId']]['min_checkers'])} computors")
+        ctx.check("epoch-end tally: the oversized and the missing shard are flagged; both stay VERIFYING",
+                  t[out2["modelId"]]["missing"] and t[out3["modelId"]]["missing"])
+        per = w.metrics["shard_max_per_computor"]
+        ctx.check("no computor downloads more than one shard (<= 64 MiB) per epoch", per <= C.SHARD_MAX_SIZE,
+                  f"max {per / 2**20:.0f} MiB per computor, {w.metrics['shard_bytes'] / 2**30:.1f} GiB across the network")
+        whole = sum(min(w.oracles.files.get(x, 0), C.SHARD_MAX_SIZE) for x in shards1) * C.QUORUM
+        ctx.note(f"for comparison, v5's whole-model vote moves about {whole / 2**30:.0f} GiB for the 2B model alone")
+        ctx.shared["shard_gib_v6"] = w.metrics["shard_bytes"] / 2**30
+    elif not oracle:                              # v5: computors download every shard and vote
         verdicts = {k: w.attest_shards(o["modelId"]).get("available") for k, o in
                     (("tern", out0), ("big", out1), ("oversized", out2), ("missing", out3))}
         ctx.check("451 computors attest both models' shards download and match",

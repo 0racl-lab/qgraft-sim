@@ -22,7 +22,8 @@ def run(ctx):
     ctx.note("IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.")
     ctx.check("contract starts with 0 QU", w.ledger.balance(c.ADDRESS) == 0)
     from qgsim.contract import version_of
-    labels = {"v5": "QGraft.h v5 (current: v4 fixes + optional oracles)", "v4": "QGraft.h v4 (fixes, oracles required)",
+    labels = {"v6": "QGraft.h v6 (current: fixes, optional oracles, sampled shard checks)",
+              "v5": "QGraft.h v5 (fixes + optional oracles)", "v4": "QGraft.h v4 (fixes, oracles required)",
               "v3": "QGraft.h v3 (before the fixes)"}
     v = version_of(c.fixes)
     ctx.note("contract: " + labels.get(v, f"custom fixes {', '.join(sorted(c.fixes))}"))

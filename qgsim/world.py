@@ -92,8 +92,42 @@ class World:
         return all(self.oracles.files.get(sha, C.SHARD_MAX_SIZE + 1) <= C.SHARD_MAX_SIZE for sha in m.shardSha256)
 
     def attest_shards(self, model_id):
-        return self.computors.vote_until_decided("AttestShards", lambda: (b"", self.shards_available(model_id)),
-                                                 modelId=model_id)
+        """v5: computors each download the whole model and vote until 451 agree."""
+        m = self.contract.models[model_id]
+        size = sum(min(self.oracles.files.get(sha, 0), C.SHARD_MAX_SIZE) for sha in m.shardSha256)
+        tx0 = self.computors.tx
+        out = self.computors.vote_until_decided("AttestShards", lambda: (b"", self.shards_available(model_id)),
+                                                modelId=model_id)
+        self.metrics["shard_bytes"] += size * (self.computors.tx - tx0)
+        self.metrics["shard_max_per_computor"] = max(self.metrics["shard_max_per_computor"], size)
+        return out
+
+    def report_shards(self):
+        """v6: every computor checks only the shard it is assigned this epoch, then reports it."""
+        c = self.contract
+        sent = 0
+        for idx in range(C.COMPUTORS):
+            a = c.shard_assignment(idx)
+            if a is None:
+                break
+            size = self.oracles.files.get(a[2])
+            ok = size is not None and size <= C.SHARD_MAX_SIZE
+            if idx in self.computors.faulty:
+                ok = self.computors.rng.random() < 0.5
+            got = min(size or 0, C.SHARD_MAX_SIZE)
+            self.metrics["shard_bytes"] += got
+            self.metrics["shard_max_per_computor"] = max(self.metrics["shard_max_per_computor"], got)
+            if c.invoke("ReportShard", self.computors.ids[idx], computorIndex=idx, available=ok)["returnCode"] == C.OK:
+                sent += 1
+        self.computors.tx += sent
+        return sent
+
+    def confirm_shards(self, model_id=None):
+        """Whichever no-oracle check this contract version uses. v6 needs an epoch end to tally."""
+        if "sampled_shards" in self.contract.fixes:
+            self.report_shards()
+            return None
+        return self.attest_shards(model_id)
 
     # ---------------------------------------------------------------- re-running an answer
     def recompute(self, check):

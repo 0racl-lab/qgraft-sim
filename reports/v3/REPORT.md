@@ -1,6 +1,6 @@
 # QGraft simulation report
 
-Run 2026-12-12 12:16 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
+Run 2026-12-12 12:42 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
 
 **198/198 checks passed. 13 findings.**
 
@@ -189,7 +189,7 @@ _22/22 checks, 0.0s_
 
 ### Step 05. Sessions and routing: random nodes, operator cap, signed receipts, batch settlement
 
-_17/17 checks, 0.5s_
+_17/17 checks, 0.7s_
 
 - ✅ user-00 got a session
 - ✅ all 24 sessions opened
@@ -280,7 +280,7 @@ _17/17 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_28/28 checks, 18.8s_
+_28/28 checks, 17.5s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
@@ -348,7 +348,7 @@ _11/11 checks, 0.2s_
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5277 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.02s = 4612 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -356,7 +356,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_16/16 checks, 13.6s_
+_16/16 checks, 13.3s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,456 replies
@@ -376,8 +376,8 @@ _16/16 checks, 13.6s_
 - ✅ bigger settlement batches cut on-chain transactions — 1216 -> 733 per 1,000 replies
 
   - 66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall
-  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2252 computor tx per 1,000 replies, 2.7s wall
-  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 6.8s wall
+  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2252 computor tx per 1,000 replies, 2.5s wall
+  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 6.6s wall
   - maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s
   - maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -393,8 +393,8 @@ _16/16 checks, 13.6s_
 | Nodes | Operators | Delivered tok/s | Capacity tok/s | First token p50 / p95 / p99 | Reply p95 | Failovers (p50) | Cheaters caught | User+node tx / 1k replies | Computor tx / 1k replies | Wall time |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 66 | 33 | 1,599 | 3,300 | 0.35s / 18.23s / 27.14s | 31.5s | 7/7 (10.4s) | 1/1 | 860 | 1480 | 0.4s |
-| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2252 | 2.7s |
-| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2544 | 6.8s |
+| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2252 | 2.5s |
+| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2544 | 6.6s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -413,15 +413,15 @@ Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed
 
 ### Step 13. Live: real HTTP nodes on this machine, one killed mid-chat
 
-_5/5 checks, 2.1s_
+_5/5 checks, 2.2s_
 
-- ✅ 4 HTTP nodes listening on localhost — 44043, 43435, 46661, 46185
-- ✅ user failed over to another live node and got its answer — 5 ms including the refused connection
+- ✅ 4 HTTP nodes listening on localhost — 33533, 45445, 34779, 44061
+- ✅ user failed over to another live node and got its answer — 7 ms including the refused connection
 - ✅ all 30 messages answered over HTTP
 - ✅ samples from live sessions revealed and checked — {'revealed': 13, 'peer_agreed': 9, 'peer_silent': 4, 'server_right': 4}
 - ✅ QU conserved in the live run
 
-  - per-message round trip incl. signing: p50 4 ms, p95 8 ms (ternary backend)
+  - per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)
 
 ### Step 14. Audit: every QU accounted for
 

@@ -120,8 +120,8 @@ class TestEndToEnd(unittest.TestCase):
         for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
             self.assertIn(fid, ctx.findings)
 
-    def test_v4_and_v5_runs_pass_and_clear_contract_findings(self):
-        for v in ("v4", "v5"):
+    def test_v4_v5_v6_runs_pass_and_clear_contract_findings(self):
+        for v in ("v4", "v5", "v6"):
             ctx = self._run(VERSIONS[v])
             failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
             self.assertEqual(failed, [], v)

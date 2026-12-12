@@ -4,15 +4,15 @@ A stepped, end-to-end simulation of **[QGraft](https://github.com/0racl-lab/qgra
 
 It runs the whole system on one laptop, with no VPS, no GPU and no Qubic node: model listing, node operators, routing, chat sessions, signed receipts, settlement, peer checks, disputes, slashing, the fee split, evolution by miners, epoch payouts and governance. Every step checks its own results. Every step also checks that no QU is created or lost, and that the contract always holds what it owes.
 
-The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. v4 fixes all but one. v5, the current version, also makes the two proposed oracles optional; see [Findings](#findings) and [Contract versions](#contract-versions).
+The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. v4 fixes all but one. v5 made the two proposed oracles optional, and v6, the current version, checks model files by sampling; see [Findings](#findings) and [Contract versions](#contract-versions).
 
 ```
-python3 run.py                  # all 14 steps against QGraft.h v5, about 40 seconds
+python3 run.py                  # all 14 steps against QGraft.h v6, about 40 seconds
 python3 run.py --live           # also start real HTTP nodes on localhost (step 13)
 python3 run.py --contract v3    # the same run against v3, which reproduces every finding (also --legacy)
 ```
 
-The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v5, current) and [`reports/v3/REPORT.md`](reports/v3/REPORT.md) (v3, before the fixes).
+The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v6, current) and [`reports/v3/REPORT.md`](reports/v3/REPORT.md) (v3, before the fixes).
 
 ## Contract versions
 
@@ -20,9 +20,10 @@ The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v5, curr
 |---|---|---|
 | v3 | The sketch before this simulation; needs both oracles | `v3` |
 | v4 | Fixes F1–F7, F9, F10, R1, R3; still needs both oracles | `v4` |
-| v5 (current) | v4, with ContentRead and HttpRead **optional**: both start off and shareholders switch them on by vote once the oracles are live. Until then, 451 computors attest that model shards download and match (`AttestShards`), and users put any outside data in the prompt | `v5` (default) |
+| v5 | v4, with ContentRead and HttpRead **optional**: both start off and shareholders switch them on by vote once the oracles are live. Until then, 451 computors each download the whole model and vote that it matches (`AttestShards`), and users put any outside data in the prompt | `v5` |
+| v6 (current) | v5, with **sampled file checks**: each epoch every computor is assigned one shard (`GetShardAssignment`) and reports it (`ReportShard`). The contract tallies at epoch end: a new model is confirmed when every shard has at least 3 confirmations, and a live model with a missing shard gets a failed check. At most 64 MiB per computor per epoch, about 31 GiB across the network, against roughly 550 GiB for one 2B-model vote in v5 | `v6` (default) |
 
-Step 2 shows computors confirming shards, and rejecting an oversized shard and a missing one. Step 4 shows an oracle request refused while HttpRead is off, the same data sent in the prompt, then HttpRead switched on by vote. Step 10 shows computors catching a vanished shard on a live model, then ContentRead switched on by vote.
+Step 2 shows computors confirming shards (v6: one each, tallied at epoch end), and rejecting an oversized shard and a missing one. Step 4 shows an oracle request refused while HttpRead is off, the same data sent in the prompt, then HttpRead switched on by vote. Step 10 shows computors catching a vanished shard on a live model, then ContentRead switched on by vote.
 
 ## Requirements
 
@@ -69,7 +70,7 @@ These came out of running the simulation against QGraft.h v3. Each fix is in v4 
 | F8 | Computors earn under 1 QU per attestation at these fee levels, so checks are effectively unpaid | **Still open** (economics, not code): pay per decided check, cap attestations, or set a minimum check fee |
 | F9 | A proposal whose shards never verify keeps its 1 billion QU deposit forever | Let the proposer withdraw after two epochs |
 | F10 | `ExitNode` pays the bond to the node's hot key, not to the operator who paid it | Return bonds to the operator |
-| F11 | Found in v4: with F1's fix, the ContentRead re-check is usually skipped because the pools hold less than the fee (dividends empty them every epoch) | **Still open.** In v5, computor `AttestShards` votes can do the periodic check for free; or give availability checks their own small fee share |
+| F11 | Found in v4: with F1's fix, the ContentRead re-check is usually skipped because the pools hold less than the fee (dividends empty them every epoch) | **Still open.** In v6, computors' sampled shard reports do the periodic check at no fee; or give availability checks their own small fee share |
 | R1 | 16 sessions per node is too many for a 4-slot node: p95 time to first token is 18 s, against 3 s at 6 sessions | Default `maxSessions` 6 |
 | R2 | On today's Guardians layout (one operator with 45% of nodes), the 25% cap pushes load onto fewer machines | No code change; with R1 fixed the cost disappears in the v4 run. Tune the cap by vote as operators diversify |
 | R3 | Offline nodes stay eligible as peers, so missed peer checks become full computor votes (about 500 transactions each) | `ReassignPeer`: the silent peer pays minFee and one more peer is tried first |
@@ -103,7 +104,7 @@ With `openai`, every node in the simulation calls the same server. Checks that c
 
 ## How the mirror maps to QGraft.h
 
-All 25 public procedures of v5 are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion`, `AttestEvolution`, `ReassignPeer`, `WithdrawProposal` and `AttestShards`. The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
+All 25 public procedures and the shard-assignment function of v6 are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion`, `AttestEvolution`, `ReassignPeer`, `WithdrawProposal`, `ReportShard` (v6) and `AttestShards` (v5). The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
 
 Some parts are stand-ins:
 - **Hashing:** `K12` is SHA3-256 over the same fields in the same order.
@@ -138,7 +139,7 @@ reports/                the last run's reports
 python3 -m unittest discover -s tests
 ```
 
-The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs against v3 (every finding appears), v4 and v5 (they're gone). CI runs them, and a full simulation, on every push.
+The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs against v3 (every finding appears), v4, v5 and v6 (they're gone). CI runs them, and a full simulation, on every push.
 
 ## Not covered yet
 

@@ -79,7 +79,30 @@ def run(ctx):
         got = sum(c.invoke("WithdrawProposal", _h("proposer"), modelId=k).get("refunded", 0) for k in stuck)
         ctx.check("with the fix, the proposer recovers deposits of models that never verified",
                   got == len(stuck) * 1_000_000_000, f"{got:,} QU back")
-    if "oracle_optional" in c.fixes and not c.contentReadEnabled:
+    if "sampled_shards" in c.fixes and not c.contentReadEnabled:
+        # v6: sampled reports each epoch, tallied at END_EPOCH
+        gone = c.models[mb].shardSha256[3]
+        size = w.oracles.files.pop(gone)
+        w.report_shards()
+        w.end_epoch()
+        ctx.check("v6: a shard of an active model vanishes; its assigned computors report it -> failed check",
+                  c.models[mb].failedChecks == 1, f"{c.last_tally[mb]['min_checkers']}+ computors per shard")
+        w.oracles.files[gone] = size
+        w.report_shards()
+        w.end_epoch()
+        ctx.check("re-hosted next epoch: the reports confirm every shard and the count resets",
+                  c.models[mb].failedChecks == 0)
+        c.SetShareholderProposal(C.VAR_CONTENTREAD, 1)
+        q0 = w.oracles.queries["content"]
+        w.end_epoch()
+        w.advance(3)
+        pools = c.dividendPool + c.verifierPool
+        ran = w.oracles.queries["content"] == q0 + 1
+        ctx.check("ContentRead switched on by vote: sampled reports stop and the oracle takes over when the pools can pay",
+                  c.contentReadEnabled and (ran or pools < w.oracles.content_fee),
+                  "re-check ran" if ran else f"skipped: pools hold {pools:,} QU, fee {w.oracles.content_fee:,}")
+        ctx.check("and the contract stays exactly solvent", c.balanced())
+    elif "oracle_optional" in c.fixes and not c.contentReadEnabled:
         # v5: availability is re-checked by computors while ContentRead is off
         gone = c.models[mb].shardSha256[3]
         size = w.oracles.files.pop(gone)

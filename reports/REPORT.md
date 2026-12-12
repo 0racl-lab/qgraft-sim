@@ -1,8 +1,8 @@
 # QGraft simulation report
 
-Run 2026-12-12 12:16 UTC. Contract: **QGraft.h v5** (fixes + optional oracles). Backend for the 2B stand-in: `fake`.
+Run 2026-12-12 12:41 UTC. Contract: **QGraft.h v6** (v5 + sampled shard checks). Backend for the 2B stand-in: `fake`.
 
-**213/213 checks passed. 2 findings.**
+**215/215 checks passed. 2 findings.**
 
 ## Findings
 
@@ -10,7 +10,7 @@ Issues the simulation surfaced in `contracts/QGraft.h` (F) and in routing defaul
 
 ### F8. Computors are effectively unpaid for checks at these fee levels
 
-Found in step 10. This epoch's verifier pool was 2,317 QU against 6,528 attestations (about 502 per decided check, since every computor that sees the check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and the pool just carries over. The work per check is fixed while the pool scales with prices.
+Found in step 10. This epoch's verifier pool was 2,317 QU against 6,518 attestations (about 501 per decided check, since every computor that sees the check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and the pool just carries over. The work per check is fixed while the pool scales with prices.
 
 **Proposed fix:** Pay per decided check (split among the computors whose vote matched the outcome), cap attestations at the quorum, or set a minimum check fee. Worth modelling before the pilot.
 
@@ -36,19 +36,20 @@ _8/8 checks, 0.0s_
 - ✅ contract holds exactly what it owes
 
   - IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.
-  - contract: QGraft.h v5 (current: v4 fixes + optional oracles)
+  - contract: QGraft.h v6 (current: fixes, optional oracles, sampled shard checks)
 
 ### Step 02. Model listing: ProposeModel, shard checks, shareholder vote
 
-_17/17 checks, 0.0s_
+_18/18 checks, 0.0s_
 
 - ✅ ternary demo model proposed
 - ✅ no oracle fee needed: only the deposit is held
 - ✅ 2B stand-in proposed as 25 shards
 - ✅ unknown licence refused and fully refunded
 - ✅ underpaid proposal refused
-- ✅ 451 computors attest both models' shards download and match
-- ✅ computors attest the oversized and the missing shard as unavailable
+- ✅ 676 computors each checked one assigned shard (28 shards in all) — each shard of the two real models confirmed by at least 21 computors
+- ✅ epoch-end tally: the oversized and the missing shard are flagged; both stay VERIFYING
+- ✅ no computor downloads more than one shard (<= 64 MiB) per epoch — max 64 MiB per computor, 31.0 GiB across the network
 - ✅ both models confirmed -> CANDIDATE — 25/25 shards confirmed for the 2B stand-in
 - ✅ shard over 64 MiB never confirms (stays VERIFYING)
 - ✅ file nobody hosts never confirms (stays VERIFYING)
@@ -61,6 +62,7 @@ _17/17 checks, 0.0s_
 - ✅ contract holds exactly what it owes
 
   - shard checks by computor attestation (v5: ContentRead is off until shareholders switch it on)
+  - for comparison, v5's whole-model vote moves about 551 GiB for the 2B model alone
   - model 0: qg-ternary-demo (real integer engine, bit-identical checks)
   - model 1: stand-in-2b on the 'fake' backend
 
@@ -128,7 +130,7 @@ _25/25 checks, 0.0s_
 
 ### Step 05. Sessions and routing: random nodes, operator cap, signed receipts, batch settlement
 
-_17/17 checks, 0.5s_
+_17/17 checks, 0.6s_
 
 - ✅ user-00 got a session
 - ✅ all 24 sessions opened
@@ -193,7 +195,7 @@ _19/19 checks, 0.1s_
 - ✅ contract holds exactly what it owes
 
   - the refund covers the caught receipt only; the other receipts in that batch stay paid
-  - computor attestation transactions so far: 5,425
+  - computor attestation transactions so far: 4,199
 
 ### Step 08. Failover, grace periods and leaving the network
 
@@ -223,51 +225,53 @@ _19/19 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_27/27 checks, 17.8s_
+_28/28 checks, 17.9s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
 - ✅ a wrong secret can't open the hidden tests
 - ✅ hidden tests revealed after submissions closed
 - ✅ no submissions once the tests are public
-- ✅ champion re-scored on this epoch's hidden tests — champion 35.8%
+- ✅ champion re-scored on this epoch's hidden tests — champion 36.2%
 - ✅ cheater's claim didn't reproduce: rejected, deposit burned
-- ✅ no challenger beat the champion on hidden tests: nothing grafted
+- ✅ best verified challenger grafted onto the lineage — miner-1: +9 seeds, hidden 36.2% -> 36.5%
+- ✅ new champion score recorded
 - ✅ honest miners get their deposits back
 - ✅ cheater's deposit stays burned
 - ✅ 451 computors agree on the hidden-test commitment
 - ✅ a wrong secret can't open the hidden tests
 - ✅ hidden tests revealed after submissions closed
 - ✅ no submissions once the tests are public
-- ✅ champion re-scored on this epoch's hidden tests — champion 36.2%
+- ✅ champion re-scored on this epoch's hidden tests — champion 35.3%
 - ✅ cheater's claim didn't reproduce: rejected, deposit burned
-- ✅ best verified challenger grafted onto the lineage — miner-0: +9 seeds, hidden 36.2% -> 37.0%
+- ✅ best verified challenger grafted onto the lineage — miner-1: +10 seeds, hidden 35.3% -> 35.7%
 - ✅ new champion score recorded
 - ✅ honest miners get their deposits back
 - ✅ cheater's deposit stays burned
 - ✅ evolution produced a graft within the epochs run — 5 epoch(s) max
 - ✅ answers from the evolved organism pass peer checks (everyone rebuilds the same weights) — {'revealed': 14, 'peer_agreed': 14}
 - ✅ 10% of lineage fees go to the royalty pool — 408 QU
-- ✅ royalties paid to the seed author at epoch end — miner-0 earned 405 QU
+- ✅ royalties paid to the seed author at epoch end — miner-1 earned 399 QU
 - ✅ QU conserved: minted = balances + burned
 - ✅ no account below zero
 - ✅ contract holds exactly what it owes
 
-  - epoch 4: mining round 1
+  - epoch 5: mining round 1
   -   miner-0: 11 seeds, claims practice score 72.42%
   -   miner-1: 9 seeds, claims practice score 72.73%
   -   miner-cheat: 5 seeds, claims practice score 99.99%
-  -   miner-0: hidden 35.6%, guard ok, claim reproduced
-  -   miner-1: hidden 35.7%, guard ok, claim reproduced
-  -   miner-cheat: hidden 35.8%, guard ok, claim did NOT reproduce
-  - epoch 5: mining round 2
-  -   miner-0: 9 seeds, claims practice score 72.42%
-  -   miner-1: 13 seeds, claims practice score 72.71%
-  -   miner-cheat: 5 seeds, claims practice score 99.99%
-  -   miner-0: hidden 37.0%, guard ok, claim reproduced
-  -   miner-1: hidden 36.1%, guard ok, claim reproduced
+  -   miner-0: hidden 35.9%, guard ok, claim reproduced
+  -   miner-1: hidden 36.5%, guard ok, claim reproduced
   -   miner-cheat: hidden 36.2%, guard ok, claim did NOT reproduce
   - lineage now 9 seeds (72 bytes) changing 24 of 97,792 weights
+  - epoch 6: mining round 2
+  -   miner-0: 9 seeds, claims practice score 73.09%
+  -   miner-1: 10 seeds, claims practice score 73.11%
+  -   miner-cheat: 5 seeds, claims practice score 99.99%
+  -   miner-0: hidden 35.3%, guard ok, claim reproduced
+  -   miner-1: hidden 35.7%, guard ok, claim reproduced
+  -   miner-cheat: hidden 35.1%, guard ok, claim did NOT reproduce
+  - lineage now 19 seeds (152 bytes) changing 45 of 97,792 weights
 
 ### Step 10. Epoch economics and governance: verifier pay, dividends, guarded votes
 
@@ -276,26 +280,24 @@ _15/15 checks, 0.2s_
 - ✅ vote sets 20% of the burn share to go to shareholders
 - ✅ vote for a 90% node share refused: no room left for creator royalties
 - ✅ operator cap raised to 30% by vote
-- ✅ computors attested checks this epoch — 6528 attestations, {'peer_silent': 27, 'peer_reassigned': 14, 'peer_agreed': 1, 'server_right': 13}
+- ✅ computors attested checks this epoch — 6518 attestations, {'peer_silent': 27, 'peer_reassigned': 14, 'peer_agreed': 1, 'server_right': 13}
 - ✅ dividends paid per share — 1,352 QU over 676 shares
 - ✅ verifier pool split by attestation count (exact)
-- ✅ pool too small to pay 1 QU per attestation: it carries over, nothing lost — 2,317 QU over 6,528 attestations
+- ✅ pool too small to pay 1 QU per attestation: it carries over, nothing lost — 2,317 QU over 6,518 attestations
 - ✅ with the fix, the proposer recovers deposits of models that never verified — 2,000,000,000 QU back
-- ✅ v5: a shard of an active model vanishes; computors find it unavailable -> failed check
-- ✅ re-hosted next epoch: computors confirm it again and the count resets
-- ✅ ContentRead switched on by vote: the epoch re-check uses the oracle when the pools can pay — skipped: pools hold 440 QU, fee 10,000
-- ✅ and its fee comes out of the pools, so the contract stays exactly solvent
+- ✅ v6: a shard of an active model vanishes; its assigned computors report it -> failed check — 1+ computors per shard
+- ✅ re-hosted next epoch: the reports confirm every shard and the count resets
+- ✅ ContentRead switched on by vote: sampled reports stop and the oracle takes over when the pools can pay — skipped: pools hold 320 QU, fee 10,000
+- ✅ and the contract stays exactly solvent
 - ✅ QU conserved: minted = balances + burned
 - ✅ no account below zero
 - ✅ contract holds exactly what it owes
-
-  - dividends empty the dividend pool at END_EPOCH, before BEGIN_EPOCH runs, so the re-check depends on the verifier pool; with small fees it is often skipped. Shareholders would need to leave some dividend share unpaid, or fund it some other way
 
 ### Step 11. Calibrate: measure this machine and the chosen backend
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5342 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5239 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -303,7 +305,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_18/18 checks, 13.7s_
+_18/18 checks, 14.0s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,672 replies
@@ -326,7 +328,7 @@ _18/18 checks, 13.7s_
 
   - 66 nodes: 1,645 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 3.22s, failover p50 10.4s, 891 user+node tx and 451 computor tx per 1,000 replies, 0.4s wall
   - 300 nodes: 7,007 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 899 user+node tx and 549 computor tx per 1,000 replies, 2.5s wall
-  - 600 nodes: 13,818 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 907 user+node tx and 676 computor tx per 1,000 replies, 6.6s wall
+  - 600 nodes: 13,818 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 907 user+node tx and 676 computor tx per 1,000 replies, 6.8s wall
   - maxSessions 16: first token p95 17.97s, p99 26.03s, 1,607 tok/s
   - maxSessions  8: first token p95 7.44s, p99 10.84s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -343,7 +345,7 @@ _18/18 checks, 13.7s_
 |---|---|---|---|---|---|---|---|---|---|---|
 | 66 | 33 | 1,645 | 3,300 | 0.35s / 3.22s / 6.95s | 20.6s | 6/6 (10.4s) | 1/1 | 891 | 451 | 0.4s |
 | 300 | 231 | 7,007 | 15,000 | 0.35s / 2.28s / 6.25s | 20.5s | 53/53 (10.4s) | 6/6 | 899 | 549 | 2.5s |
-| 600 | 483 | 13,818 | 30,000 | 0.35s / 2.28s / 6.26s | 20.5s | 124/124 (10.4s) | 11/12 | 907 | 676 | 6.6s |
+| 600 | 483 | 13,818 | 30,000 | 0.35s / 2.28s / 6.26s | 20.5s | 124/124 (10.4s) | 11/12 | 907 | 676 | 6.8s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -364,13 +366,13 @@ Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed
 
 _5/5 checks, 2.2s_
 
-- ✅ 4 HTTP nodes listening on localhost — 43171, 40225, 41511, 33177
-- ✅ user failed over to another live node and got its answer — 7 ms including the refused connection
+- ✅ 4 HTTP nodes listening on localhost — 40947, 46139, 43445, 37841
+- ✅ user failed over to another live node and got its answer — 5 ms including the refused connection
 - ✅ all 30 messages answered over HTTP
 - ✅ samples from live sessions revealed and checked — {'revealed': 13, 'peer_agreed': 13, 'peer_silent': 4, 'peer_reassigned': 4}
 - ✅ QU conserved in the live run
 
-  - per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)
+  - per-message round trip incl. signing: p50 5 ms, p95 12 ms (ternary backend)
 
 ### Step 14. Audit: every QU accounted for
 
@@ -385,15 +387,15 @@ _6/6 checks, 0.0s_
 
   -          operators: -1,650,000,001 QU
   -   users and others: -5,167,129 QU
-  -             miners: -1,999,595 QU
+  -             miners: -1,999,601 QU
   -     model proposer: +0 QU
   -     model creators: +1,150 QU
   -       shareholders: +1,352 QU
-  -          computors: +1,908 QU
+  -          computors: +2,028 QU
   -              nodes: +215,617 QU
   -             burned: +52,250,970 QU
-  -    contract (held): +1,604,695,728 QU
-  - 18,452 user/node/keeper transactions, 17,929 computor attestations
+  -    contract (held): +1,604,695,614 QU
+  - 17,609 user/node/keeper transactions, 17,086 computor attestations
   - burned 52,250,970 QU in total, of which 50,329,001 from slashed bonds and 10,000 oracle fees
 
 **Where the money went (net change per group, QU)**
@@ -402,24 +404,24 @@ _6/6 checks, 0.0s_
 |---|---|
 | operators | -1,650,000,001 |
 | users and others | -5,167,129 |
-| miners | -1,999,595 |
+| miners | -1,999,601 |
 | model proposer | +0 |
 | model creators | +1,150 |
 | shareholders | +1,352 |
-| computors | +1,908 |
+| computors | +2,028 |
 | nodes | +215,617 |
 | burned | +52,250,970 |
-| contract (held) | +1,604,695,728 |
+| contract (held) | +1,604,695,614 |
 
 **Transactions by procedure**
 
 | Procedure | Count |
 |---|---|
-| AttestCheck | 10,045 |
-| AttestEvolution | 3,008 |
-| AttestShards | 2,859 |
-| AttestChampion | 1,011 |
-| CommitHiddenTests | 1,006 |
+| AttestCheck | 10,041 |
+| AttestEvolution | 3,002 |
+| ReportShard | 2,028 |
+| CommitHiddenTests | 1,008 |
+| AttestChampion | 1,007 |
 | RevealReceipt | 114 |
 | PeerCheck | 107 |
 | SettleBatch | 79 |
@@ -440,7 +442,7 @@ _6/6 checks, 0.0s_
 | ExpireRequest | 2 |
 | WithdrawProposal | 2 |
 | ExpireSample | 1 |
-| computor attestations | 17,929 |
+| computor attestations | 17,086 |
 
 ## What this does and doesn't show
 

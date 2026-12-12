@@ -39,7 +39,8 @@ def run(ctx):
     mid = out["modelId"]
     w.advance(3)
     if not c.contentReadEnabled:
-        w.attest_shards(mid)
+        if w.confirm_shards(mid) is None:          # v6: tallied at the epoch end
+            w.end_epoch()
     c.SetShareholderProposal(C.VAR_ACTIVATE_MODEL, mid)
     w.end_epoch()
     w.backends[mid] = be
