@@ -79,8 +79,44 @@ def run(ctx):
         got = sum(c.invoke("WithdrawProposal", _h("proposer"), modelId=k).get("refunded", 0) for k in stuck)
         ctx.check("with the fix, the proposer recovers deposits of models that never verified",
                   got == len(stuck) * 1_000_000_000, f"{got:,} QU back")
-    if "recheck_fee" in c.fixes:
+    if "oracle_optional" in c.fixes and not c.contentReadEnabled:
+        # v5: availability is re-checked by computors while ContentRead is off
+        gone = c.models[mb].shardSha256[3]
+        size = w.oracles.files.pop(gone)
+        out = w.attest_shards(mb)
+        ctx.check("v5: a shard of an active model vanishes; computors find it unavailable -> failed check",
+                  out.get("available") is False and c.models[mb].failedChecks == 1)
+        w.oracles.files[gone] = size
+        w.end_epoch()
+        out = w.attest_shards(mb)
+        ctx.check("re-hosted next epoch: computors confirm it again and the count resets",
+                  out.get("available") is True and c.models[mb].failedChecks == 0)
+        # shareholders switch ContentRead on once the oracle is live
+        c.SetShareholderProposal(C.VAR_CONTENTREAD, 1)
+        q0 = w.oracles.queries["content"]
+        rep = w.end_epoch()                          # END_EPOCH pays dividends, then BEGIN_EPOCH re-checks
+        w.advance(3)
+        pools = c.dividendPool + c.verifierPool
+        ran = w.oracles.queries["content"] == q0 + 1
+        ctx.check("ContentRead switched on by vote: the epoch re-check uses the oracle when the pools can pay",
+                  c.contentReadEnabled and (ran or pools < w.oracles.content_fee),
+                  "re-check ran" if ran else f"skipped: pools hold {pools:,} QU, fee {w.oracles.content_fee:,}")
+        if not ran:
+            ctx.note("dividends empty the dividend pool at END_EPOCH, before BEGIN_EPOCH runs, so the re-check "
+                     "depends on the verifier pool; with small fees it is often skipped. Shareholders would need "
+                     "to leave some dividend share unpaid, or fund it some other way")
+        ctx.check("and its fee comes out of the pools, so the contract stays exactly solvent", c.balanced())
+    elif "recheck_fee" in c.fixes:
         ctx.check("re-check fee now comes out of the pools, so the contract stays exactly solvent", c.balanced())
+    if "recheck_fee" in c.fixes and c.recheck_skipped:
+        ctx.finding("F11", "With the F1 fix, the ContentRead re-check is usually skipped: the pools are too small",
+                    f"The re-check was skipped in {c.recheck_skipped} epoch(s) because the dividend and verifier "
+                    f"pools together held less than the {w.oracles.content_fee:,} QU fee. Dividends empty the "
+                    "dividend pool at END_EPOCH, just before BEGIN_EPOCH runs, and the verifier pool is small "
+                    "(see F8). Paying from escrow (v3) was wrong; paying from the pools leaves it unfunded.",
+                    "Give availability checks their own small share of fees (an 'availability' bps that accrues "
+                    "until it covers the fee), or keep computor AttestShards votes as the periodic check even "
+                    "after ContentRead is live and use the oracle only for new models.")
     else:
         ctx.check("F1 shortfall grows by one ContentRead fee per epoch", c.shortfall() == c.recheck_fees,
                   f"{c.recheck_fees // w.oracles.content_fee} epochs x {w.oracles.content_fee:,} QU")

@@ -1,12 +1,12 @@
 # QGraft simulation report
 
-Run 2026-12-12 11:12 UTC. Contract: **QGraft.h v3 (legacy, before the fixes)**. Backend for the 2B stand-in: `fake`.
+Run 2026-12-12 12:16 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
 
 **198/198 checks passed. 13 findings.**
 
 ## Findings
 
-Issues the simulation surfaced in `contracts/QGraft.h` (F) and in routing defaults (R). In a v3 (`--legacy`) run these are the issues that v4 fixes; in a v4 run only the open ones remain.
+Issues the simulation surfaced in `contracts/QGraft.h` (F) and in routing defaults (R). In a v3 run (`--contract v3`) these are the issues v4 fixed; in v4 and v5 runs only open ones remain.
 
 ### F1. BEGIN_EPOCH pays its ContentRead re-check fee out of money the contract owes
 
@@ -102,9 +102,9 @@ _8/8 checks, 0.0s_
 - ✅ contract balance = what it owes, minus only the BEGIN_EPOCH re-check fees — shortfall 0 QU
 
   - IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.
-  - contract: QGraft.h v3 (legacy, before the fixes)
+  - contract: QGraft.h v3 (before the fixes)
 
-### Step 02. Model listing: ProposeModel, ContentRead, shareholder vote
+### Step 02. Model listing: ProposeModel, shard checks, shareholder vote
 
 _15/15 checks, 0.0s_
 
@@ -113,7 +113,7 @@ _15/15 checks, 0.0s_
 - ✅ 2B stand-in proposed as 25 shards
 - ✅ unknown licence refused and fully refunded
 - ✅ underpaid proposal refused
-- ✅ all shards of both models confirmed -> CANDIDATE — 25/25 shards confirmed for the 2B stand-in
+- ✅ both models confirmed -> CANDIDATE — 25/25 shards confirmed for the 2B stand-in
 - ✅ shard over 64 MiB never confirms (stays VERIFYING)
 - ✅ file nobody hosts never confirms (stays VERIFYING)
 - ✅ vote activates both candidates, ignores the unverified one
@@ -124,6 +124,7 @@ _15/15 checks, 0.0s_
 - ✅ no account below zero
 - ✅ contract balance = what it owes, minus only the BEGIN_EPOCH re-check fees — shortfall 10,000 QU
 
+  - shard checks by the ContentRead oracle
   - model 0: qg-ternary-demo (real integer engine, bit-identical checks)
   - model 1: stand-in-2b on the 'fake' backend
 
@@ -188,7 +189,7 @@ _22/22 checks, 0.0s_
 
 ### Step 05. Sessions and routing: random nodes, operator cap, signed receipts, batch settlement
 
-_17/17 checks, 0.6s_
+_17/17 checks, 0.5s_
 
 - ✅ user-00 got a session
 - ✅ all 24 sessions opened
@@ -279,7 +280,7 @@ _17/17 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_28/28 checks, 19.5s_
+_28/28 checks, 18.8s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
@@ -347,7 +348,7 @@ _11/11 checks, 0.2s_
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5137 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5277 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -355,7 +356,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_16/16 checks, 14.9s_
+_16/16 checks, 13.6s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,456 replies
@@ -376,7 +377,7 @@ _16/16 checks, 14.9s_
 
   - 66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall
   - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2252 computor tx per 1,000 replies, 2.7s wall
-  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 7.2s wall
+  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 6.8s wall
   - maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s
   - maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -393,7 +394,7 @@ _16/16 checks, 14.9s_
 |---|---|---|---|---|---|---|---|---|---|---|
 | 66 | 33 | 1,599 | 3,300 | 0.35s / 18.23s / 27.14s | 31.5s | 7/7 (10.4s) | 1/1 | 860 | 1480 | 0.4s |
 | 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2252 | 2.7s |
-| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2544 | 7.2s |
+| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2544 | 6.8s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -412,15 +413,15 @@ Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed
 
 ### Step 13. Live: real HTTP nodes on this machine, one killed mid-chat
 
-_5/5 checks, 2.2s_
+_5/5 checks, 2.1s_
 
-- ✅ 4 HTTP nodes listening on localhost — 33221, 32831, 46531, 42849
+- ✅ 4 HTTP nodes listening on localhost — 44043, 43435, 46661, 46185
 - ✅ user failed over to another live node and got its answer — 5 ms including the refused connection
 - ✅ all 30 messages answered over HTTP
 - ✅ samples from live sessions revealed and checked — {'revealed': 13, 'peer_agreed': 9, 'peer_silent': 4, 'server_right': 4}
 - ✅ QU conserved in the live run
 
-  - per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)
+  - per-message round trip incl. signing: p50 4 ms, p95 8 ms (ternary backend)
 
 ### Step 14. Audit: every QU accounted for
 

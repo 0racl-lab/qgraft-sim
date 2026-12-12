@@ -9,8 +9,9 @@ def _read(path):
     with open(path, "rb") as f:
         return f.read()
 
-TITLE = "Model listing: ProposeModel, ContentRead, shareholder vote"
-SUMMARY = "Two models are proposed with shard hashes; ContentRead confirms every shard; a vote activates them."
+TITLE = "Model listing: ProposeModel, shard checks, shareholder vote"
+SUMMARY = ("Two models are proposed with shard hashes. Every shard is confirmed (by ContentRead, or in v5 by "
+           "computors until ContentRead is live); a vote activates them.")
 
 
 def run(ctx):
@@ -22,7 +23,10 @@ def run(ctx):
                       (creator1, "creator of stand-in-2b")):
         w.ledger.name(who, name)
     w.fund(proposer, 10 ** 11)
-    fees = w.oracles.content_fee
+    oracle = c.contentReadEnabled
+    fees = w.oracles.content_fee if oracle else 0
+    ctx.note("shard checks by " + ("the ContentRead oracle" if oracle else
+                                   "computor attestation (v5: ContentRead is off until shareholders switch it on)"))
 
     # model 0: QGraft's own ternary demo model; one real shard (the weights file)
     tern = make_backend("ternary")
@@ -32,7 +36,11 @@ def run(ctx):
                     specHash=tern.spec_hash, creator=creator0, creatorBps=500, licence=C.LICENCE_MIT,
                     shortName="qg-ternary-demo")
     ctx.check("ternary demo model proposed", out0["returnCode"] == C.OK)
-    ctx.check("ContentRead fee is destroyed, not paid to anyone", w.ledger.burned - burned0 == fees)
+    if oracle:
+        ctx.check("ContentRead fee is destroyed, not paid to anyone", w.ledger.burned - burned0 == fees)
+    else:
+        ctx.check("no oracle fee needed: only the deposit is held", w.ledger.burned == burned0
+                  and c.heldDeposits == c.modelDeposit)
 
     # model 1: a 2B-class stand-in, 25 shards of 50 MB (each under ContentRead's 64 MiB limit)
     kind = ctx.config.get("backend", "fake")
@@ -60,8 +68,15 @@ def run(ctx):
     ctx.check("underpaid proposal refused", underpaid["returnCode"] == C.ERR_PAYMENT)
 
     w.advance(3)                                  # oracle replies arrive
+    if not oracle:                                # v5: computors download every shard and vote
+        verdicts = {k: w.attest_shards(o["modelId"]).get("available") for k, o in
+                    (("tern", out0), ("big", out1), ("oversized", out2), ("missing", out3))}
+        ctx.check("451 computors attest both models' shards download and match",
+                  verdicts["tern"] is True and verdicts["big"] is True)
+        ctx.check("computors attest the oversized and the missing shard as unavailable",
+                  verdicts["oversized"] is False and verdicts["missing"] is False)
     m0, m1 = c.models[out0["modelId"]], c.models[out1["modelId"]]
-    ctx.check("all shards of both models confirmed -> CANDIDATE",
+    ctx.check("both models confirmed -> CANDIDATE",
               m0.status == C.MODEL_CANDIDATE and m1.status == C.MODEL_CANDIDATE,
               f"{bin(m1.shardsVerified).count('1')}/25 shards confirmed for the 2B stand-in")
     ctx.check("shard over 64 MiB never confirms (stays VERIFYING)", c.models[out2["modelId"]].status == C.MODEL_VERIFYING)

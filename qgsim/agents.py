@@ -243,6 +243,8 @@ class Computors:
         for c in self._order():
             if c in self.racers:
                 value = (h("junk", c, inp.get("checkId", 0), inp.get("submissionId", 0)),) + honest[1:]
+            elif c in self.faulty and proc == "AttestShards":
+                value = (honest[0], self.rng.random() < 0.5)
             elif c in self.faulty:
                 value = (h("faulty", c, self.rng.getrandbits(62)),) + honest[1:]
             else:
@@ -265,6 +267,8 @@ class Computors:
             return {"commitHash": value[0]}
         if proc == "AttestChampion":
             return {"outputsHash": value[0], "hiddenScore": value[1]}
+        if proc == "AttestShards":
+            return {"available": value[1]}
         if proc == "AttestEvolution":
             return {"outputsHash": value[0], "hiddenScore": value[1], "guardOk": value[2], "claimOk": value[3]}
         raise ValueError(proc)

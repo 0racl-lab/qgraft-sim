@@ -55,6 +55,23 @@ def run(ctx):
 
     # --- a request that needs outside data (HttpRead snapshot pinned before inference)
     w.oracles.endpoints["frankfurter:EUR-GBP"] = ("0.8412", 1765411200)
+    if not c.httpReadEnabled:
+        bal = w.ledger.balance(alice.id)
+        o = c.invoke("RequestInference", alice.id, 400_000 + w.oracles.http_fee, promptHash=h("prompt", "convert 10 EUR"),
+                     modelId=mb, maxTokens=200, maxPricePerKiloToken=2000, useOracle=True,
+                     oracleQuery="frankfurter:EUR-GBP")
+        ctx.check("v5: HttpRead is off until voted on, so an oracle request is refused and refunded in full",
+                  o["returnCode"] == C.ERR_ORACLE_REFUSED and w.ledger.balance(alice.id) == bal)
+        p = "convert 10 EUR at 0.8412 GBP/EUR (ECB, 2025-12-09)"
+        o = c.invoke("RequestInference", alice.id, 5000, promptHash=h("prompt", p), modelId=mb, maxTokens=200,
+                     maxPricePerKiloToken=2000)
+        r = c.requests[o["requestId"]]
+        text, sub = w.node_by_index[r.nodeIndex].serve_request(r.requestId, p)
+        ctx.check("without the oracle, the user puts the data in the prompt; it's hashed and checkable like any input",
+                  sub["returnCode"] == C.OK)
+        c.SetShareholderProposal(C.VAR_HTTPREAD, 1)
+        w.end_epoch()
+        ctx.check("shareholders switch HttpRead on once the oracle is live", c.httpReadEnabled)
     burn0 = w.ledger.burned
     o = c.invoke("RequestInference", alice.id, 400_000 + w.oracles.http_fee, promptHash=h("prompt", "convert 10 EUR"),
                  modelId=mb, maxTokens=200, maxPricePerKiloToken=2000, useOracle=True,

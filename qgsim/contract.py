@@ -60,6 +60,8 @@ VAR_ACTIVATE_MODEL, VAR_RETIRE_MODEL, VAR_OPEN_LINEAGE, VAR_CLOSE_LINEAGE = 1, 2
 VAR_MIN_ASK, VAR_MIN_FEE, VAR_MIN_BOND, VAR_NODE_BPS, VAR_VERIFIER_BPS = 5, 6, 7, 8, 9
 VAR_ROYALTY_BPS, VAR_SHAREHOLDER_BPS, VAR_BASE_CHECK_BPS, VAR_SLASH_MULTIPLE = 10, 11, 12, 13
 VAR_PEER_CHECK_FEE, VAR_MAX_OPERATOR_SHARE_BPS, VAR_OPERATOR_BOND = 14, 15, 16
+VAR_CONTENTREAD, VAR_HTTPREAD = 17, 18
+VOTE_SHARDS = 5
 
 (OK, ERR_BAD_INPUT, ERR_PAYMENT, ERR_FULL, ERR_NO_MODEL, ERR_NO_HOSTS, ERR_WRONG_STATE,
  ERR_NOT_ALLOWED, ERR_NOT_FOUND, ERR_TOO_LATE, ERR_NOT_COMPUTOR, ERR_ALREADY_VOTED,
@@ -257,8 +259,12 @@ class QGraft:
         #   bond_to_operator ExitNode returns the bond to the operator that paid it, not the node's hot key
         #   sessions6     default maxSessions per node 6 instead of 16 (R1)
         #   second_peer   ReassignPeer: a silent peer pays minFee and one more peer is tried (R3)
+        #   oracle_optional v5: ContentRead/HttpRead off until voted on; computors attest shards
         self.fixes = set(fixes)
         self.recheck_fees = 0
+        self.recheck_skipped = 0
+        self.contentReadEnabled = "oracle_optional" not in self.fixes    # v3/v4 assume both oracles live
+        self.httpReadEnabled = "oracle_optional" not in self.fixes
         self.computor_ids = list(computor_ids)
         self.oracles = oracles
         oracles.contract = self
@@ -497,7 +503,7 @@ class QGraft:
                 or not LICENCE_MIT <= i["licence"] <= LICENCE_OTHER_APPROVED):
             o["returnCode"] = ERR_BAD_INPUT
         else:
-            fees = self.oracles.content_fee * i["shardCount"]
+            fees = self.oracles.content_fee * i["shardCount"] if self.contentReadEnabled else 0
             if self._reward < self.modelDeposit + fees:
                 o["returnCode"] = ERR_PAYMENT
         if o["returnCode"] != OK:
@@ -508,10 +514,10 @@ class QGraft:
                   i["shortName"], i["shardCount"], i["creatorBps"], i["licence"], proposedEpoch=self.epoch)
         self.models.append(m)
         self.heldDeposits += m.deposit
-        for s in range(m.shardCount):
+        for s in range(m.shardCount if self.contentReadEnabled else 0):
             qid = self.oracles.query_content(m.shardSha256[s], SHARD_MAX_SIZE, self.NotifyContentRead)
             self.contentQueryToShard[qid] = (mid, s)
-        extra = self._reward - self.modelDeposit - self.oracles.content_fee * m.shardCount
+        extra = self._reward - self.modelDeposit - fees
         self._transfer(self._inv, extra)
         o["modelId"] = mid
 
@@ -663,8 +669,10 @@ class QGraft:
             o["returnCode"] = ERR_BAD_INPUT
         else:
             escrow = max(self.minFee, ceil_div(i["maxPricePerKiloToken"] * i["maxTokens"], 1000))
-            oracle_fee = self.oracles.http_fee if i.get("useOracle") else 0
-            if self._reward < escrow + oracle_fee:
+            oracle_fee = self.oracles.http_fee if i.get("useOracle") and self.httpReadEnabled else 0
+            if i.get("useOracle") and not self.httpReadEnabled:
+                o["returnCode"] = ERR_ORACLE_REFUSED
+            elif self._reward < escrow + oracle_fee:
                 o["returnCode"] = ERR_PAYMENT
         if o["returnCode"] != OK:
             self._refund_all()
@@ -1003,6 +1011,34 @@ class QGraft:
             self.verifierPool += c.checkReward
             c.checkReward = 0
 
+    def AttestShards(self, i, o):
+        """v5: while ContentRead is off, computors attest that every shard downloads and matches."""
+        self._refund_all()
+        if not self._is_computor(i["computorIndex"], self._inv):
+            o["returnCode"] = ERR_NOT_COMPUTOR
+            return
+        if self.contentReadEnabled or i["modelId"] >= len(self.models):
+            o["returnCode"] = ERR_WRONG_STATE
+            return
+        m = self.models[i["modelId"]]
+        if m.status not in (MODEL_VERIFYING, MODEL_ACTIVE):
+            o["returnCode"] = ERR_WRONG_STATE
+            return
+        rc, decided, _, pay = self._cast_vote(VOTE_SHARDS, self.epoch * 65536 + i["modelId"], i["computorIndex"],
+                                              m.specHash, 1 if i["available"] else 0)
+        o["returnCode"] = rc
+        o["decided"] = decided
+        if not decided:
+            return
+        o["available"] = pay == 1
+        if pay == 1:
+            m.shardsVerified = (1 << m.shardCount) - 1
+            m.failedChecks = 0
+            if m.status == MODEL_VERIFYING:
+                m.status = MODEL_CANDIDATE
+        elif m.status == MODEL_ACTIVE and m.failedChecks < 255:
+            m.failedChecks += 1
+
     def ReassignPeer(self, i, o):
         """v4 (R3): after a peer misses its window, it pays minFee and one more peer is tried."""
         self._refund_all()
@@ -1133,7 +1169,7 @@ class QGraft:
 
     # ---------------------------------------------------------------- epoch hooks
     def BEGIN_EPOCH(self):
-        if self.activeModels == 0:
+        if self.activeModels == 0 or not self.contentReadEnabled:
             return
         hh = h(self.spectrum_digest(), self.epoch)
         active = [k for k, m in enumerate(self.models) if m.status == MODEL_ACTIVE]
@@ -1144,6 +1180,7 @@ class QGraft:
         fee = self.oracles.content_fee
         if "recheck_fee" in self.fixes:
             if self.dividendPool + self.verifierPool < fee:
+                self.recheck_skipped += 1
                 return                                   # fix: skip the re-check rather than spend held money
             from_div = min(fee, self.dividendPool)
             self.dividendPool -= from_div
@@ -1267,6 +1304,9 @@ class QGraft:
         if var == VAR_MAX_OPERATOR_SHARE_BPS and 0 < val <= 10000:
             self.maxOperatorShareBps = val
             return True
+        if var in (VAR_CONTENTREAD, VAR_HTTPREAD) and val in (0, 1) and "oracle_optional" in self.fixes:
+            setattr(self, "contentReadEnabled" if var == VAR_CONTENTREAD else "httpReadEnabled", val == 1)
+            return True
         if var == VAR_SHAREHOLDER_BPS and 0 <= val <= 10000:
             self.shareholderBps = val
             return True
@@ -1283,6 +1323,15 @@ class QGraft:
         return False
 
 
-# QGraft.h v4 = every fix on; v3 (legacy) = none
-CURRENT = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key", "suspend_half",
-           "peer_slash_floor", "withdraw_stuck", "bond_to_operator", "sessions6", "second_peer")
+# Contract versions: v3 = before the simulation's fixes, v4 = fixes, v5 = fixes + optional oracles
+V4 = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key", "suspend_half",
+      "peer_slash_floor", "withdraw_stuck", "bond_to_operator", "sessions6", "second_peer")
+VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",)}
+CURRENT = VERSIONS["v5"]
+
+
+def version_of(fixes):
+    for name, f in VERSIONS.items():
+        if set(f) == set(fixes):
+            return name
+    return "custom"

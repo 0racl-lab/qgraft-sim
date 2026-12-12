@@ -38,6 +38,8 @@ def run(ctx):
                    shortName="live-model")
     mid = out["modelId"]
     w.advance(3)
+    if not c.contentReadEnabled:
+        w.attest_shards(mid)
     c.SetShareholderProposal(C.VAR_ACTIVATE_MODEL, mid)
     w.end_epoch()
     w.backends[mid] = be

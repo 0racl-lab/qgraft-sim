@@ -13,7 +13,7 @@ from qgsim.world import World                                  # noqa: E402
 from qgsim.steps import run_steps                              # noqa: E402
 from qgsim.backends import TernaryBackend                      # noqa: E402
 
-from qgsim.contract import CURRENT as ALL_FIXES                # noqa: E402
+from qgsim.contract import VERSIONS                              # noqa: E402
 
 
 class TestCrypto(unittest.TestCase):
@@ -120,12 +120,13 @@ class TestEndToEnd(unittest.TestCase):
         for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
             self.assertIn(fid, ctx.findings)
 
-    def test_current_v4_run_passes_and_clears_contract_findings(self):
-        ctx = self._run(ALL_FIXES)
-        failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
-        self.assertEqual(failed, [])
-        for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
-            self.assertNotIn(fid, ctx.findings)
+    def test_v4_and_v5_runs_pass_and_clear_contract_findings(self):
+        for v in ("v4", "v5"):
+            ctx = self._run(VERSIONS[v])
+            failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
+            self.assertEqual(failed, [], v)
+            for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
+                self.assertNotIn(fid, ctx.findings, v)
 
 
 if __name__ == "__main__":

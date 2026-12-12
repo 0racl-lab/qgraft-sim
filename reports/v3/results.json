@@ -2,6 +2,7 @@
  "config": {
   "backend": "fake",
   "fixes": [],
+  "version": "v3",
   "seed": "qgsim",
   "live": true,
   "live_nodes": 4,
@@ -100,7 +101,7 @@
    "number": 1,
    "title": "Genesis: network, computors, contract",
    "skipped": null,
-   "seconds": 0.0021049976348876953,
+   "seconds": 0.0012705326080322266,
    "checks": [
     [
      "676 computors, quorum 451",
@@ -145,15 +146,15 @@
    ],
    "notes": [
     "IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.",
-    "contract: QGraft.h v3 (legacy, before the fixes)"
+    "contract: QGraft.h v3 (before the fixes)"
    ],
    "data": {}
   },
   {
    "number": 2,
-   "title": "Model listing: ProposeModel, ContentRead, shareholder vote",
+   "title": "Model listing: ProposeModel, shard checks, shareholder vote",
    "skipped": null,
-   "seconds": 0.009380102157592773,
+   "seconds": 0.006303548812866211,
    "checks": [
     [
      "ternary demo model proposed",
@@ -181,7 +182,7 @@
      ""
     ],
     [
-     "all shards of both models confirmed -> CANDIDATE",
+     "both models confirmed -> CANDIDATE",
      true,
      "25/25 shards confirmed for the 2B stand-in"
     ],
@@ -232,6 +233,7 @@
     ]
    ],
    "notes": [
+    "shard checks by the ContentRead oracle",
     "model 0: qg-ternary-demo (real integer engine, bit-identical checks)",
     "model 1: stand-in-2b on the 'fake' backend"
    ],
@@ -241,7 +243,7 @@
    "number": 3,
    "title": "Operators and nodes: bonds, hosting, prices, capacity",
    "skipped": null,
-   "seconds": 0.0005657672882080078,
+   "seconds": 0.00044798851013183594,
    "checks": [
     [
      "a node can't register without an operator",
@@ -368,7 +370,7 @@
    "number": 4,
    "title": "Single requests: escrow, answer, fee split, HttpRead, expiry",
    "skipped": null,
-   "seconds": 0.010763168334960938,
+   "seconds": 0.00748896598815918,
    "checks": [
     [
      "request accepted and assigned",
@@ -490,7 +492,7 @@
    "number": 5,
    "title": "Sessions and routing: random nodes, operator cap, signed receipts, batch settlement",
    "skipped": null,
-   "seconds": 0.5897703170776367,
+   "seconds": 0.4603726863861084,
    "checks": [
     [
      "user-00 got a session",
@@ -588,7 +590,7 @@
    "number": 6,
    "title": "Receipt sampling: random receipts revealed with Merkle proofs",
    "skipped": null,
-   "seconds": 0.020086050033569336,
+   "seconds": 0.012905120849609375,
    "checks": [
     [
      "settlements created samples (at least one per batch)",
@@ -660,7 +662,7 @@
    "number": 7,
    "title": "Checks and disputes: cheaters, lying peers, silent peers, faulty computors",
    "skipped": null,
-   "seconds": 0.12113571166992188,
+   "seconds": 0.0781562328338623,
    "checks": [
     [
      "user signs: it can't tell a wrong sum from a right one without running the model",
@@ -754,7 +756,7 @@
    "number": 8,
    "title": "Failover, grace periods and leaving the network",
    "skipped": null,
-   "seconds": 0.023110628128051758,
+   "seconds": 0.016145944595336914,
    "checks": [
     [
      "3 replies signed, not yet settled (node settles every 4)",
@@ -849,7 +851,7 @@
    "number": 9,
    "title": "Evolution: hidden tests, miners, champion, graft, royalties",
    "skipped": null,
-   "seconds": 19.467121839523315,
+   "seconds": 18.782089233398438,
    "checks": [
     [
      "vote opens lineage 0 on the ternary model",
@@ -1016,7 +1018,7 @@
    "number": 10,
    "title": "Epoch economics and governance: verifier pay, dividends, guarded votes",
    "skipped": null,
-   "seconds": 0.16817808151245117,
+   "seconds": 0.16816282272338867,
    "checks": [
     [
      "vote sets 20% of the burn share to go to shareholders",
@@ -1081,12 +1083,12 @@
    "number": 11,
    "title": "Calibrate: measure this machine and the chosen backend",
    "skipped": null,
-   "seconds": 0.04373002052307129,
+   "seconds": 0.041068315505981445,
    "checks": [
     [
      "ternary integer engine runs here",
      true,
-     "100 answers in 0.02s = 5137 answers/s"
+     "100 answers in 0.02s = 5277 answers/s"
     ],
     [
      "two separate engine instances give bit-identical answers",
@@ -1104,7 +1106,7 @@
    "number": 12,
    "title": "Scale: routing at 66, 300 and 600 nodes",
    "skipped": null,
-   "seconds": 14.874387264251709,
+   "seconds": 13.567545175552368,
    "checks": [
     [
      "66 nodes: QU conserved and contract solvent",
@@ -1190,7 +1192,7 @@
    "notes": [
     "66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall",
     "300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2252 computor tx per 1,000 replies, 2.7s wall",
-    "600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 7.2s wall",
+    "600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 6.8s wall",
     "maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s",
     "maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s",
     "maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s",
@@ -1338,7 +1340,7 @@
       "op_cap_bps": 2500,
       "max_sessions": 16,
       "sim_minutes": 10,
-      "wall_seconds": 7.2,
+      "wall_seconds": 6.8,
       "profile": {
        "slots": 4,
        "stream_tps": 12.5,
@@ -1405,7 +1407,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.8,
+       "wall_seconds": 0.6,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1469,7 +1471,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 8,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1532,7 +1534,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 6,
        "sim_minutes": 10,
-       "wall_seconds": 0.6,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1661,7 +1663,7 @@
        "op_cap_bps": 10000,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.6,
+       "wall_seconds": 0.5,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1727,7 +1729,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1790,7 +1792,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1853,7 +1855,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.3,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1917,12 +1919,12 @@
    "number": 13,
    "title": "Live: real HTTP nodes on this machine, one killed mid-chat",
    "skipped": null,
-   "seconds": 2.172060489654541,
+   "seconds": 2.1446950435638428,
    "checks": [
     [
      "4 HTTP nodes listening on localhost",
      true,
-     "33221, 32831, 46531, 42849"
+     "44043, 43435, 46661, 46185"
     ],
     [
      "user failed over to another live node and got its answer",
@@ -1946,12 +1948,12 @@
     ]
    ],
    "notes": [
-    "per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)"
+    "per-message round trip incl. signing: p50 4 ms, p95 8 ms (ternary backend)"
    ],
    "data": {
     "live": {
-     "p50_ms": 5,
-     "p95_ms": 11,
+     "p50_ms": 4,
+     "p95_ms": 8,
      "failover_ms": 5,
      "backend": "ternary",
      "nodes": 4
@@ -1962,7 +1964,7 @@
    "number": 14,
    "title": "Audit: every QU accounted for",
    "skipped": null,
-   "seconds": 0.0006768703460693359,
+   "seconds": 0.0004837512969970703,
    "checks": [
     [
      "QU conserved: minted = balances + burned",

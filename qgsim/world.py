@@ -86,6 +86,15 @@ class World:
         self.contract.BEGIN_EPOCH()
         return rep
 
+    def shards_available(self, model_id):
+        """What an honest computor finds when it downloads every shard and checks hash and size."""
+        m = self.contract.models[model_id]
+        return all(self.oracles.files.get(sha, C.SHARD_MAX_SIZE + 1) <= C.SHARD_MAX_SIZE for sha in m.shardSha256)
+
+    def attest_shards(self, model_id):
+        return self.computors.vote_until_decided("AttestShards", lambda: (b"", self.shards_available(model_id)),
+                                                 modelId=model_id)
+
     # ---------------------------------------------------------------- re-running an answer
     def recompute(self, check):
         """Honest re-run of a checked answer: needs the prompt from the server (off-chain)."""

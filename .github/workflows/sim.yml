@@ -15,10 +15,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit tests and quick end-to-end runs
         run: python -m unittest discover -s tests -v
-      - name: Full run, QGraft.h v4
+      - name: Full run, QGraft.h v5
         run: python run.py --live --out reports/ci
-      - name: Full run, QGraft.h v3 (legacy, reproduces the findings)
-        run: python run.py --live --legacy --out reports/ci-legacy
+      - name: Full run, QGraft.h v4
+        run: python run.py --contract v4 --out reports/ci-v4
+      - name: Full run, QGraft.h v3 (reproduces the findings)
+        run: python run.py --live --contract v3 --out reports/ci-v3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
