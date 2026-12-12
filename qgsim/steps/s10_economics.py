@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 0racl-lab
+from qgsim import contract as C
+
+TITLE = "Epoch economics and governance: verifier pay, dividends, guarded votes"
+SUMMARY = ("Shareholders vote a dividend share; computors are paid for the checks they attested; "
+           "a vote that would break the fee split is refused.")
+
+
+def run(ctx):
+    w = ctx.world
+    c = w.contract
+    mt, mb = ctx.shared["m_tern"], ctx.shared["m_big"]
+
+    # governance: one valid change, one that would leave no room for creator royalties
+    c.SetShareholderProposal(C.VAR_SHAREHOLDER_BPS, 2000)
+    c.SetShareholderProposal(C.VAR_NODE_BPS, 9000)
+    c.SetShareholderProposal(C.VAR_MAX_OPERATOR_SHARE_BPS, 3000)
+    rep = w.end_epoch()
+    applied = {var: ok for var, _, ok in rep["applied"]}
+    ctx.check("vote sets 20% of the burn share to go to shareholders", applied[C.VAR_SHAREHOLDER_BPS] and c.shareholderBps == 2000)
+    ctx.check("vote for a 90% node share refused: no room left for creator royalties",
+              not applied[C.VAR_NODE_BPS] and c.nodeBps == 6000)
+    ctx.check("operator cap raised to 30% by vote", c.maxOperatorShareBps == 3000)
+
+    # traffic this epoch, including one check the computors must decide
+    users = [w.user(f"epoch-user-{i}") for i in range(6)]
+    for u in users:
+        u.open_session(mb, 120_000, 3000)
+        for i in range(8):
+            u.chat(f"epoch question {i}")
+        u.node().settle(u.session)
+    hosts = [n for n in w.nodes if c.nodes[n.index].ask.get(mt, 0) > 0 and c.nodes[n.index].status == C.NODE_ACTIVE]
+    for n in hosts:
+        n.b["peer"] = "silent"
+    v = w.user("epoch-verify")
+    v.open_session(mt, 50_000, 3000)
+    for i in range(4):
+        v.chat(f"{20 + i}+{30 + i}=", max_tokens=3)
+    w.run_duties()
+    w.advance(61)
+    done = w.run_duties()
+    for n in hosts:
+        n.b["peer"] = "honest"
+    ctx.check("computors attested checks this epoch", c.totalAttests > 0, f"{c.totalAttests} attestations, {dict(done)}")
+
+    div_pool, ver_pool = c.dividendPool, c.verifierPool
+    sh_before = {s: w.ledger.balance(s) for s in w.shareholder_ids}
+    cp_before = {i: w.ledger.balance(w.computors.ids[i]) for i in range(C.COMPUTORS)}
+    counts = list(c.attestCount)
+    total = c.totalAttests
+    rep = w.end_epoch()
+    per_share = div_pool // C.COMPUTORS
+    paid_sh = {s: w.ledger.balance(s) - sh_before[s] for s in w.shareholder_ids}
+    ctx.check("dividends paid per share", per_share > 0 and all(paid_sh[s] == per_share * n for s, n in w.shareholder_ids.items()),
+              f"{rep['dividends']:,} QU over 676 shares")
+    per_attest = ver_pool // total if total else 0
+    ok = all(w.ledger.balance(w.computors.ids[i]) - cp_before[i] == per_attest * counts[i] for i in range(C.COMPUTORS))
+    ctx.check("verifier pool split by attestation count (exact)", ok)
+    checks_decided = max(1, done.get("server_right", 0) + done.get("server_slashed", 0))
+    if per_attest == 0:
+        ctx.check("pool too small to pay 1 QU per attestation: it carries over, nothing lost",
+                  c.verifierPool == ver_pool, f"{ver_pool:,} QU over {total:,} attestations")
+        ctx.finding("F8", "Computors are effectively unpaid for checks at these fee levels",
+                    f"This epoch's verifier pool was {ver_pool:,} QU against {total:,} attestations "
+                    f"(about {total // checks_decided} per decided check, since every computor that sees the "
+                    "check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and "
+                    "the pool just carries over. The work per check is fixed while the pool scales with prices.",
+                    "Pay per decided check (split among the computors whose vote matched the outcome), cap "
+                    "attestations at the quorum, or set a minimum check fee. Worth modelling before the pilot.")
+    else:
+        ctx.check("verifier pool paid out", rep["verifierPaid"] > 0, f"{rep['verifierPaid']:,} QU")
+    stuck = [k for k, m in enumerate(c.models) if m.status == C.MODEL_VERIFYING and m.deposit > 0]
+    if "withdraw_stuck" in c.fixes and stuck:
+        from qgsim.crypto import h as _h
+        got = sum(c.invoke("WithdrawProposal", _h("proposer"), modelId=k).get("refunded", 0) for k in stuck)
+        ctx.check("with the fix, the proposer recovers deposits of models that never verified",
+                  got == len(stuck) * 1_000_000_000, f"{got:,} QU back")
+    if "recheck_fee" in c.fixes:
+        ctx.check("re-check fee now comes out of the pools, so the contract stays exactly solvent", c.balanced())
+    else:
+        ctx.check("F1 shortfall grows by one ContentRead fee per epoch", c.shortfall() == c.recheck_fees,
+                  f"{c.recheck_fees // w.oracles.content_fee} epochs x {w.oracles.content_fee:,} QU")
+    ctx.invariants()

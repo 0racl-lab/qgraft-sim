@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Copyright (c) 2026 0racl-lab
+"""Run the QGraft stepped simulation. See README.md."""
+import argparse
+import sys
+
+from qgsim.steps import run_steps, STEP_MODULES
+from qgsim import report
+
+
+def main():
+    ap = argparse.ArgumentParser(description="QGraft stepped simulation")
+    ap.add_argument("--step", type=int, help="run steps up to N quietly, then show step N")
+    ap.add_argument("--upto", type=int, help="run steps 1..N")
+    ap.add_argument("--backend", default="fake", choices=["fake", "openai"],
+                    help="what answers for the 2B stand-in (openai = any OpenAI-compatible server)")
+    ap.add_argument("--fixed", action="store_true", help="switch on the proposed contract fixes")
+    ap.add_argument("--scale", default="66,300,600", help="network sizes for step 12")
+    ap.add_argument("--minutes", type=float, default=10, help="simulated minutes per scale run")
+    ap.add_argument("--live", action="store_true", help="run step 13: real HTTP nodes on localhost")
+    ap.add_argument("--live-nodes", type=int, default=4)
+    ap.add_argument("--seed", default="qgsim")
+    ap.add_argument("--quick", action="store_true", help="smaller scale runs (for tests and CI)")
+    ap.add_argument("--out", default="reports")
+    args = ap.parse_args()
+
+    fixes = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key",
+             "suspend_half", "peer_slash_floor", "withdraw_stuck", "bond_to_operator") if args.fixed else ()
+    config = {"backend": args.backend, "fixes": fixes, "seed": args.seed, "live": args.live,
+              "live_nodes": args.live_nodes, "quick": args.quick, "minutes": args.minutes,
+              "scale": [int(x) for x in args.scale.split(",") if x]}
+    ctx = run_steps(config, only=args.step, upto=args.upto)
+    paths = report.write(ctx, args.out)
+    report.print_summary(ctx, paths)
+    sys.exit(0 if all(r.passed for r in ctx.results) else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,2029 @@
+{
+ "config": {
+  "backend": "fake",
+  "fixes": [
+   "recheck_fee",
+   "vote_evict",
+   "exit_suspended",
+   "open_exclude",
+   "vote_epoch_key",
+   "suspend_half",
+   "peer_slash_floor",
+   "withdraw_stuck",
+   "bond_to_operator"
+  ],
+  "seed": "qgsim",
+  "live": true,
+  "live_nodes": 4,
+  "quick": false,
+  "minutes": 10,
+  "scale": [
+   66,
+   300,
+   600
+  ]
+ },
+ "passed": 201,
+ "total": 201,
+ "findings": {
+  "F8": {
+   "title": "Computors are effectively unpaid for checks at these fee levels",
+   "detail": "This epoch's verifier pool was 1,380 QU against 10,050 attestations (about 502 per decided check, since every computor that sees the check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and the pool just carries over. The work per check is fixed while the pool scales with prices.",
+   "fix": "Pay per decided check (split among the computors whose vote matched the outcome), cap attestations at the quorum, or set a minimum check fee. Worth modelling before the pilot.",
+   "step": 10
+  },
+  "R3": {
+   "title": "Offline nodes stay eligible as peers, so missed peer checks become full computor votes",
+   "detail": "At 600 nodes, 108 of 171 computor-decided checks happened only because the chosen peer had gone offline. Each costs about 500 attestation transactions, which is most of the 2,747 computor transactions per 1,000 replies.",
+   "fix": "When a peer misses its window, pick a second peer before falling back to computors; penalise silent peers lightly (the TODO in AttestCheck); and let nodes publish a heartbeat so PickNode skips nodes that have gone quiet (also fixes F5).",
+   "step": 12
+  },
+  "R1": {
+   "title": "The default of 16 sessions per node is more than a 4-slot node can serve quickly",
+   "detail": "On 66 nodes, p95 time to first token is 17.97s with maxSessions 16 and 3.22s with 6, at the same throughput. Sessions stay on their node, so a node that accepts too many builds a queue while others sit idle.",
+   "fix": "Default maxSessions to about 1.5 x the node's parallel slots, and have the pilot kit set it from a measured benchmark (SetCapacity already exists).",
+   "step": 12
+  },
+  "R2": {
+   "title": "On today's Guardians layout the 25% operator cap costs latency",
+   "detail": "One operator runs 46% of nodes. Capping it at 25% of sessions pushes the rest onto fewer machines: p95 first token 17.97s with the cap vs 11.11s without. At 300+ nodes the effect disappears.",
+   "fix": "Keep the cap (it protects checks and resilience) but let shareholders tune it as operators diversify, or combine it with R1 so capped operators' spare capacity isn't wasted.",
+   "step": 12
+  }
+ },
+ "steps": [
+  {
+   "number": 1,
+   "title": "Genesis: network, computors, contract",
+   "skipped": null,
+   "seconds": 0.002237081527709961,
+   "checks": [
+    [
+     "676 computors, quorum 451",
+     true,
+     ""
+    ],
+    [
+     "faulty computors stay under the 225 that could block a quorum",
+     true,
+     "68 faulty"
+    ],
+    [
+     "676 contract shares spread over shareholders",
+     true,
+     ""
+    ],
+    [
+     "fee split leaves room for the largest creator royalty",
+     true,
+     "node 60%, verifiers 10%, royalty 10%"
+    ],
+    [
+     "contract starts with 0 QU",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.",
+    "proposed fixes switched on: bond_to_operator, exit_suspended, open_exclude, peer_slash_floor, recheck_fee, suspend_half, vote_epoch_key, vote_evict, withdraw_stuck"
+   ],
+   "data": {}
+  },
+  {
+   "number": 2,
+   "title": "Model listing: ProposeModel, ContentRead, shareholder vote",
+   "skipped": null,
+   "seconds": 0.009274959564208984,
+   "checks": [
+    [
+     "ternary demo model proposed",
+     true,
+     ""
+    ],
+    [
+     "ContentRead fee is destroyed, not paid to anyone",
+     true,
+     ""
+    ],
+    [
+     "2B stand-in proposed as 25 shards",
+     true,
+     ""
+    ],
+    [
+     "unknown licence refused and fully refunded",
+     true,
+     ""
+    ],
+    [
+     "underpaid proposal refused",
+     true,
+     ""
+    ],
+    [
+     "all shards of both models confirmed -> CANDIDATE",
+     true,
+     "25/25 shards confirmed for the 2B stand-in"
+    ],
+    [
+     "shard over 64 MiB never confirms (stays VERIFYING)",
+     true,
+     ""
+    ],
+    [
+     "file nobody hosts never confirms (stays VERIFYING)",
+     true,
+     ""
+    ],
+    [
+     "vote activates both candidates, ignores the unverified one",
+     true,
+     ""
+    ],
+    [
+     "deposits returned to the proposer on activation",
+     true,
+     ""
+    ],
+    [
+     "2 active models",
+     true,
+     ""
+    ],
+    [
+     "proposals that never verified still hold their deposits",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "model 0: qg-ternary-demo (real integer engine, bit-identical checks)",
+    "model 1: stand-in-2b on the 'fake' backend"
+   ],
+   "data": {}
+  },
+  {
+   "number": 3,
+   "title": "Operators and nodes: bonds, hosting, prices, capacity",
+   "skipped": null,
+   "seconds": 0.0005857944488525391,
+   "checks": [
+    [
+     "a node can't register without an operator",
+     true,
+     ""
+    ],
+    [
+     "operator guardian-big registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "operator op-amber registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "operator op-birch registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "operator op-cedar registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "operator op-delta registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "operator op-elm registered with its bond",
+     true,
+     ""
+    ],
+    [
+     "an operator can't register twice",
+     true,
+     ""
+    ],
+    [
+     "node bond below the minimum is refused",
+     true,
+     ""
+    ],
+    [
+     "node guardian-big-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "node op-amber-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "node op-birch-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "node op-cedar-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "node op-delta-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "node op-elm-n1 registered",
+     true,
+     ""
+    ],
+    [
+     "12 nodes active",
+     true,
+     ""
+    ],
+    [
+     "can't host a model that isn't active",
+     true,
+     ""
+    ],
+    [
+     "negative price refused",
+     true,
+     ""
+    ],
+    [
+     "model host counts match",
+     true,
+     "2B stand-in: 12 hosts, ternary demo: 9"
+    ],
+    [
+     "bonds held = 6 operator bonds + 12 node bonds",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "new nodes start at a 50% check rate, falling by a quarter after each passed check (floor 5%)"
+   ],
+   "data": {}
+  },
+  {
+   "number": 4,
+   "title": "Single requests: escrow, answer, fee split, HttpRead, expiry",
+   "skipped": null,
+   "seconds": 0.010716438293457031,
+   "checks": [
+    [
+     "request accepted and assigned",
+     true,
+     ""
+    ],
+    [
+     "node answered",
+     true,
+     "23+45= -> 068"
+    ],
+    [
+     "charge = max(minFee, ask x tokens / 1000)",
+     true,
+     "1000 QU"
+    ],
+    [
+     "unused escrow refunded to the user",
+     true,
+     ""
+    ],
+    [
+     "node paid 60%",
+     true,
+     ""
+    ],
+    [
+     "creator paid its 5% royalty",
+     true,
+     ""
+    ],
+    [
+     "verifier 10% held for the check or pooled",
+     true,
+     ""
+    ],
+    [
+     "rest burned (no lineage, so no miner royalty)",
+     true,
+     ""
+    ],
+    [
+     "new node's answer was sampled for a check (50% rate)",
+     true,
+     "sampled=True"
+    ],
+    [
+     "peer from another operator re-ran it and agreed",
+     true,
+     "{'peer_agreed': 1}"
+    ],
+    [
+     "every sampled honest answer verified by a peer",
+     true,
+     "5 peer checks"
+    ],
+    [
+     "request waits for the oracle",
+     true,
+     ""
+    ],
+    [
+     "oracle reply pinned into the input, then assigned",
+     true,
+     ""
+    ],
+    [
+     "answered and paid",
+     true,
+     "1000 QU for 200 tokens"
+    ],
+    [
+     "HttpRead fee destroyed, not part of the split",
+     true,
+     ""
+    ],
+    [
+     "can't expire before the 30-tick deadline",
+     true,
+     ""
+    ],
+    [
+     "expired: user refunded the whole escrow",
+     true,
+     "1000 QU back"
+    ],
+    [
+     "silent node loses minFee from its bond",
+     true,
+     ""
+    ],
+    [
+     "with the fix, a small penalty doesn't suspend the node",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "split of 1000 QU: node 600, verifiers 100, creator 50, burned 250"
+   ],
+   "data": {}
+  },
+  {
+   "number": 5,
+   "title": "Sessions and routing: random nodes, operator cap, signed receipts, batch settlement",
+   "skipped": null,
+   "seconds": 0.7050046920776367,
+   "checks": [
+    [
+     "user-00 got a session",
+     true,
+     ""
+    ],
+    [
+     "all 24 sessions opened",
+     true,
+     ""
+    ],
+    [
+     "big operator (half the nodes) held to about 25% of sessions",
+     true,
+     "guardian-big 5/24 = 21%; without the cap ~50%"
+    ],
+    [
+     "no node over its capacity",
+     true,
+     ""
+    ],
+    [
+     "opening fee split like any fee; budget held in escrow",
+     true,
+     ""
+    ],
+    [
+     "every reply verified and signed by its user",
+     true,
+     "144 replies"
+    ],
+    [
+     "chat itself never touches the chain; only settlements do",
+     true,
+     "144 replies -> 48 settlement transactions"
+    ],
+    [
+     "nodes paid exactly ask x settled tokens",
+     true,
+     "25,656 tokens settled for 56,341 QU"
+    ],
+    [
+     "node can't settle more tokens than the user signed",
+     true,
+     ""
+    ],
+    [
+     "another node can't settle someone else's session",
+     true,
+     ""
+    ],
+    [
+     "the same state can't be settled twice",
+     true,
+     ""
+    ],
+    [
+     "session lands on the cheapest node (the over-counter)",
+     true,
+     ""
+    ],
+    [
+     "user refuses to sign replies whose token count doesn't add up",
+     true,
+     ""
+    ],
+    [
+     "so the node has nothing it can settle",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "sessions per operator: guardian-big 5, op-amber 5, op-birch 5, op-cedar 3, op-delta 2, op-elm 4",
+    "on-chain transactions per 1,000 replies (settlements only): 333"
+   ],
+   "data": {}
+  },
+  {
+   "number": 6,
+   "title": "Receipt sampling: random receipts revealed with Merkle proofs",
+   "skipped": null,
+   "seconds": 0.012269258499145508,
+   "checks": [
+    [
+     "settlements created samples (at least one per batch)",
+     true,
+     "72 samples"
+    ],
+    [
+     "doctored receipt fails the Merkle proof",
+     true,
+     ""
+    ],
+    [
+     "every sample revealed with a valid proof",
+     true,
+     "{'revealed': 72, 'peer_agreed': 72}"
+    ],
+    [
+     "revealed receipts went to peer checks and passed",
+     true,
+     ""
+    ],
+    [
+     "check rate falls for nodes that keep passing",
+     true,
+     "check rates now: 5%, 6.66%, 8.88%, 15.81%, 21.09%, 37.5%, 50%"
+    ],
+    [
+     "hider's settlement was sampled",
+     true,
+     ""
+    ],
+    [
+     "sample still open inside the 120-tick window",
+     true,
+     ""
+    ],
+    [
+     "unrevealed sample expired by a keeper",
+     true,
+     ""
+    ],
+    [
+     "hider loses minFee x slashMultiple per hidden receipt, burned",
+     true,
+     "50,000 QU"
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [],
+   "data": {}
+  },
+  {
+   "number": 7,
+   "title": "Checks and disputes: cheaters, lying peers, silent peers, faulty computors",
+   "skipped": null,
+   "seconds": 0.07733750343322754,
+   "checks": [
+    [
+     "user signs: it can't tell a wrong sum from a right one without running the model",
+     true,
+     ""
+    ],
+    [
+     "sampled receipt revealed and re-run by a peer from another operator",
+     true,
+     ""
+    ],
+    [
+     "peer disagreed -> computors re-ran it -> server slashed",
+     true,
+     "{'revealed': 1, 'peer_disputed': 1, 'server_slashed': 1}"
+    ],
+    [
+     "cheater loses at least minFee x 50 per caught answer",
+     true,
+     "50,000 QU for 1 caught answer(s) that earned it a few QU"
+    ],
+    [
+     "user refunded what it paid for the caught answer",
+     true,
+     ""
+    ],
+    [
+     "the peer that caught it earned half of what was left after the refund",
+     true,
+     "25,187 QU"
+    ],
+    [
+     "lying peer disputed -> computors sided with the honest server",
+     true,
+     "{'revealed': 1, 'peer_disputed': 1, 'server_right': 1}"
+    ],
+    [
+     "lying peer slashed",
+     true,
+     "50,000 QU"
+    ],
+    [
+     "with the fix, a lying peer loses at least minFee x 50",
+     true,
+     ""
+    ],
+    [
+     "check waits for the silent peer",
+     true,
+     ""
+    ],
+    [
+     "after the 60-tick window computors take over and verify",
+     true,
+     "{'peer_silent': 1, 'server_right': 1}"
+    ],
+    [
+     "withheld prompt counts against the server",
+     true,
+     ""
+    ],
+    [
+     "68 faulty computors (random votes) never changed an outcome",
+     true,
+     ""
+    ],
+    [
+     "with the vote fix, racing junk votes are pushed out and the cheater is still slashed",
+     true,
+     "{'revealed': 1, 'peer_disputed': 1, 'server_slashed': 1}"
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "the refund covers the caught receipt only; the other receipts in that batch stay paid",
+    "silent peers aren't penalised yet (TODO in QGraft.h); their reward goes back to the verifier pool",
+    "computor attestation transactions so far: 3,028"
+   ],
+   "data": {}
+  },
+  {
+   "number": 8,
+   "title": "Failover, grace periods and leaving the network",
+   "skipped": null,
+   "seconds": 0.014991283416748047,
+   "checks": [
+    [
+     "3 replies signed, not yet settled (node settles every 4)",
+     true,
+     ""
+    ],
+    [
+     "node goes quiet: the next message gets no reply",
+     true,
+     ""
+    ],
+    [
+     "user closes: 120-tick grace period starts",
+     true,
+     ""
+    ],
+    [
+     "user is back on a working node",
+     true,
+     "1 OpenSession attempt(s)"
+    ],
+    [
+     "with the fix, OpenSession skips the node the user just left",
+     true,
+     ""
+    ],
+    [
+     "conversation continues on the new node",
+     true,
+     ""
+    ],
+    [
+     "first node returns inside the grace period and settles the 3 signed replies",
+     true,
+     "paid 1201 QU"
+    ],
+    [
+     "can't finalize before the grace period ends",
+     true,
+     ""
+    ],
+    [
+     "finalized by a keeper: unused budget refunded to the user",
+     true,
+     "147,799 QU back"
+    ],
+    [
+     "leaver has no open sessions",
+     true,
+     ""
+    ],
+    [
+     "exit starts: no new work, bond held while old answers can still be checked",
+     true,
+     ""
+    ],
+    [
+     "bond not released early",
+     true,
+     ""
+    ],
+    [
+     "after the check window the whole bond comes back",
+     true,
+     "100,000,000 QU"
+    ],
+    [
+     "with the fix, the bond goes back to the operator that paid it",
+     true,
+     ""
+    ],
+    [
+     "the cheater from step 7 is suspended with part of its bond left",
+     true,
+     "49,999,999 QU left"
+    ],
+    [
+     "with the fix, a suspended node can exit and take what's left",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "with fix 'suspend_half' the step-7 cheater kept more than half its bond, so it's still active; slashing it once more to show a suspended exit"
+   ],
+   "data": {}
+  },
+  {
+   "number": 9,
+   "title": "Evolution: hidden tests, miners, champion, graft, royalties",
+   "skipped": null,
+   "seconds": 19.069299459457397,
+   "checks": [
+    [
+     "vote opens lineage 0 on the ternary model",
+     true,
+     ""
+    ],
+    [
+     "451 computors agree on the hidden-test commitment",
+     true,
+     ""
+    ],
+    [
+     "a wrong secret can't open the hidden tests",
+     true,
+     ""
+    ],
+    [
+     "hidden tests revealed after submissions closed",
+     true,
+     ""
+    ],
+    [
+     "no submissions once the tests are public",
+     true,
+     ""
+    ],
+    [
+     "champion re-scored on this epoch's hidden tests",
+     true,
+     "champion 33.6%"
+    ],
+    [
+     "cheater's claim didn't reproduce: rejected, deposit burned",
+     true,
+     ""
+    ],
+    [
+     "no challenger beat the champion on hidden tests: nothing grafted",
+     true,
+     ""
+    ],
+    [
+     "honest miners get their deposits back",
+     true,
+     ""
+    ],
+    [
+     "cheater's deposit stays burned",
+     true,
+     ""
+    ],
+    [
+     "451 computors agree on the hidden-test commitment",
+     true,
+     ""
+    ],
+    [
+     "a wrong secret can't open the hidden tests",
+     true,
+     ""
+    ],
+    [
+     "hidden tests revealed after submissions closed",
+     true,
+     ""
+    ],
+    [
+     "no submissions once the tests are public",
+     true,
+     ""
+    ],
+    [
+     "champion re-scored on this epoch's hidden tests",
+     true,
+     "champion 35.8%"
+    ],
+    [
+     "cheater's claim didn't reproduce: rejected, deposit burned",
+     true,
+     ""
+    ],
+    [
+     "best verified challenger grafted onto the lineage",
+     true,
+     "miner-0: +9 seeds, hidden 35.8% -> 36.4%"
+    ],
+    [
+     "new champion score recorded",
+     true,
+     ""
+    ],
+    [
+     "honest miners get their deposits back",
+     true,
+     ""
+    ],
+    [
+     "cheater's deposit stays burned",
+     true,
+     ""
+    ],
+    [
+     "evolution produced a graft within the epochs run",
+     true,
+     "5 epoch(s) max"
+    ],
+    [
+     "answers from the evolved organism pass peer checks (everyone rebuilds the same weights)",
+     true,
+     "{'revealed': 14, 'peer_agreed': 14}"
+    ],
+    [
+     "10% of lineage fees go to the royalty pool",
+     true,
+     "408 QU"
+    ],
+    [
+     "royalties paid to the seed author at epoch end",
+     true,
+     "miner-0 earned 405 QU"
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "epoch 3: mining round 1",
+    "  miner-0: 11 seeds, claims practice score 72.42%",
+    "  miner-1: 9 seeds, claims practice score 72.73%",
+    "  miner-cheat: 5 seeds, claims practice score 99.99%",
+    "  miner-0: hidden 33.3%, guard ok, claim reproduced",
+    "  miner-1: hidden 33.6%, guard ok, claim reproduced",
+    "  miner-cheat: hidden 33.4%, guard ok, claim did NOT reproduce",
+    "epoch 4: mining round 2",
+    "  miner-0: 9 seeds, claims practice score 72.42%",
+    "  miner-1: 13 seeds, claims practice score 72.71%",
+    "  miner-cheat: 5 seeds, claims practice score 99.99%",
+    "  miner-0: hidden 36.4%, guard ok, claim reproduced",
+    "  miner-1: hidden 36.3%, guard ok, claim reproduced",
+    "  miner-cheat: hidden 35.8%, guard ok, claim did NOT reproduce",
+    "lineage now 9 seeds (72 bytes) changing 24 of 97,792 weights"
+   ],
+   "data": {}
+  },
+  {
+   "number": 10,
+   "title": "Epoch economics and governance: verifier pay, dividends, guarded votes",
+   "skipped": null,
+   "seconds": 0.1814870834350586,
+   "checks": [
+    [
+     "vote sets 20% of the burn share to go to shareholders",
+     true,
+     ""
+    ],
+    [
+     "vote for a 90% node share refused: no room left for creator royalties",
+     true,
+     ""
+    ],
+    [
+     "operator cap raised to 30% by vote",
+     true,
+     ""
+    ],
+    [
+     "computors attested checks this epoch",
+     true,
+     "10050 attestations, {'peer_silent': 20, 'server_right': 20}"
+    ],
+    [
+     "dividends paid per share",
+     true,
+     "1,352 QU over 676 shares"
+    ],
+    [
+     "verifier pool split by attestation count (exact)",
+     true,
+     ""
+    ],
+    [
+     "pool too small to pay 1 QU per attestation: it carries over, nothing lost",
+     true,
+     "1,380 QU over 10,050 attestations"
+    ],
+    [
+     "with the fix, the proposer recovers deposits of models that never verified",
+     true,
+     "2,000,000,000 QU back"
+    ],
+    [
+     "re-check fee now comes out of the pools, so the contract stays exactly solvent",
+     true,
+     ""
+    ],
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ]
+   ],
+   "notes": [],
+   "data": {}
+  },
+  {
+   "number": 11,
+   "title": "Calibrate: measure this machine and the chosen backend",
+   "skipped": null,
+   "seconds": 0.05343484878540039,
+   "checks": [
+    [
+     "ternary integer engine runs here",
+     true,
+     "100 answers in 0.03s = 3758 answers/s"
+    ],
+    [
+     "two separate engine instances give bit-identical answers",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "machine: x86_64, 2 CPU threads, Python 3.13.18",
+    "node profile for step 12: 4 slots x 12.5 tok/s = 50 tok/s per node, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model))"
+   ],
+   "data": {}
+  },
+  {
+   "number": 12,
+   "title": "Scale: routing at 66, 300 and 600 nodes",
+   "skipped": null,
+   "seconds": 15.720560789108276,
+   "checks": [
+    [
+     "66 nodes: QU conserved and contract solvent",
+     true,
+     ""
+    ],
+    [
+     "66 nodes: no user turned away",
+     true,
+     "910 users, 6,462 replies"
+    ],
+    [
+     "66 nodes: biggest operator held near the 25% cap",
+     true,
+     "max share 25% with 46% of nodes"
+    ],
+    [
+     "66 nodes: users on failed nodes got answers again elsewhere",
+     true,
+     "8/8 recovered, p50 10.4s incl. the 10s timeout"
+    ],
+    [
+     "66 nodes: no honest, online node was ever slashed",
+     true,
+     "cheaters caught 1/1 in 10 min, median 7.0 min"
+    ],
+    [
+     "300 nodes: QU conserved and contract solvent",
+     true,
+     ""
+    ],
+    [
+     "300 nodes: no user turned away",
+     true,
+     "3,863 users, 27,936 replies"
+    ],
+    [
+     "300 nodes: biggest operator held near the 25% cap",
+     true,
+     "max share 13% with 10% of nodes"
+    ],
+    [
+     "300 nodes: users on failed nodes got answers again elsewhere",
+     true,
+     "68/68 recovered, p50 10.4s incl. the 10s timeout"
+    ],
+    [
+     "300 nodes: no honest, online node was ever slashed",
+     true,
+     "cheaters caught 6/6 in 10 min, median 3.5 min"
+    ],
+    [
+     "600 nodes: QU conserved and contract solvent",
+     true,
+     ""
+    ],
+    [
+     "600 nodes: no user turned away",
+     true,
+     "7,683 users, 55,145 replies"
+    ],
+    [
+     "600 nodes: biggest operator held near the 25% cap",
+     true,
+     "max share 6% with 5% of nodes"
+    ],
+    [
+     "600 nodes: users on failed nodes got answers again elsewhere",
+     true,
+     "205/207 recovered, p50 10.4s incl. the 10s timeout"
+    ],
+    [
+     "600 nodes: no honest, online node was ever slashed",
+     true,
+     "cheaters caught 10/12 in 10 min, median 5.5 min"
+    ],
+    [
+     "bigger settlement batches cut on-chain transactions",
+     true,
+     "1212 -> 743 per 1,000 replies"
+    ]
+   ],
+   "notes": [
+    "66 nodes: 1,607 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 17.97s, failover p50 10.4s, 866 user+node tx and 1166 computor tx per 1,000 replies, 0.5s wall",
+    "300 nodes: 6,903 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.04s, failover p50 10.4s, 894 user+node tx and 2170 computor tx per 1,000 replies, 2.7s wall",
+    "600 nodes: 13,714 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.91s, failover p50 10.4s, 896 user+node tx and 2747 computor tx per 1,000 replies, 8.2s wall",
+    "maxSessions 16: first token p95 17.97s, p99 26.03s, 1,607 tok/s",
+    "maxSessions  8: first token p95 7.44s, p99 10.84s, 1,630 tok/s",
+    "maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s",
+    "operator cap 25%: first token p95 17.97s, big operator share 25%",
+    "operator cap off: first token p95 11.11s, big operator share 50%",
+    "settle every  4 replies: 1212 user+node tx per 1,000 replies (1577 settlements, 1727 reveals)",
+    "settle every 16 replies: 775 user+node tx per 1,000 replies (665 settlements, 934 reveals)",
+    "settle every 64 replies: 743 user+node tx per 1,000 replies (603 settlements, 858 reveals)",
+    "every settlement samples at least one receipt (the sample count rounds up), so small batches keep the effective check rate well above the 5% floor; with ~8-message sessions, opening, closing and finalizing (3 transactions per session) are the other big share, so longer sessions cost less per reply"
+   ],
+   "data": {
+    "main": [
+     {
+      "nodes": 66,
+      "operators": 33,
+      "settle_every": 8,
+      "op_cap_bps": 2500,
+      "max_sessions": 16,
+      "sim_minutes": 10,
+      "wall_seconds": 0.5,
+      "profile": {
+       "slots": 4,
+       "stream_tps": 12.5,
+       "ttft_base": 0.35,
+       "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+      },
+      "users": 910,
+      "replies": 6462,
+      "tokens": 964431,
+      "tokens_per_s": 1607.4,
+      "capacity_tokens_per_s": 3300.0,
+      "ttft_p50": 0.35,
+      "ttft_p95": 17.97,
+      "ttft_p99": 26.03,
+      "reply_p50": 15.0,
+      "reply_p95": 31.2,
+      "turned_away": 0,
+      "nodes_failed": 1,
+      "failovers": 8,
+      "failovers_recovered": 8,
+      "failover_p50": 10.4,
+      "failover_p95": 36.7,
+      "failover_back_to_dead_node": 0,
+      "tx_by_kind": {
+       "OpenSession": 918,
+       "SettleBatch": 951,
+       "CloseSession": 651,
+       "FinalizeSession": 651,
+       "RevealReceipt": 1218,
+       "PeerCheck": 1209,
+       "ExpireSample": 1
+      },
+      "user_node_tx": 5599,
+      "user_node_tx_per_1000_replies": 866,
+      "computor_tx": 7534,
+      "computor_tx_per_1000_replies": 1166,
+      "peer_checks": 1128,
+      "peer_silent": 3,
+      "computor_decided": 9,
+      "disputes": 6,
+      "cheaters": 1,
+      "cheaters_caught": 1,
+      "wrongly_slashed": 0,
+      "minutes_to_catch_p50": 7.0,
+      "max_operator_share": 0.254,
+      "big_operator_node_share": 0.455,
+      "cap_relaxed": 0,
+      "invariants": {
+       "QU conserved (minted = balances + burned)": true,
+       "no negative balances": true,
+       "contract holds at least what it owes": true,
+       "contract holds exactly what it owes": true,
+       "shortfall": 0,
+       "shortfall explained by BEGIN_EPOCH re-check fees": true
+      }
+     },
+     {
+      "nodes": 300,
+      "operators": 231,
+      "settle_every": 8,
+      "op_cap_bps": 2500,
+      "max_sessions": 16,
+      "sim_minutes": 10,
+      "wall_seconds": 2.7,
+      "profile": {
+       "slots": 4,
+       "stream_tps": 12.5,
+       "ttft_base": 0.35,
+       "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+      },
+      "users": 3863,
+      "replies": 27936,
+      "tokens": 4142046,
+      "tokens_per_s": 6903.4,
+      "capacity_tokens_per_s": 15000.0,
+      "ttft_p50": 0.35,
+      "ttft_p95": 8.04,
+      "ttft_p99": 15.15,
+      "reply_p50": 13.2,
+      "reply_p95": 22.2,
+      "turned_away": 0,
+      "nodes_failed": 9,
+      "failovers": 68,
+      "failovers_recovered": 68,
+      "failover_p50": 10.4,
+      "failover_p95": 17.4,
+      "failover_back_to_dead_node": 0,
+      "tx_by_kind": {
+       "OpenSession": 3931,
+       "SettleBatch": 4229,
+       "CloseSession": 2967,
+       "FinalizeSession": 2967,
+       "RevealReceipt": 5484,
+       "PeerCheck": 5403,
+       "ExpireSample": 2
+      },
+      "user_node_tx": 24983,
+      "user_node_tx_per_1000_replies": 894,
+      "computor_tx": 60625,
+      "computor_tx_per_1000_replies": 2170,
+      "peer_checks": 5065,
+      "peer_silent": 17,
+      "computor_decided": 54,
+      "disputes": 37,
+      "cheaters": 6,
+      "cheaters_caught": 6,
+      "wrongly_slashed": 0,
+      "minutes_to_catch_p50": 3.5,
+      "max_operator_share": 0.126,
+      "big_operator_node_share": 0.1,
+      "cap_relaxed": 0,
+      "invariants": {
+       "QU conserved (minted = balances + burned)": true,
+       "no negative balances": true,
+       "contract holds at least what it owes": true,
+       "contract holds exactly what it owes": true,
+       "shortfall": 0,
+       "shortfall explained by BEGIN_EPOCH re-check fees": true
+      }
+     },
+     {
+      "nodes": 600,
+      "operators": 483,
+      "settle_every": 8,
+      "op_cap_bps": 2500,
+      "max_sessions": 16,
+      "sim_minutes": 10,
+      "wall_seconds": 8.2,
+      "profile": {
+       "slots": 4,
+       "stream_tps": 12.5,
+       "ttft_base": 0.35,
+       "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+      },
+      "users": 7683,
+      "replies": 55145,
+      "tokens": 8228416,
+      "tokens_per_s": 13714.0,
+      "capacity_tokens_per_s": 30000.0,
+      "ttft_p50": 0.35,
+      "ttft_p95": 8.91,
+      "ttft_p99": 16.39,
+      "reply_p50": 13.5,
+      "reply_p95": 23.2,
+      "turned_away": 0,
+      "nodes_failed": 18,
+      "failovers": 207,
+      "failovers_recovered": 205,
+      "failover_p50": 10.4,
+      "failover_p95": 19.0,
+      "failover_back_to_dead_node": 0,
+      "tx_by_kind": {
+       "OpenSession": 7890,
+       "SettleBatch": 8315,
+       "CloseSession": 5928,
+       "FinalizeSession": 5928,
+       "RevealReceipt": 10786,
+       "PeerCheck": 10555,
+       "ExpireSample": 7
+      },
+      "user_node_tx": 49409,
+      "user_node_tx_per_1000_replies": 896,
+      "computor_tx": 151473,
+      "computor_tx_per_1000_replies": 2747,
+      "peer_checks": 9925,
+      "peer_silent": 108,
+      "computor_decided": 171,
+      "disputes": 63,
+      "cheaters": 12,
+      "cheaters_caught": 10,
+      "wrongly_slashed": 0,
+      "minutes_to_catch_p50": 5.5,
+      "max_operator_share": 0.057,
+      "big_operator_node_share": 0.05,
+      "cap_relaxed": 0,
+      "invariants": {
+       "QU conserved (minted = balances + burned)": true,
+       "no negative balances": true,
+       "contract holds at least what it owes": true,
+       "contract holds exactly what it owes": true,
+       "shortfall": 0,
+       "shortfall explained by BEGIN_EPOCH re-check fees": true
+      }
+     }
+    ],
+    "sweep": {
+     "max_sessions": [
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 8,
+       "op_cap_bps": 2500,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.8,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 910,
+       "replies": 6462,
+       "tokens": 964431,
+       "tokens_per_s": 1607.4,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 17.97,
+       "ttft_p99": 26.03,
+       "reply_p50": 15.0,
+       "reply_p95": 31.2,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 8,
+       "failovers_recovered": 8,
+       "failover_p50": 10.4,
+       "failover_p95": 36.7,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 918,
+        "SettleBatch": 951,
+        "CloseSession": 651,
+        "FinalizeSession": 651,
+        "RevealReceipt": 1218,
+        "PeerCheck": 1209,
+        "ExpireSample": 1
+       },
+       "user_node_tx": 5599,
+       "user_node_tx_per_1000_replies": 866,
+       "computor_tx": 7534,
+       "computor_tx_per_1000_replies": 1166,
+       "peer_checks": 1128,
+       "peer_silent": 3,
+       "computor_decided": 9,
+       "disputes": 6,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 7.0,
+       "max_operator_share": 0.254,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      },
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 8,
+       "op_cap_bps": 2500,
+       "max_sessions": 8,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 910,
+       "replies": 6600,
+       "tokens": 978322,
+       "tokens_per_s": 1630.5,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 7.44,
+       "ttft_p99": 10.84,
+       "reply_p50": 13.4,
+       "reply_p95": 22.3,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 4,
+       "failovers_recovered": 4,
+       "failover_p50": 10.4,
+       "failover_p95": 12.4,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 914,
+        "SettleBatch": 1000,
+        "CloseSession": 684,
+        "FinalizeSession": 684,
+        "RevealReceipt": 1268,
+        "PeerCheck": 1259
+       },
+       "user_node_tx": 5809,
+       "user_node_tx_per_1000_replies": 880,
+       "computor_tx": 7033,
+       "computor_tx_per_1000_replies": 1066,
+       "peer_checks": 1172,
+       "peer_silent": 4,
+       "computor_decided": 7,
+       "disputes": 3,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 3.0,
+       "max_operator_share": 0.285,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 47,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      },
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 8,
+       "op_cap_bps": 2500,
+       "max_sessions": 6,
+       "sim_minutes": 10,
+       "wall_seconds": 0.4,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 910,
+       "replies": 6672,
+       "tokens": 986940,
+       "tokens_per_s": 1644.9,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 3.22,
+       "ttft_p99": 6.95,
+       "reply_p50": 12.5,
+       "reply_p95": 20.6,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 6,
+       "failovers_recovered": 6,
+       "failover_p50": 10.4,
+       "failover_p95": 14.0,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 916,
+        "SettleBatch": 1025,
+        "CloseSession": 700,
+        "FinalizeSession": 700,
+        "RevealReceipt": 1300,
+        "PeerCheck": 1293
+       },
+       "user_node_tx": 5934,
+       "user_node_tx_per_1000_replies": 889,
+       "computor_tx": 6530,
+       "computor_tx_per_1000_replies": 979,
+       "peer_checks": 1224,
+       "peer_silent": 3,
+       "computor_decided": 9,
+       "disputes": 6,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 4.0,
+       "max_operator_share": 0.442,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 256,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      }
+     ],
+     "op_cap": [
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 8,
+       "op_cap_bps": 2500,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 910,
+       "replies": 6462,
+       "tokens": 964431,
+       "tokens_per_s": 1607.4,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 17.97,
+       "ttft_p99": 26.03,
+       "reply_p50": 15.0,
+       "reply_p95": 31.2,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 8,
+       "failovers_recovered": 8,
+       "failover_p50": 10.4,
+       "failover_p95": 36.7,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 918,
+        "SettleBatch": 951,
+        "CloseSession": 651,
+        "FinalizeSession": 651,
+        "RevealReceipt": 1218,
+        "PeerCheck": 1209,
+        "ExpireSample": 1
+       },
+       "user_node_tx": 5599,
+       "user_node_tx_per_1000_replies": 866,
+       "computor_tx": 7534,
+       "computor_tx_per_1000_replies": 1166,
+       "peer_checks": 1128,
+       "peer_silent": 3,
+       "computor_decided": 9,
+       "disputes": 6,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 7.0,
+       "max_operator_share": 0.254,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      },
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 8,
+       "op_cap_bps": 10000,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 910,
+       "replies": 6687,
+       "tokens": 994416,
+       "tokens_per_s": 1657.4,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 11.11,
+       "ttft_p99": 19.17,
+       "reply_p50": 13.8,
+       "reply_p95": 25.7,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 7,
+       "failovers_recovered": 7,
+       "failover_p50": 10.4,
+       "failover_p95": 10.5,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 917,
+        "SettleBatch": 1033,
+        "CloseSession": 685,
+        "FinalizeSession": 685,
+        "RevealReceipt": 1304,
+        "PeerCheck": 1301,
+        "ExpireSample": 2
+       },
+       "user_node_tx": 5927,
+       "user_node_tx_per_1000_replies": 886,
+       "computor_tx": 5524,
+       "computor_tx_per_1000_replies": 826,
+       "peer_checks": 1214,
+       "peer_silent": 1,
+       "computor_decided": 8,
+       "disputes": 7,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 3.5,
+       "max_operator_share": 0.503,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      }
+     ],
+     "settle_every": [
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 4,
+       "op_cap_bps": 2500,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 829,
+       "replies": 5841,
+       "tokens": 864844,
+       "tokens_per_s": 1441.4,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 12.63,
+       "ttft_p99": 20.11,
+       "reply_p50": 14.3,
+       "reply_p95": 26.4,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 15,
+       "failovers_recovered": 15,
+       "failover_p50": 10.4,
+       "failover_p95": 28.4,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 844,
+        "SettleBatch": 1577,
+        "RevealReceipt": 1727,
+        "PeerCheck": 1697,
+        "CloseSession": 617,
+        "FinalizeSession": 617
+       },
+       "user_node_tx": 7079,
+       "user_node_tx_per_1000_replies": 1212,
+       "computor_tx": 16059,
+       "computor_tx_per_1000_replies": 2749,
+       "peer_checks": 1600,
+       "peer_silent": 18,
+       "computor_decided": 20,
+       "disputes": 2,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 9.0,
+       "max_operator_share": 0.257,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      },
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 16,
+       "op_cap_bps": 2500,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 844,
+       "replies": 6120,
+       "tokens": 907297,
+       "tokens_per_s": 1512.2,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 12.83,
+       "ttft_p99": 21.51,
+       "reply_p50": 14.1,
+       "reply_p95": 26.7,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 17,
+       "failovers_recovered": 17,
+       "failover_p50": 10.3,
+       "failover_p95": 20.9,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 861,
+        "SettleBatch": 665,
+        "CloseSession": 682,
+        "FinalizeSession": 682,
+        "RevealReceipt": 934,
+        "PeerCheck": 916
+       },
+       "user_node_tx": 4740,
+       "user_node_tx_per_1000_replies": 775,
+       "computor_tx": 15568,
+       "computor_tx_per_1000_replies": 2544,
+       "peer_checks": 839,
+       "peer_silent": 11,
+       "computor_decided": 20,
+       "disputes": 9,
+       "cheaters": 1,
+       "cheaters_caught": 1,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": 4.5,
+       "max_operator_share": 0.255,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      },
+      {
+       "nodes": 66,
+       "operators": 33,
+       "settle_every": 64,
+       "op_cap_bps": 2500,
+       "max_sessions": 16,
+       "sim_minutes": 10,
+       "wall_seconds": 0.5,
+       "profile": {
+        "slots": 4,
+        "stream_tps": 12.5,
+        "ttft_base": 0.35,
+        "source": "assumed (Bob-class 4-core CPU, 2B ternary model)"
+       },
+       "users": 821,
+       "replies": 5908,
+       "tokens": 878131,
+       "tokens_per_s": 1463.6,
+       "capacity_tokens_per_s": 3300.0,
+       "ttft_p50": 0.35,
+       "ttft_p95": 15.34,
+       "ttft_p99": 25.98,
+       "reply_p50": 14.3,
+       "reply_p95": 28.9,
+       "turned_away": 0,
+       "nodes_failed": 1,
+       "failovers": 16,
+       "failovers_recovered": 16,
+       "failover_p50": 11.5,
+       "failover_p95": 31.1,
+       "failover_back_to_dead_node": 0,
+       "tx_by_kind": {
+        "OpenSession": 837,
+        "SettleBatch": 603,
+        "CloseSession": 619,
+        "FinalizeSession": 619,
+        "RevealReceipt": 858,
+        "PeerCheck": 852
+       },
+       "user_node_tx": 4388,
+       "user_node_tx_per_1000_replies": 743,
+       "computor_tx": 3521,
+       "computor_tx_per_1000_replies": 596,
+       "peer_checks": 784,
+       "peer_silent": 3,
+       "computor_decided": 3,
+       "disputes": 0,
+       "cheaters": 1,
+       "cheaters_caught": 0,
+       "wrongly_slashed": 0,
+       "minutes_to_catch_p50": null,
+       "max_operator_share": 0.252,
+       "big_operator_node_share": 0.455,
+       "cap_relaxed": 0,
+       "invariants": {
+        "QU conserved (minted = balances + burned)": true,
+        "no negative balances": true,
+        "contract holds at least what it owes": true,
+        "contract holds exactly what it owes": true,
+        "shortfall": 0,
+        "shortfall explained by BEGIN_EPOCH re-check fees": true
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "number": 13,
+   "title": "Live: real HTTP nodes on this machine, one killed mid-chat",
+   "skipped": null,
+   "seconds": 2.163801670074463,
+   "checks": [
+    [
+     "4 HTTP nodes listening on localhost",
+     true,
+     "46551, 40703, 41773, 46257"
+    ],
+    [
+     "user failed over to another live node and got its answer",
+     true,
+     "5 ms including the refused connection"
+    ],
+    [
+     "all 30 messages answered over HTTP",
+     true,
+     ""
+    ],
+    [
+     "samples from live sessions revealed and checked",
+     true,
+     "{'revealed': 13, 'peer_agreed': 9, 'peer_silent': 4, 'server_right': 4}"
+    ],
+    [
+     "QU conserved in the live run",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "per-message round trip incl. signing: p50 5 ms, p95 9 ms (ternary backend)"
+   ],
+   "data": {
+    "live": {
+     "p50_ms": 5,
+     "p95_ms": 9,
+     "failover_ms": 5,
+     "backend": "ternary",
+     "nodes": 4
+    }
+   }
+  },
+  {
+   "number": 14,
+   "title": "Audit: every QU accounted for",
+   "skipped": null,
+   "seconds": 0.0005853176116943359,
+   "checks": [
+    [
+     "QU conserved: minted = balances + burned",
+     true,
+     ""
+    ],
+    [
+     "no account below zero",
+     true,
+     ""
+    ],
+    [
+     "contract holds exactly what it owes",
+     true,
+     ""
+    ],
+    [
+     "net changes sum to zero (nothing created, nothing lost)",
+     true,
+     ""
+    ],
+    [
+     "every open sample is resolved or still inside its window",
+     true,
+     ""
+    ],
+    [
+     "no check left undecided",
+     true,
+     ""
+    ]
+   ],
+   "notes": [
+    "         operators: -1,650,000,001 QU",
+    "  users and others: -5,166,080 QU",
+    "            miners: -1,999,595 QU",
+    "    model proposer: -280,000 QU",
+    "    model creators: +1,150 QU",
+    "      shareholders: +1,352 QU",
+    "             nodes: +191,262 QU",
+    "            burned: +52,477,809 QU",
+    "   contract (held): +1,604,774,103 QU",
+    "18,575 user/node/keeper transactions, 18,089 computor attestations",
+    "burned 52,477,809 QU in total, of which 50,251,001 from slashed bonds and 290,000 oracle fees"
+   ],
+   "data": {
+    "flows": {
+     "operators": -1650000001,
+     "users and others": -5166080,
+     "miners": -1999595,
+     "model proposer": -280000,
+     "model creators": 1150,
+     "shareholders": 1352,
+     "nodes": 191262,
+     "burned": 52477809,
+     "contract (held)": 1604774103
+    },
+    "tx": {
+     "AttestCheck": 13078,
+     "AttestEvolution": 2997,
+     "CommitHiddenTests": 1009,
+     "AttestChampion": 1005,
+     "RevealReceipt": 116,
+     "PeerCheck": 100,
+     "SettleBatch": 79,
+     "OpenSession": 43,
+     "SetHosting": 35,
+     "RequestInference": 15,
+     "RegisterNode": 14,
+     "SubmitAnswer": 14,
+     "SetCapacity": 12,
+     "FinalizeSession": 12,
+     "CloseSession": 11,
+     "SubmitLineage": 8,
+     "RegisterOperator": 7,
+     "ProposeModel": 6,
+     "ExitNode": 5,
+     "RevealHiddenTests": 4,
+     "ExpireRequest": 2,
+     "WithdrawProposal": 2,
+     "ExpireSample": 1
+    },
+    "computor_tx": 18089,
+    "burned": 52477809,
+    "slashed": 50251001,
+    "oracle_fees": 290000,
+    "oracle_queries": {
+     "content": 28,
+     "http": 1
+    }
+   }
+  }
+ ]
+}

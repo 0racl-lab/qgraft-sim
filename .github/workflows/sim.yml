@@ -1,0 +1,26 @@
+name: simulation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Unit tests and quick end-to-end runs
+        run: python -m unittest discover -s tests -v
+      - name: Full run, contract as written
+        run: python run.py --live --out reports/ci
+      - name: Full run, proposed fixes on
+        run: python run.py --live --fixed --out reports/ci-fixed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-reports
+          path: reports/ci*
