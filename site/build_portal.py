@@ -261,8 +261,27 @@ MACH = [
 ]
 mach_js = json.dumps([{"provider": p, "gpu": g, "count": c, "region": r, "cls": k, "price": pr, "passed": a, "total": t,
                        "status": s} for p, g, c, r, k, pr, a, t, s in MACH])
+TPL = {
+    "Train": {"base": "NanoGPT Pro, forked to add QGraft's ternary BitLinear layer", "url": "https://github.com/math-ai-org/nanogptpro",
+              "lic": "Licence to confirm before forking", "runs": "Class 1–3 GPUs; tuned for 8×80 GB nodes",
+              "out": "Checkpoint, pinned by hash", "check": "Evaluate nodes re-run the benchmarks; scores must agree within a tolerance",
+              "job": "Architecture bake-off: MHA vs TPA vs GRAPE at 125M, same FineWeb-Edu shards by hash, 12 slots each on class 3",
+              "note": "fp32/bf16 kernels, so GPU scores agree only roughly. The bit-exact check comes later, on the ternary checkpoint on CPU."},
+    "Env-build": {"base": "Skill2Env: turns Agent Skills into terminal tasks with tests", "url": "https://github.com/NVlabs/Skill2Env",
+              "lic": "Apache-2.0", "runs": "CPU nodes with Docker, no GPU needed",
+              "out": "Task folders by hash: instruction, Dockerfile, test.sh, rubric, reference solution", "check": "Re-run each task's test.sh against its reference solution",
+              "job": "QPI curriculum: Skills for contract rules and patterns become tasks that compile code and run the contract harness",
+              "note": "Only test.sh decides payouts. Tasks are made by a commercial coding agent, so they train the coder model but never decide lineage grafts."},
+    "Rollout / serve": {"base": "vLLM with FlashSampling: sampling fused into the last matrix multiply", "url": "https://github.com/FlashSampling/FlashSampling",
+              "lic": "Apache-2.0", "runs": "NVIDIA GPUs",
+              "out": "Rollouts and RL data", "check": "Sampled re-runs, compared statistically",
+              "job": "RL rollouts for the coder model against Env-build tasks, on 1× H100 per worker",
+              "note": "Up to about 10% less time per token on small models. Exact in distribution, not bit-identical across GPUs: for speed, not for answers peers must reproduce."},
+}
+tpl_js = json.dumps(TPL)
 gpu_script = CHIP_JS + f'''
 const M = {mach_js};
+const T = {tpl_js};
 const st = this.state || {{}};
 const cls = st.cls || 'All classes';
 const sel = st.sel === undefined ? 0 : st.sel;
@@ -282,7 +301,11 @@ const rent = m.price * slots, fee = 2000 * slots;
 const slotChips = [1, 6, 24, 72].map(n => ({{label: n + (n === 1 ? ' hour' : ' hours'), on: String(n === slots),
   bg: n === slots ? '#15171C' : '#FFFFFF', fg: n === slots ? '#FFFFFF' : '#15171C', bd: n === slots ? '#15171C' : '#D5D2C8',
   go: () => this.setState({{slots: n}})}}));
+const tk = st.tpl || 'Train';
+const t = T[tk];
 return {{
+  tplChips: mkChips(Object.keys(T), tk, 'tpl'),
+  tBase: t.base, tRuns: t.runs, tOut: t.out, tCheck: t.check, tJob: t.job, tNote: t.note, tUrl: t.url, tLic: t.lic,
   classChips: mkChips(['All classes', 'Class 0', 'Class 1', 'Class 2', 'Class 3'], cls, 'cls'),
   rows, slotChips, empty: rows.length === 0,
   selName: m.count + '× ' + m.gpu, selProv: m.provider + ' · ' + m.region + ' · class ' + m.cls,
@@ -331,6 +354,21 @@ gpu_body = f'''{title_block("QRig · GPU rentals on Qubic", "Rent GPUs by the ho
 <button type="button" class="btn" style="border: 0; background: #2D54D8; color: #FFFFFF; font-size: 15px; cursor: pointer">Book and lock escrow</button>
 </aside>
 </div>
+<section class="card" aria-label="Job templates" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div><h2 class="h2">Job templates</h2>
+<p style="margin: 4px 0 0; font-size: 14px" class="muted">Ready-made images, published by hash, for the work QGraft needs. Pick one, pick a machine; the output comes back by hash for Evaluate nodes to check.</p></div>
+{chips("tplChips", 3)}
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
+<div style="padding: 16px; border-radius: 12px; background: #F6F5F1"><div class="muted" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Built on</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{{{ tBase }}}}</div><div style="margin-top: 6px; font-size: 13px"><a href="{{{{ tUrl }}}}" target="_blank" rel="noopener">Source</a> <span class="muted">· {{{{ tLic }}}}</span></div></div>
+<div style="padding: 16px; border-radius: 12px; background: #F6F5F1"><div class="muted" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Runs on</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{{{ tRuns }}}}</div></div>
+<div style="padding: 16px; border-radius: 12px; background: #F6F5F1"><div class="muted" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Output</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{{{ tOut }}}}</div></div>
+<div style="padding: 16px; border-radius: 12px; background: #F6F5F1"><div class="muted" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Checked by</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{{{ tCheck }}}}</div></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5"><strong>Example job:</strong> {{{{ tJob }}}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5" class="muted">{{{{ tNote }}}}</p>
+</section>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <h2 class="h2">Performance classes</h2>
@@ -345,10 +383,10 @@ gpu_body = f'''{title_block("QRig · GPU rentals on Qubic", "Rent GPUs by the ho
 <li>Run the challenge responder next to your renters' jobs. It's open source and published by hash.</li>
 <li>Get paid per passed hour. Checkers post a 50,000,000 QU bond and earn the challenge fee.</li>
 </ol>
-<p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>First renters:</strong> QGraft's own <a href="Training.dc.html">training runs</a> and Evaluate jobs book here, so GPUs have demand before outside renters arrive.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>First renters:</strong> QGraft's own <a href="Training.dc.html">training runs</a>, coder-model RL and Evaluate jobs book here through the job templates, so GPUs have demand before outside renters arrive.</p>
 </section>
 </div>'''
-page("GPUs.dc.html", "QGraft GPU rentals", 2000, gpu_body, gpu_script)
+page("GPUs.dc.html", "QGraft GPU rentals", 2420, gpu_body, gpu_script)
 
 # ------------------------------------------------------------------ Lineages
 sub_js = json.dumps([{"epoch": ep, "miner": s["miner"], "seeds": s["seeds"], "claim": f'{s["claimPct"]:.2f}%',

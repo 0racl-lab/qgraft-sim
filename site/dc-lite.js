@@ -23,7 +23,7 @@
   }
   function walk(node, scope) {
     if (node.nodeType === 3) {
-      if (node.nodeValue.indexOf('{{') >= 0) node.nodeValue = String(interp(node.nodeValue, scope) ?? '');
+      if (node.nodeValue.indexOf('{{') >= 0) node.nodeValue = node.nodeValue.replace(RX, (_, p) => { const v = get(p, scope); return v == null ? '' : String(v); });
       return;
     }
     if (node.nodeType !== 1) return;
