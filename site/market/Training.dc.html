@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft training and datasets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5D2C8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.card{background:#FFFFFF;border:1px solid #E2E0D8;border-radius:16px;padding:24px;min-width:0}
+.h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.muted{color:#5B6070}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font-size:14px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num,.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.t td{white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html" style="background: #ECEAE3">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 600px; min-width: 0">
+<p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2D54D8">Training and datasets</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em">Build the home-grown model<br>in the open.</h1>
+<p style="margin: 14px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: #3E4250">QGraft's base model is trained from scratch on open data. Every dataset, shard and checkpoint is pinned by hash, so anyone can rebuild the training set and check the work. Curators, Prep nodes, GPU trainers and Evaluate nodes are each paid for their part.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a class="btn" href="#submit" style="background: #15171C; color: #FFFFFF; font-size: 15px">Submit a dataset</a><a class="btn" href="GPUs.dc.html" style="background: #FFFFFF; color: #15171C; border: 1px solid #D5D2C8; font-size: 15px">Rent GPUs</a></div>
+</section>
+<div role="note" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F1D9A6; font-size: 14px; line-height: 1.5; color: #5C3D06">
+<strong style="white-space: nowrap">Placeholder data</strong><span>Training isn't in the simulation yet. Datasets, progress, bounties and checkpoints are made up, but follow the pipeline in the QGraft README.</span></div>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="h2">From open data to a checkpoint</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px">
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">1 · Tokenizer</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">Trained once on a sample, published by hash</p></li>
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">2 · Data manifest</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">Each dataset pinned to a Hub revision, every file's SHA-256</p></li>
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">3 · Prep jobs</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">Nodes clean, dedupe and tokenize; same input, same shard hash</p></li>
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">4 · Shard manifest</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">The ordered shard hashes are the training set</p></li>
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">5 · Training</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">GPU trainers stream shards by hash, publish checkpoints</p></li>
+<li class="card" style="padding: 18px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #2D54D8">6 · Evaluate</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #3E4250">2–3 nodes score each checkpoint; results must match</p></li>
+</ol>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Data curators</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E4250">Propose a dataset manifest: sources, licences, file hashes. Licence and duplicate checks, then a vote.</p><p style="margin: auto 0 0; padding-top: 8px; border-top: 1px solid #ECEAE3; font-size: 13px"><strong>Earn:</strong> Bounty per accepted dataset; share of base-model royalties</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Prep nodes</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E4250">Turn pinned files into tokenized shards. Deterministic, so samples are re-run by other nodes.</p><p style="margin: auto 0 0; padding-top: 8px; border-top: 1px solid #ECEAE3; font-size: 13px"><strong>Earn:</strong> Paid per verified shard job</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">GPU trainers</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E4250">Run the PyTorch training on rented or own GPUs and publish each checkpoint by hash.</p><p style="margin: auto 0 0; padding-top: 8px; border-top: 1px solid #ECEAE3; font-size: 13px"><strong>Earn:</strong> Milestone escrow; share of base-model royalties</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Evaluate nodes</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E4250">Score checkpoints on benchmarks and hidden tests. The same job goes to 2–3 nodes.</p><p style="margin: auto 0 0; padding-top: 8px; border-top: 1px solid #ECEAE3; font-size: 13px"><strong>Earn:</strong> Paid per completed job</p></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<h2 class="h2">Datasets</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+<button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
+</sc-for></div>
+</div>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF">
+<table class="t" style="min-width: 940px"><thead><tr><th scope="col">Dataset</th><th scope="col">Licence</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Prep</th><th scope="col" class="num">Bounty QU</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr><th scope="row" style="font-weight: 600">{{ r.name }}<div style="font-size: 13px; font-weight: 400; color: #5B6070">{{ r.src }}</div></th>
+<td>{{ r.lic }}</td><td>{{ r.kind }}</td><td><span class="pill" style="background: {{ r.bg }}; color: {{ r.fg }}">{{ r.status }}</span></td>
+<td style="min-width: 150px"><div style="height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: {{ r.w }}; height: 100%; background: {{ r.bar }}"></div></div><div style="margin-top: 4px; font-size: 13px; color: #5B6070">{{ r.prepTxt }}</div></td>
+<td class="num">{{ r.bounty }}</td></tr>
+</sc-for>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px" class="muted">Dataset licences and the Hub's usage limits apply. Mirrors of the pinned files spread the download load.</p>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 4px">
+<h2 class="h2">Milestones</h2>
+<p style="margin: 4px 0 0; font-size: 14px" class="muted">Funded by a Computor Controlled Fund proposal. Each milestone is a file hash; escrow pays out when it's confirmed.</p>
+<ul style="margin: 4px 0 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 120px"><span class="pill" style="background: #E1F2EF; color: #0D5F55">Released</span></span><div><div style="font-size: 15px; font-weight: 600">Training code</div><div class="muted" style="font-size: 13px">Published by hash; escrow paid</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 120px"><span class="pill" style="background: #E1F2EF; color: #0D5F55">Released</span></span><div><div style="font-size: 15px; font-weight: 600">Tokenizer</div><div class="muted" style="font-size: 13px">32k vocabulary, published by hash</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 120px"><span class="pill" style="background: #E8EDFC; color: #2343B8">Training · 45%</span></span><div><div style="font-size: 15px; font-weight: 600">125M checkpoint</div><div class="muted" style="font-size: 13px">Step 18,000 of 40,000 on 1× H100 from QRig</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 120px"><span class="pill" style="background: #F0EEE7; color: #3E4250">Waiting</span></span><div><div style="font-size: 15px; font-weight: 600">Determinism results</div><div class="muted" style="font-size: 13px">Bit-identical inference across CPUs</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 120px"><span class="pill" style="background: #F0EEE7; color: #3E4250">Waiting</span></span><div><div style="font-size: 15px; font-weight: 600">500M checkpoint</div><div class="muted" style="font-size: 13px">Unlocks once 125M passes Evaluate</div></div></li>
+</ul>
+</section>
+<section style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2">125M checkpoints</h2>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF" aria-label="Checkpoints">
+<table class="t" style="min-width: 460px"><thead><tr><th scope="col">Step</th><th scope="col">Hash</th><th scope="col" class="num">Eval loss</th><th scope="col">Evaluate nodes</th></tr></thead><tbody>
+<tr><th scope="row" style="font-weight: 600">18,000</th><td style="font-family: ui-monospace, monospace">9c41…e07a</td><td class="num">3.12</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">3 of 3 match</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">12,000</th><td style="font-family: ui-monospace, monospace">51bd…2f93</td><td class="num">3.38</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">3 of 3 match</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">6,000</th><td style="font-family: ui-monospace, monospace">e2a0…7c15</td><td class="num">3.91</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">3 of 3 match</span></td></tr>
+</tbody></table></div>
+<div id="submit" class="card" style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Submit a dataset manifest</h3>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #3E4250">
+<li>List the Hub repo, exact revision and licence.</li>
+<li>The manifest tool records every file with its SHA-256.</li>
+<li>Pin the manifest hash on-chain with a small deposit.</li>
+<li>Licence and duplicate checks, then a vote. Accepted sets earn the bounty.</li>
+</ol>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2250}}'>
+class Component extends DCLogic {
+renderVals() {
+const mkChips = (labels, cur, key) => labels.map(l => ({label: l, on: String(l === cur),
+  bg: l === cur ? '#15171C' : '#FFFFFF', fg: l === cur ? '#FFFFFF' : '#15171C', bd: l === cur ? '#15171C' : '#D5D2C8',
+  go: () => this.setState({[key]: l})}));
+const DS = [{"name": "FineWeb-Edu", "src": "HuggingFaceFW/fineweb-edu", "lic": "ODC-By 1.0", "kind": "Educational web text", "status": "Accepted", "prep": 64, "bounty": "40M"}, {"name": "OpenWebMath", "src": "open-web-math/open-web-math", "lic": "ODC-By 1.0", "kind": "Maths", "status": "Accepted", "prep": 100, "bounty": "15M"}, {"name": "Wikipedia (English)", "src": "wikimedia/wikipedia", "lic": "CC BY-SA 4.0", "kind": "Reference", "status": "Accepted", "prep": 100, "bounty": "10M"}, {"name": "The Stack v2, permissive subset", "src": "bigcode/the-stack-v2", "lic": "Permissive licences only", "kind": "Code", "status": "In review", "prep": 0, "bounty": "40M"}, {"name": "Qubic dataset", "src": "curated by the community", "lic": "MIT / Apache-2.0", "kind": "Docs, core, QPI contracts, tasks with tests", "status": "In review", "prep": 0, "bounty": "25M"}, {"name": "OpenAssistant oasst2", "src": "OpenAssistant/oasst2", "lic": "Apache-2.0", "kind": "Instruction tuning", "status": "Proposed", "prep": 0, "bounty": "10M"}];
+const st = this.state || {};
+const filt = st.filt || 'All';
+const sty = {Accepted: ['#E1F2EF', '#0D5F55'], 'In review': ['#FBEDE3', '#8A3D12'], Proposed: ['#F0EEE7', '#3E4250']};
+return {
+  filters: mkChips(['All', 'Accepted', 'In review', 'Proposed'], filt, 'filt'),
+  rows: DS.filter(d => filt === 'All' || d.status === filt).map(d => ({...d, bg: sty[d.status][0], fg: sty[d.status][1],
+    prepTxt: d.status === 'Accepted' ? (d.prep === 100 ? 'Shards done' : d.prep + '% of shards') : 'Not started',
+    w: d.prep + '%', bar: d.prep === 100 ? '#0D7A6B' : '#2D54D8'}))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -143,7 +143,35 @@ qgsim/engine/           QGraft's ternary model and evolve.py (vendored)
 qgsim/steps/            the 15 steps
 tests/                  unit tests + end-to-end runs in both modes
 reports/                the last run's reports
+export_market.py        snapshot for the mockup pages -> reports/market.json
+site/                   the mockup pages (market/, chat/), builders and dc-lite.js
 ```
+
+## Mockup site
+
+The simulation also drives two front-end mockups: **QGraft Chat** for people who chat, and
+**QGraft Market** for the people who run the network (nodes, GPU rentals, lineages, training,
+tests, checks). To build them as a plain static site:
+
+```
+python3 export_market.py          # simulate, write reports/market.json (about 25 s)
+python3 site/build_portal.py      # market pages from that snapshot
+python3 site/build_static.py      # -> _site/
+python3 -m http.server -d _site   # then open http://localhost:8000
+```
+
+The output is ordinary HTML with a small script (`dc-lite.js`) for the buttons and filters. No
+server code, so any static host works.
+
+**GitHub Pages.** GitHub Pages only serves files; it can't run Python. The `site` workflow in
+`.github/workflows/pages.yml` does the running: on every push to `main`, weekly, and on demand,
+it runs the simulation, rebuilds the pages from the fresh snapshot and publishes them. Turn it on
+once under **Settings > Pages > Source: GitHub Actions**. The site appears at
+`https://0racl-lab.github.io/qgraft-sim/`, with the raw snapshot at `/market.json`.
+
+What updates on each run: the market overview, nodes, lineages, checks and money, and the live
+test generators. Fixed: the chat pages' figures, and the placeholder GPU listings, datasets and
+proposed generators, which say so on the page.
 
 ## Tests
 

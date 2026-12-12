@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft nodes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:980px;font-size:14px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html" style="background: #ECEAE3">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 64px; display: flex; flex-direction: column; gap: 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 560px; min-width: 0">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; letter-spacing: -0.02em">Nodes</h1>
+<p style="margin: 12px 0 0; max-width: 640px; font-size: 17px; line-height: 1.55; color: #3E4250">Every node posts a bond, picks its models and sets its own price. Its record is public: checks passed, penalties, and how often it is still being sampled.</p>
+</div>
+<a class="btn" href="Register.dc.html" style="background: #15171C; color: #FFFFFF; font-size: 15px">Register a node</a>
+</section>
+
+<section aria-label="Sessions by operator" style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Open sessions by operator</h2>
+<span style="font-size: 14px; color: #5B6070">New sessions skip an operator at the 30% cap while others have room</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px">
+<div><div style="font-size: 14px; font-weight: 600">guardian-big</div><div style="font-size: 13px; color: #5B6070">6 nodes · 10 sessions</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: 31%; height: 100%; background: #C2621A"></div></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600; color: #8A3D12">31% · at cap</div></div>
+<div><div style="font-size: 14px; font-weight: 600">op-amber</div><div style="font-size: 13px; color: #5B6070">2 nodes · 7 sessions</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: 22%; height: 100%; background: #2D54D8"></div></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600">22%</div></div>
+<div><div style="font-size: 14px; font-weight: 600">op-birch</div><div style="font-size: 13px; color: #5B6070">1 node · 7 sessions</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: 22%; height: 100%; background: #2D54D8"></div></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600">22%</div></div>
+<div><div style="font-size: 14px; font-weight: 600">op-elm</div><div style="font-size: 13px; color: #5B6070">1 node · 5 sessions</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: 16%; height: 100%; background: #2D54D8"></div></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600">16%</div></div>
+<div><div style="font-size: 14px; font-weight: 600">op-delta</div><div style="font-size: 13px; color: #5B6070">1 node · 3 sessions</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3; overflow: hidden"><div style="width: 9%; height: 100%; background: #2D54D8"></div></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600">9%</div></div>
+<div><div style="font-size: 14px; font-weight: 600">op-cedar</div><div style="font-size: 13px; color: #5B6070">left the network</div><div style="margin-top: 8px; height: 8px; border-radius: 999px; background: #ECEAE3"></div><div style="margin-top: 4px; font-size: 13px; font-weight: 600">0%</div></div>
+</div>
+</section>
+
+<section aria-label="All nodes" style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; overflow-x: auto">
+<table class="t">
+<thead>
+<tr>
+<th scope="col" style="width: 15%">Node</th>
+<th scope="col" style="width: 11%">Operator</th>
+<th scope="col" style="width: 9%">Status</th>
+<th scope="col" style="width: 8%; text-align: right">2B price</th>
+<th scope="col" style="width: 9%; text-align: right">Ternary price</th>
+<th scope="col" style="width: 8%; text-align: right">Checks passed</th>
+<th scope="col" style="width: 8%; text-align: right">Penalties</th>
+<th scope="col" style="width: 8%; text-align: right">Sampled</th>
+<th scope="col" style="width: 8%; text-align: right">Sessions</th>
+<th scope="col" style="width: 8%; text-align: right">Earned QU</th>
+<th scope="col" style="width: 8%; text-align: right">Bond QU</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">op-birch-n1</th><td>op-birch</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,300</td><td style="text-align: right">1,100</td><td style="text-align: right">21</td><td style="text-align: right">7</td><td style="text-align: right">50%</td><td style="text-align: right">7 / 8</td><td style="text-align: right">41,335</td><td style="text-align: right">99.99M</td></tr>
+<tr><th scope="row" style="font-weight: 600">op-amber-n1</th><td>op-amber</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,100</td><td style="text-align: right">1,000</td><td style="text-align: right">17</td><td style="text-align: right">6</td><td style="text-align: right">50%</td><td style="text-align: right">5 / 8</td><td style="text-align: right">38,169</td><td style="text-align: right">99.90M</td></tr>
+<tr><th scope="row" style="font-weight: 600">guardian-big-n1</th><td>guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,000</td><td style="text-align: right">1,000</td><td style="text-align: right">9</td><td style="text-align: right">1</td><td style="text-align: right">16%</td><td style="text-align: right">3 / 8</td><td style="text-align: right">33,851</td><td style="text-align: right">99.95M</td></tr>
+<tr><th scope="row" style="font-weight: 600">op-elm-n1</th><td>op-elm</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,400</td><td style="text-align: right">1,100</td><td style="text-align: right">17</td><td style="text-align: right">4</td><td style="text-align: right">50%</td><td style="text-align: right">5 / 8</td><td style="text-align: right">9,703</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600">op-delta-n1</th><td>op-delta</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,000</td><td style="text-align: right">1,050</td><td style="text-align: right">12</td><td style="text-align: right">12</td><td style="text-align: right">50%</td><td style="text-align: right">3 / 8</td><td style="text-align: right">8,415</td><td style="text-align: right">99.84M</td></tr>
+<tr><th scope="row" style="font-weight: 600">op-amber-n2</th><td>op-amber</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,200</td><td style="text-align: right">1,050</td><td style="text-align: right">7</td><td style="text-align: right">3</td><td style="text-align: right">50%</td><td style="text-align: right">2 / 8</td><td style="text-align: right">6,632</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600">guardian-big-n3</th><td>guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,200</td><td style="text-align: right">1,100</td><td style="text-align: right">8</td><td style="text-align: right">1</td><td style="text-align: right">50%</td><td style="text-align: right">3 / 8</td><td style="text-align: right">5,328</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600">guardian-big-n5</th><td>guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,400</td><td style="text-align: right">1,050</td><td style="text-align: right">5</td><td style="text-align: right">1</td><td style="text-align: right">50%</td><td style="text-align: right">1 / 8</td><td style="text-align: right">4,690</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600">guardian-big-n4</th><td>guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,300</td><td style="text-align: right">—</td><td style="text-align: right">4</td><td style="text-align: right">0</td><td style="text-align: right">50%</td><td style="text-align: right">2 / 8</td><td style="text-align: right">2,946</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600">guardian-big-n2</th><td>guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Active</span></td><td style="text-align: right">2,100</td><td style="text-align: right">—</td><td style="text-align: right">3</td><td style="text-align: right">0</td><td style="text-align: right">21%</td><td style="text-align: right">1 / 8</td><td style="text-align: right">1,947</td><td style="text-align: right">100.00M</td></tr>
+<tr><th scope="row" style="font-weight: 600; color: #5B6070">op-cedar-n1</th><td style="color: #5B6070">op-cedar</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #FBEDE3; color: #8A3D12; font-size: 12px; font-weight: 600">Slashed, left</span></td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">9</td><td style="text-align: right; color: #5B6070">3</td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">0</td><td style="text-align: right; color: #5B6070">59,119</td><td style="text-align: right; color: #5B6070">0</td></tr>
+<tr><th scope="row" style="font-weight: 600; color: #5B6070">guardian-big-n6</th><td style="color: #5B6070">guardian-big</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #F0EEE7; color: #3E4250; font-size: 12px; font-weight: 600">Left</span></td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">4</td><td style="text-align: right; color: #5B6070">0</td><td style="text-align: right; color: #5B6070">—</td><td style="text-align: right; color: #5B6070">0</td><td style="text-align: right; color: #5B6070">3,482</td><td style="text-align: right; color: #5B6070">0</td></tr>
+</tbody>
+</table>
+</section>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5B6070">Prices in QU per 1,000 output tokens. Sampled = the share of this node's answers still re-run by peers; it starts at 50% and falls by a quarter with each pass, to 5%. Penalties include missed peer-check duties (minFee each) as well as caught answers. Earned includes peer-check rewards and bounties.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

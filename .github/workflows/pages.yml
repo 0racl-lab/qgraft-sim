@@ -1,0 +1,48 @@
+name: site
+
+# Re-runs the simulation, rebuilds the mockup pages from its snapshot and publishes them
+# to GitHub Pages. Turn on Pages once: Settings > Pages > Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"        # weekly, Monday 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Simulate (contract v7, steps 1-10, 5 evolution epochs)
+        run: python export_market.py
+      - name: Build market pages from the snapshot
+        run: python site/build_portal.py
+      - name: Turn pages into a static site
+        run: python site/build_static.py _site
+      - run: cp reports/market.json _site/market.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

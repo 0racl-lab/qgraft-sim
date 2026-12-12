@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Register a QGraft node</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;cursor:pointer;font:inherit;font-weight:600}
+.in{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:1px solid #D5D2C8;border-radius:10px;font:inherit;font-size:15px;background:#FFFFFF;color:#15171C}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html" style="background: #ECEAE3">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 40px 32px 64px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<a href="Nodes.dc.html" style="font-size: 14px; font-weight: 500; text-decoration: none">← All nodes</a>
+<h1 style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; letter-spacing: -0.02em">Register a node</h1>
+<p style="margin: 10px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: #3E4250">Run a Bob or Lite node with the QGraft sidecar, post a bond, choose models and set your price. You're paid per token for every answer you serve.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-label="Registration" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; overflow: hidden">
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #ECEAE3">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<li style="border-bottom: 3px solid {{ s.bar }}">
+<button type="button" onClick="{{ s.go }}" style="width: 100%; min-height: 64px; padding: 10px 14px; border: 0; background: #FFFFFF; text-align: left; cursor: pointer; font: inherit; color: #15171C">
+<span style="display: block; font-size: 12px; font-weight: 600; color: {{ s.num }}">Step {{ s.n }}</span>
+<span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600">{{ s.label }}</span>
+</button>
+</li>
+</sc-for>
+</ol>
+
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Your operator account</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3E4250">Register once. All your nodes sit under it, and the 30% session cap applies to the operator, not to each node.</p>
+<div><label for="op" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600">Operator name</label><input id="op" class="in" type="text" value="my-operator"></div>
+<div style="padding: 14px 16px; border-radius: 12px; background: #F6F5F1; display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><span>Operator bond (once)</span><strong>100,000,000 QU</strong></div>
+<p style="margin: 0; font-size: 13px; color: #5B6070">Sent with <code>RegisterOperator</code>. Held by the contract for as long as you operate.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Node key and bond</h2>
+<div><label for="key" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600">Node public key</label><input id="key" class="in" type="text" placeholder="The key your sidecar generated"><p style="margin: 6px 0 0; font-size: 13px; color: #5B6070">This key lives on the machine and signs settlements. Your bond always returns to the operator account, never to this key.</p></div>
+<div><label for="bond" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600">Bond (QU)</label><input id="bond" class="in" type="text" value="150,000,000"><p style="margin: 6px 0 0; font-size: 13px; color: #5B6070">Minimum 100,000,000. Bond with headroom: a node is suspended if penalties take it below 50,000,000.</p></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Models and prices</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3E4250">Host any live model your machine can run. Your price is QU per 1,000 output tokens; users can set a maximum, and the cheapest eligible nodes are more likely to be picked.</p>
+<div style="border: 1px solid #E2E0D8; border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<input id="m1" type="checkbox" checked style="width: 22px; height: 22px">
+<label for="m1" style="flex: 1 1 220px"><strong style="display: block; font-size: 16px">stand-in-2b</strong><span style="font-size: 13px; color: #5B6070">10 hosts now · 2,000–2,400 · 1.25 GB to download</span></label>
+<div style="flex: 0 1 180px"><label for="p1" style="display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600">Your price</label><input id="p1" class="in" type="text" value="2,200"></div>
+</div>
+<div style="border: 1px solid #E2E0D8; border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<input id="m2" type="checkbox" checked style="width: 22px; height: 22px">
+<label for="m2" style="flex: 1 1 220px"><strong style="display: block; font-size: 16px">qg-ternary-demo</strong><span style="font-size: 13px; color: #5B6070">8 hosts now · 1,000–1,100 · about 100 KB</span></label>
+<div style="flex: 0 1 180px"><label for="p2" style="display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600">Your price</label><input id="p2" class="in" type="text" value="1,050"></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Capacity and review</h2>
+<div><label for="cap" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600">Sessions at once</label><input id="cap" class="in" type="text" value="6"><p style="margin: 6px 0 0; font-size: 13px; color: #5B6070">The pilot kit measures your machine and suggests this. 6 suits a 4-core CPU; more than it can serve makes every chat wait.</p></div>
+<div style="border-radius: 12px; background: #F6F5F1; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Operator bond</span><strong>100,000,000 QU</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Node bond</span><strong>150,000,000 QU</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid #E2E0D8"><span>Total to send</span><strong>250,000,000 QU</strong></div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6070">Five transactions: RegisterOperator, RegisterNode, SetHosting for each model, SetCapacity. New nodes start with half their answers sampled; the rate falls as checks pass.</p>
+</div>
+</sc-if>
+
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 6px">
+<button type="button" class="btn" onClick="{{ back }}" style="border: 1px solid #D5D2C8; background: #FFFFFF; color: #15171C; font-size: 15px">Back</button>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="btn" onClick="{{ next }}" style="border: 0; background: #2D54D8; color: #FFFFFF; font-size: 15px">Continue</button>
+</sc-if>
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<a class="btn" href="Nodes.dc.html" style="background: #15171C; color: #FFFFFF; font-size: 15px">Sign and register</a>
+</sc-if>
+</div>
+</div>
+</section>
+
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">What you earn</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #3E4250">
+<li>60% of every fee for answers you serve</li>
+<li>Peer-check rewards for re-running other nodes' answers</li>
+<li>Half of what's left of a cheater's slash, after the user's refund, if you caught it</li>
+</ul>
+<p style="margin: 0; font-size: 13px; color: #5B6070">In the simulation the busiest node earned 41,335 QU over 16 epochs at toy prices.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">What costs you</h2>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Missed answer or peer check</dt><dd style="margin: 0; font-weight: 600">1,000</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Receipt not revealed in time</dt><dd style="margin: 0; font-weight: 600">50,000</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Wrong answer, or false dispute</dt><dd style="margin: 0; font-weight: 600">≥ 50,000</dd></div>
+</dl>
+<p style="margin: 0; font-size: 13px; color: #5B6070">QU taken from your bond. Leaving takes about 630 ticks so recent answers can still be checked; then the bond returns to your operator account.</p>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+const step = (this.state && this.state.step) || 1;
+const labels = ['Operator', 'Node and bond', 'Models and prices', 'Capacity and review'];
+const steps = labels.map((label, i) => ({
+n: i + 1,
+label,
+bar: i + 1 === step ? '#2D54D8' : (i + 1 < step ? '#9DB0F0' : '#FFFFFF'),
+num: i + 1 <= step ? '#2D54D8' : '#5B6070',
+go: () => this.setState({ step: i + 1 })
+}));
+return {
+steps,
+s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4,
+notLast: step < 4,
+next: () => this.setState({ step: Math.min(4, step + 1) }),
+back: () => this.setState({ step: Math.max(1, step - 1) })
+};
+}
+}
+</script>
+</body>
+</html>

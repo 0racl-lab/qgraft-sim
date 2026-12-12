@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft Market</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5D2C8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.card{background:#FFFFFF;border:1px solid #E2E0D8;border-radius:16px;padding:24px;min-width:0}
+.h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.muted{color:#5B6070}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font-size:14px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num,.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.t td{white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html" style="background: #ECEAE3">Overview</a>
+<a href="Nodes.dc.html">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 600px; min-width: 0">
+<p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2D54D8">QGraft Market · for the people who run it</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em">Run the network<br>behind the answers.</h1>
+<p style="margin: 14px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: #3E4250">Chat users pay per answer in QGraft Chat. This is the other side: nodes that host models, GPU owners who rent out hours, miners who evolve lineages, curators and trainers who build the base model, and test writers who decide what “better” means.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a class="btn" href="Register.dc.html" style="background: #2D54D8; color: #FFFFFF; font-size: 16px">Register a node</a><a class="btn" href="GPUs.dc.html" style="background: #FFFFFF; color: #15171C; border: 1px solid #D5D2C8; font-size: 16px">Browse GPU rentals</a></div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">10 <span style="font-size: 17px; color: #5B6070; font-weight: 500">of 12</span></div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">nodes active, run by 6 operators</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">32</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">chat sessions open; 43 opened in total</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">121</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">answers re-run by peers; 4 cheats slashed</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">36.7%</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">lineage 0 champion on hidden tests, 23 seeds</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">256.5M</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">QU burned, incl. slashes and lost deposits</div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="h2" style="font-size: 28px">Ways to earn</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px">
+<a href="Nodes.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Host models</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Serve chat sessions on a CPU node. Set your own price per model.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> 60% of every fee you serve, plus peer-check rewards<br><span class="muted">Stake: Bond 100M QU</span></div>
+</a>
+<a href="GPUs.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Rent out GPUs</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">List idle GPUs by the hour. An hourly matrix challenge proves the machine is real.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> Rent per passed hour; 2% of rent burned<br><span class="muted">Stake: Bond 100M + 50M per machine</span></div>
+</a>
+<a href="Lineages.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Evolve lineages</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Search tiny seed lists that make a live model better on hidden tests.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> Royalties every time your seeds answer<br><span class="muted">Stake: 1M QU deposit per entry</span></div>
+</a>
+<a href="Training.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Curate and train</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Pin open datasets, run Prep jobs, train checkpoints on rented GPUs.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> Dataset bounties, milestone escrow, base-model royalties<br><span class="muted">Stake: Per job or milestone</span></div>
+</a>
+<a href="Tests.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Write tests, test</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Publish test generators, review safety sets, run the pilot harness.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> Paid each epoch your generator is used<br><span class="muted">Stake: Bond and a vote</span></div>
+</a>
+<a href="Checks.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #15171C">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Check others</h3><span aria-hidden="true" style="color: #2D54D8; font-weight: 700">→</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Re-run other nodes' answers. Catch a cheat and share its slash.</p>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #ECEAE3; font-size: 13px; line-height: 1.5"><strong>Earn:</strong> Peer-check fees; half the leftover slash<br><span class="muted">Stake: Any active node</span></div>
+</a>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 class="h2" style="font-size: 28px">Where hosting demand is</h2>
+<span class="muted" style="font-size: 14px">Prices are nodes' asks in QU per 1,000 output tokens</span>
+</div>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF" aria-label="Hosting demand by model">
+<table class="t" style="min-width: 1000px"><thead><tr><th scope="col">Model</th><th scope="col">Download</th><th scope="col" class="num">Hosts</th><th scope="col" class="num">Open sessions</th><th scope="col" class="num">Sessions per host</th><th scope="col" class="num">Ask range</th><th scope="col" class="num">Creator royalty</th><th scope="col">Availability</th><th scope="col"></th></tr></thead><tbody>
+<tr><th scope="row" style="font-weight: 600">stand-in-2b</th><td>25 shards · 1.25 GB</td><td class="num">10</td><td class="num">27</td><td class="num" style="font-weight: 600">2.7</td><td class="num">2,000–2,400</td><td class="num">0%</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">All shards confirmed</span></td><td><a href="Register.dc.html" style="font-weight: 600">Host it</a></td></tr>
+<tr><th scope="row" style="font-weight: 600">qg-ternary-demo</th><td>1 shard · tiny</td><td class="num">8</td><td class="num">5</td><td class="num" style="font-weight: 600">0.6</td><td class="num">1,000–1,100</td><td class="num">5% + lineage</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">All shards confirmed</span></td><td><a href="Register.dc.html" style="font-weight: 600">Host it</a></td></tr>
+</tbody></table></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">stand-in-2b has 2.7 open sessions per host against 0.6 for the ternary model, so a new node earns more hosting the 2B model at today's demand. The ternary model is cheaper to serve and pays its seed authors a royalty on every answer.</p>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px">
+<h2 class="h2">Latest on the network</h2>
+<ul style="margin: 8px 0 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 64px"><span class="pill" style="background: #E8EDFC; color: #2343B8">Lineage</span></span>
+<div style="min-width: 0"><div style="font-size: 13px; font-weight: 600" class="muted">Epoch 9</div><div style="font-size: 15px; line-height: 1.45">miner-0 grafted 5 seeds onto lineage 0: champion 36.6% → 36.7%</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 64px"><span class="pill" style="background: #FBE4E4; color: #9B1C1C">Slash</span></span>
+<div style="min-width: 0"><div style="font-size: 13px; font-weight: 600" class="muted">Check #87</div><div style="font-size: 15px; line-height: 1.45">op-amber-n1 gave a wrong answer on qg-ternary-demo; caught by op-cedar-n1, bond slashed</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 64px"><span class="pill" style="background: #FBEDE3; color: #8A3D12">Cap</span></span>
+<div style="min-width: 0"><div style="font-size: 13px; font-weight: 600" class="muted">Routing</div><div style="font-size: 15px; line-height: 1.45">guardian-big reached the 30% session cap; new sessions go to other operators</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 64px"><span class="pill" style="background: #F0EEE7; color: #3E4250">Exit</span></span>
+<div style="min-width: 0"><div style="font-size: 13px; font-weight: 600" class="muted">Nodes</div><div style="font-size: 15px; line-height: 1.45">op-cedar-n1 and guardian-big-n6 left; their bonds went back to their operator accounts</div></div></li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #ECEAE3">
+<span style="flex: 0 0 64px"><span class="pill" style="background: #E1F2EF; color: #0D5F55">Paid</span></span>
+<div style="min-width: 0"><div style="font-size: 13px; font-weight: 600" class="muted">Royalties</div><div style="font-size: 15px; line-height: 1.45">306 QU to miner-1 and 85 QU to miner-0 from lineage 0's royalty pool</div></div></li>
+</ul>
+</section>
+<aside class="card" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2" style="font-size: 18px">Where each fee goes</h2>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Node that served it</dt><dd style="margin: 0; font-weight: 600">60%</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Verifier pool</dt><dd style="margin: 0; font-weight: 600">10%</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Royalties (creator, seed authors)</dt><dd style="margin: 0; font-weight: 600">10%</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Rest: shareholders and burn</dt><dd style="margin: 0; font-weight: 600">20%</dd></div>
+</dl>
+<p style="margin: 0; font-size: 13px" class="muted">Here to chat instead? <a href="../chat/" target="_blank" rel="noopener">Open QGraft Chat ↗</a></p>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2050}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

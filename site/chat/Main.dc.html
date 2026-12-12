@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft Chat: new chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0E7C66}a:hover{color:#0A5C4C}
+.side a{color:#121614;text-decoration:none}
+.side a:hover{background:#E7ECEA}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'DM Sans', system-ui, sans-serif; color: #121614; background: #FFFFFF">
+
+<aside class="side" style="flex: 1 1 280px; max-width: 100%; box-sizing: border-box; background: #F3F5F4; border-right: 1px solid #E3E7E5; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#0E7C66"></rect><path d="M9 12.5a3.5 3.5 0 0 1 3.5-3.5h5a3.5 3.5 0 0 1 3.5 3.5v3a3.5 3.5 0 0 1-3.5 3.5H14l-3.5 2.5V19A3.5 3.5 0 0 1 9 15.5z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+<span style="font-family: Sora, sans-serif; font-weight: 700; font-size: 18px">QGraft Chat</span>
+</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D9DFDC; font-weight: 600; font-size: 15px">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="#121614" stroke-width="1.8" stroke-linecap="round"></path></svg>
+New chat
+</a>
+<nav aria-label="Recent chats" style="display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 8px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #56605B">Recent</div>
+<a href="Chat.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px">
+<span style="font-size: 15px; font-weight: 500">Qubic ticks and ternary weights</span>
+<span style="font-size: 13px; color: #56605B">stand-in-2b · open · 2,352 QU used</span>
+</a>
+</nav>
+<a href="Wallet.dc.html" style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D9DFDC">
+<span style="font-size: 13px; color: #56605B">Wallet</span>
+<span style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 600">999,800,000 QU</span>
+<span style="font-size: 13px; color: #56605B">196,648 held in 1 open chat</span>
+</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 64px 32px; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<h1 style="margin: 0; font-family: Sora, sans-serif; font-size: 40px; line-height: 1.15; letter-spacing: -0.02em">What do you want to ask?</h1>
+<p style="margin: 10px 0 0; font-size: 17px; line-height: 1.55; color: #3F4843">You pay per answer, straight to the node that writes it. Any answer can be re-run by someone else.</p>
+</div>
+
+<form style="border: 1px solid #D9DFDC; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(18,22,20,0.06)" onSubmit="{{ noop }}">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your question</label>
+<textarea id="q" rows="3" placeholder="Ask anything…" style="border: 0; resize: none; font: inherit; font-size: 17px; line-height: 1.5; color: #121614; outline: none; background: transparent"></textarea>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span style="font-size: 14px; color: #56605B">{{ summary }}</span>
+<a href="Chat.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #0E7C66; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none">Start chat</a>
+</div>
+</form>
+
+<section aria-label="Model" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Model</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ models }}" as="m" hint-placeholder-count="2">
+<button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="text-align: left; cursor: pointer; font: inherit; color: #121614; background: {{ m.bg }}; border: 2px solid {{ m.ring }}; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><strong style="font-size: 17px">{{ m.name }}</strong><span style="font-size: 12px; font-weight: 600; color: #0A5C4C; background: #E3F3EF; padding: 3px 8px; border-radius: 999px">{{ m.tag }}</span></span>
+<span style="font-size: 14px; line-height: 1.45; color: #3F4843">{{ m.what }}</span>
+<span style="font-size: 14px; font-weight: 600">{{ m.price }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Budget" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Budget for this chat</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ budgets }}" as="b" hint-placeholder-count="3">
+<button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; font-size: 15px; background: {{ b.bg }}; color: {{ b.fg }}; border: 1px solid {{ b.ring }}">{{ b.label }}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #56605B">Held by the contract while you chat. Opening a chat costs 1,000 QU; whatever you don't spend comes back when you close.</p>
+</section>
+
+<ul style="margin: 0; padding: 18px 0 0; border-top: 1px solid #E3E7E5; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; font-size: 14px; line-height: 1.5; color: #3F4843">
+<li style="display: flex; gap: 10px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="#0E7C66" stroke-width="1.7"></rect><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="#0E7C66" stroke-width="1.7"></path></svg><span>Your messages go only to the node serving you. Nothing you write is posted on-chain.</span></li>
+<li style="display: flex; gap: 10px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#0E7C66" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Some answers are re-run by a node from another operator. A wrong one is refunded.</span></li>
+<li style="display: flex; gap: 10px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M4 6h12M4 10h12M4 14h7" fill="none" stroke="#0E7C66" stroke-width="1.7" stroke-linecap="round"></path></svg><span>You sign a receipt after each reply, so a node can't charge for more than you got.</span></li>
+</ul>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const model = st.model || 'chat';
+const budget = st.budget || 200000;
+const models = [
+{ id: 'chat', name: 'stand-in-2b', tag: '10 hosts', what: 'General chat model, 2B parameters.', price: 'About 330 QU per typical reply', per: 330 },
+{ id: 'tern', name: 'qg-ternary-demo', tag: 'Evolving', what: 'Arithmetic demo, evolved by miners. Every node gets the identical answer.', price: 'About 3 QU per reply', per: 3 }
+].map((m) => ({ ...m, pressed: m.id === model ? 'true' : 'false', ring: m.id === model ? '#0E7C66' : '#D9DFDC', bg: m.id === model ? '#F4FBF9' : '#FFFFFF', pick: () => this.setState({ model: m.id }) }));
+const budgets = [50000, 200000, 500000].map((v) => ({ label: v.toLocaleString('en-GB') + ' QU', pressed: v === budget ? 'true' : 'false', bg: v === budget ? '#0E7C66' : '#FFFFFF', fg: v === budget ? '#FFFFFF' : '#121614', ring: v === budget ? '#0E7C66' : '#D9DFDC', pick: () => this.setState({ budget: v }) }));
+const per = models.find((m) => m.id === model).per;
+const replies = Math.floor((budget - 1000) / per);
+const approx = replies > 1000 ? Math.round(replies / 1000).toLocaleString('en-GB') + ',000' : (Math.round(replies / 10) * 10).toLocaleString('en-GB');
+return {
+models, budgets,
+summary: budget.toLocaleString('en-GB') + ' QU budget · about ' + approx + ' replies',
+noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+};
+}
+}
+</script>
+</body>
+</html>

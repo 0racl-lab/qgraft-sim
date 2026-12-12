@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft lineages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5D2C8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.card{background:#FFFFFF;border:1px solid #E2E0D8;border-radius:16px;padding:24px;min-width:0}
+.h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.muted{color:#5B6070}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font-size:14px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num,.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.t td{white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html" style="background: #ECEAE3">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 600px; min-width: 0">
+<p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2D54D8">Lineages · Aigarth-style evolution</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em">Evolve the model.<br>Earn when it answers.</h1>
+<p style="margin: 14px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: #3E4250">A lineage is a short list of seeds on top of a live model. Each seed is 8 bytes that flips a few weights. Every epoch, miners submit new seeds with a deposit; computors re-score the champion and every entry on fresh hidden tests; the best entry that beats the champion is grafted on and its author earns a royalty on every answer the lineage gives.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a class="btn" href="#mine" style="background: #15171C; color: #FFFFFF; font-size: 15px">Start mining</a></div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">36.7%</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">champion on epoch 9’s hidden tests</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">23 seeds</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">184 bytes on top of qg-ternary-demo</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">15</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">entries over 5 epochs; 5 rejected</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">391 QU</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">royalties paid last epoch from a 408 QU pool</div></div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<section class="card" style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="pill" style="background: #E1F2EF; color: #0D5F55">Open</span><span class="pill" style="background: #E8EDFC; color: #2343B8">Exact answers: subtraction</span><span class="pill" style="background: #F0EEE7; color: #3E4250">Guard: addition</span></div>
+<h2 class="h2">Lineage 0</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3E4250">Teaches qg-ternary-demo subtraction without losing addition. Opened by shareholder vote; hidden tests come from the subtraction generator, and every graft must keep the addition guard above its floor.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 14px; padding-top: 12px; border-top: 1px solid #ECEAE3">
+<div><dt class="muted">Seed authors</dt><dd style="margin: 2px 0 0; font-weight: 600">miner-0, miner-1</dd></div>
+<div><dt class="muted">Royalty</dt><dd style="margin: 2px 0 0; font-weight: 600">10% of each fee, per seed</dd></div>
+<div><dt class="muted">Gained over 5 epochs</dt><dd style="margin: 2px 0 0; font-weight: 600">+1.4 points</dd></div>
+<div><dt class="muted">Left in pool</dt><dd style="margin: 2px 0 0; font-weight: 600">17 QU</dd></div>
+</dl>
+<p style="margin: 0; font-size: 13px" class="muted">New lineages open by shareholder vote: a model, a target skill and a guard.</p>
+</section>
+<section class="card" style="flex: 999 1 560px; display: flex; flex-direction: column; gap: 14px" aria-label="Champion gain per epoch">
+<div><h2 class="h2">Champion gain per epoch</h2>
+<p style="margin: 4px 0 0; font-size: 14px" class="muted">Points gained on that epoch's hidden tests. Each epoch's tests are new, so the gain within an epoch is what compares.</p></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 18px; height: 220px; padding: 0 4px; border-bottom: 1px solid #CFCCC2">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+<button type="button" onMouseEnter="{{ b.enter }}" onFocus="{{ b.enter }}" onClick="{{ b.enter }}" aria-label="{{ b.aria }}" style="flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit">
+<span style="font-size: 13px; font-weight: 600; color: #15171C">{{ b.val }}</span>
+<span style="display: block; width: min(56px, 70%); height: {{ b.h }}; border-radius: 4px 4px 0 0; background: {{ b.col }}; opacity: {{ b.op }}"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 18px; padding: 0 4px; margin-top: -6px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="5"><span style="flex: 1 1 0; min-width: 0; text-align: center; font-size: 13px; color: #5B6070">{{ b.label }}</span></sc-for>
+</div>
+<p aria-live="polite" style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #F6F5F1; font-size: 14px; line-height: 1.5">{{ hvText }}</p>
+</section>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<h2 class="h2">Entries</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+<button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
+</sc-for></div>
+</div>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF">
+<table class="t" style="min-width: 820px"><thead><tr><th scope="col">Epoch</th><th scope="col">Miner</th><th scope="col" class="num">Seeds</th><th scope="col" class="num">Claimed (practice)</th><th scope="col" class="num">Hidden tests</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="15">
+<tr><td>{{ r.epoch }}</td><th scope="row" style="font-weight: 600">{{ r.miner }}</th><td class="num">{{ r.seeds }}</td><td class="num">{{ r.claim }}</td><td class="num" style="font-weight: 600">{{ r.hidden }}</td>
+<td><span class="pill" style="background: {{ r.bg }}; color: {{ r.fg }}">{{ r.kind }}</span> <span style="font-size: 13px; color: #5B6070">{{ r.detail }}</span></td></tr>
+</sc-for>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px" class="muted">miner-cheat claims 99.99% on practice every epoch. Computors rebuild its seeds and the claim never reproduces, so its deposit is burned.</p>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2">Miners</h2>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF" aria-label="Miners">
+<table class="t" style="min-width: 760px"><thead><tr><th scope="col">Miner</th><th scope="col" class="num">Entries</th><th scope="col" class="num">Grafts</th><th scope="col" class="num">Seeds in lineage</th><th scope="col" class="num">Royalties last epoch</th><th scope="col" class="num">Deposits lost</th><th scope="col">Record</th></tr></thead><tbody>
+<tr><th scope="row" style="font-weight: 600">miner-1</th><td class="num">5</td><td class="num">4</td><td class="num">18</td><td class="num">306</td><td class="num">250,000</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">Honest</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">miner-0</th><td class="num">5</td><td class="num">1</td><td class="num">5</td><td class="num">85</td><td class="num">1,000,000</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">Honest</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">miner-cheat</th><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">5,000,000</td><td><span class="pill" style="background: #FBE4E4; color: #9B1C1C">Claims didn’t reproduce</span></td></tr>
+</tbody></table></div>
+</section>
+<section id="mine" class="card" style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2">How mining pays</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #3E4250">
+<li>Each entry needs a <strong>1,000,000 QU</strong> deposit and a claimed practice score.</li>
+<li><strong>Grafted:</strong> deposit back, plus a royalty on every answer for as long as your seeds stay in.</li>
+<li><strong>Verified but no gain:</strong> 75% back. The 25% burn stops entry floods.</li>
+<li><strong>Claim doesn't reproduce:</strong> deposit burned.</li>
+</ul>
+<p style="margin: 0; font-size: 13px" class="muted">Search runs on any CPU; the miner kit downloads the model once and needs almost no bandwidth.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() {
+const mkChips = (labels, cur, key) => labels.map(l => ({label: l, on: String(l === cur),
+  bg: l === cur ? '#15171C' : '#FFFFFF', fg: l === cur ? '#FFFFFF' : '#15171C', bd: l === cur ? '#15171C' : '#D5D2C8',
+  go: () => this.setState({[key]: l})}));
+const S = [{"epoch": 5, "miner": "miner-0", "seeds": 4, "claim": "72.20%", "hidden": "36.1%", "result": "verified, no gain"}, {"epoch": 5, "miner": "miner-1", "seeds": 6, "claim": "72.53%", "hidden": "36.6%", "result": "grafted"}, {"epoch": 5, "miner": "miner-cheat", "seeds": 5, "claim": "99.99%", "hidden": "36.2%", "result": "rejected: claim did not reproduce"}, {"epoch": 6, "miner": "miner-0", "seeds": 2, "claim": "72.60%", "hidden": "34.9%", "result": "verified, no gain"}, {"epoch": 6, "miner": "miner-1", "seeds": 3, "claim": "72.64%", "hidden": "35.4%", "result": "grafted"}, {"epoch": 6, "miner": "miner-cheat", "seeds": 5, "claim": "99.99%", "hidden": "35.0%", "result": "rejected: claim did not reproduce"}, {"epoch": 7, "miner": "miner-0", "seeds": 2, "claim": "72.73%", "hidden": "36.5%", "result": "verified, no gain"}, {"epoch": 7, "miner": "miner-1", "seeds": 3, "claim": "72.73%", "hidden": "36.9%", "result": "grafted"}, {"epoch": 7, "miner": "miner-cheat", "seeds": 5, "claim": "99.99%", "hidden": "36.5%", "result": "rejected: claim did not reproduce"}, {"epoch": 8, "miner": "miner-0", "seeds": 4, "claim": "72.91%", "hidden": "37.3%", "result": "verified, no gain"}, {"epoch": 8, "miner": "miner-1", "seeds": 6, "claim": "72.93%", "hidden": "38.0%", "result": "grafted"}, {"epoch": 8, "miner": "miner-cheat", "seeds": 5, "claim": "99.99%", "hidden": "37.3%", "result": "rejected: claim did not reproduce"}, {"epoch": 9, "miner": "miner-0", "seeds": 5, "claim": "73.07%", "hidden": "36.7%", "result": "grafted"}, {"epoch": 9, "miner": "miner-1", "seeds": 2, "claim": "73.00%", "hidden": "36.5%", "result": "verified, no gain"}, {"epoch": 9, "miner": "miner-cheat", "seeds": 5, "claim": "99.99%", "hidden": "36.3%", "result": "rejected: claim did not reproduce"}];
+const G = [{"epoch": 5, "gain": 0.4, "before": 36.2, "after": 36.6, "who": "miner-1", "seeds": 6}, {"epoch": 6, "gain": 0.1, "before": 35.3, "after": 35.4, "who": "miner-1", "seeds": 9}, {"epoch": 7, "gain": 0.3, "before": 36.6, "after": 36.9, "who": "miner-1", "seeds": 12}, {"epoch": 8, "gain": 0.5, "before": 37.5, "after": 38.0, "who": "miner-1", "seeds": 18}, {"epoch": 9, "gain": 0.1, "before": 36.6, "after": 36.7, "who": "miner-0", "seeds": 23}];
+const st = this.state || {};
+const filt = st.filt || 'All';
+const hv = st.hv === undefined ? G.length - 1 : st.hv;
+const kind = r => r.result === 'grafted' ? 'Grafted' : r.result.startsWith('rejected') ? 'Rejected' : 'No gain';
+const style = {Grafted: ['#E1F2EF', '#0D5F55'], Rejected: ['#FBE4E4', '#9B1C1C'], 'No gain': ['#F0EEE7', '#3E4250']};
+const max = Math.max(...G.map(g => g.gain));
+const g = G[hv];
+return {
+  filters: mkChips(['All', 'Grafted', 'No gain', 'Rejected'], filt, 'filt'),
+  rows: S.filter(r => filt === 'All' || kind(r) === filt).map(r => ({...r, kind: kind(r), bg: style[kind(r)][0], fg: style[kind(r)][1],
+    detail: kind(r) === 'Rejected' ? 'claim did not reproduce; deposit burned' : kind(r) === 'No gain' ? '75% of deposit back' : 'deposit back, now earns royalties'})).reverse(),
+  bars: G.map((b, i) => ({label: 'Epoch ' + b.epoch, val: '+' + b.gain.toFixed(1),
+    h: Math.round(8 + 172 * b.gain / max) + 'px', col: i === hv ? '#1E3CA6' : '#2D54D8', op: i === hv ? '1' : '0.72',
+    aria: 'Epoch ' + b.epoch + ': champion up ' + b.gain.toFixed(1) + ' points, ' + b.before + '% to ' + b.after + '%',
+    enter: () => this.setState({hv: i})})),
+  hvText: 'Epoch ' + g.epoch + ': ' + g.who + ' grafted, champion ' + g.before + '% → ' + g.after + '% on that epoch\'s hidden tests; lineage now ' + g.seeds + ' seeds.'
+};
+}
+}
+</script>
+</body>
+</html>

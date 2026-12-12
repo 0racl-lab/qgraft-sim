@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft Chat: wallet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0E7C66}a:hover{color:#0A5C4C}
+.side a{color:#121614;text-decoration:none}
+.side a:hover{background:#E7ECEA}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:680px;font-size:15px}
+.t th,.t td{padding:14px 16px;border-bottom:1px solid #E3E7E5;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#56605B;letter-spacing:0.04em;text-transform:uppercase;background:#F8FAF9}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'DM Sans', system-ui, sans-serif; color: #121614; background: #FFFFFF">
+
+<aside class="side" style="flex: 1 1 280px; max-width: 100%; box-sizing: border-box; background: #F3F5F4; border-right: 1px solid #E3E7E5; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#0E7C66"></rect><path d="M9 12.5a3.5 3.5 0 0 1 3.5-3.5h5a3.5 3.5 0 0 1 3.5 3.5v3a3.5 3.5 0 0 1-3.5 3.5H14l-3.5 2.5V19A3.5 3.5 0 0 1 9 15.5z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+<span style="font-family: Sora, sans-serif; font-weight: 700; font-size: 18px">QGraft Chat</span>
+</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D9DFDC; font-weight: 600; font-size: 15px">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="#121614" stroke-width="1.8" stroke-linecap="round"></path></svg>
+New chat
+</a>
+<nav aria-label="Recent chats" style="display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 8px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #56605B">Recent</div>
+<a href="Chat.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px">
+<span style="font-size: 15px; font-weight: 500">Qubic ticks and ternary weights</span>
+<span style="font-size: 13px; color: #56605B">stand-in-2b · open · 2,352 QU used</span>
+</a>
+</nav>
+<a href="Wallet.dc.html" aria-current="page" style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #E3F3EF; border: 1px solid #B7DDD3">
+<span style="font-size: 13px; color: #3F4843">Wallet</span>
+<span style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 600">999,800,000 QU</span>
+<span style="font-size: 13px; color: #3F4843">196,648 held in 1 open chat</span>
+</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 48px 32px; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 32px">
+<div>
+<h1 style="margin: 0; font-family: Sora, sans-serif; font-size: 34px; letter-spacing: -0.02em">Wallet</h1>
+<p style="margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: #3F4843">Money for a chat sits with the contract while you chat, never with the node. You pay only for replies you signed for.</p>
+</div>
+
+<section aria-label="Balances" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px">
+<div style="border: 1px solid #E3E7E5; border-radius: 14px; padding: 18px 20px">
+<div style="font-size: 14px; color: #56605B">Available</div>
+<div style="margin-top: 6px; font-family: Sora, sans-serif; font-size: 26px; font-weight: 600">999,800,000</div>
+<div style="font-size: 13px; color: #56605B">QU in your Qubic wallet</div>
+</div>
+<div style="border: 1px solid #E3E7E5; border-radius: 14px; padding: 18px 20px">
+<div style="font-size: 14px; color: #56605B">Held in open chats</div>
+<div style="margin-top: 6px; font-family: Sora, sans-serif; font-size: 26px; font-weight: 600">196,648</div>
+<div style="font-size: 13px; color: #56605B">comes back when you close</div>
+</div>
+<div style="border: 1px solid #E3E7E5; border-radius: 14px; padding: 18px 20px">
+<div style="font-size: 14px; color: #56605B">Spent</div>
+<div style="margin-top: 6px; font-family: Sora, sans-serif; font-size: 26px; font-weight: 600">3,352</div>
+<div style="font-size: 13px; color: #56605B">2,352 on replies + 1,000 to open</div>
+</div>
+</section>
+
+<section aria-label="Chats" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: Sora, sans-serif; font-size: 20px">Chats</h2>
+<div style="border: 1px solid #E3E7E5; border-radius: 14px; overflow-x: auto">
+<table class="t">
+<thead>
+<tr>
+<th scope="col" style="width: 34%">Chat</th>
+<th scope="col" style="width: 18%">Model</th>
+<th scope="col" style="width: 12%; text-align: right">Replies</th>
+<th scope="col" style="width: 14%; text-align: right">Spent</th>
+<th scope="col" style="width: 22%">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="font-weight: 600"><a href="Chat.dc.html">Qubic ticks and ternary weights</a></th>
+<td>stand-in-2b</td>
+<td style="text-align: right">6</td>
+<td style="text-align: right">2,352 QU</td>
+<td><span style="padding: 4px 10px; border-radius: 999px; background: #E3F3EF; color: #0A5C4C; font-size: 13px; font-weight: 600">Open</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-label="What happened in this chat" style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: Sora, sans-serif; font-size: 20px">What happened in “Qubic ticks and ternary weights”</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0">
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E3E7E5">
+<span style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: #0E7C66"></span>
+<div style="flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-size: 15px"><strong>Opened.</strong> 199,000 QU budget held by the contract; matched with guardian-big-n3.</span><span style="font-size: 15px; font-weight: 600">−1,000 fee</span></div>
+</li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E3E7E5">
+<span style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: #0E7C66"></span>
+<div style="flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-size: 15px"><strong>Settled replies #0–#3.</strong> 657 tokens, paid from the held budget.</span><span style="font-size: 15px; font-weight: 600">1,446</span></div>
+</li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E3E7E5">
+<span style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: #0E7C66"></span>
+<div style="flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-size: 15px"><strong>Settled replies #4–#5.</strong> 412 tokens.</span><span style="font-size: 15px; font-weight: 600">906</span></div>
+</li>
+<li style="display: flex; gap: 14px; padding: 14px 0">
+<span style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: #0E7C66"></span>
+<div style="flex: 1; font-size: 15px"><strong>Checked.</strong> Replies #0, #1 and #4 were re-run by nodes from three other operators. All matched.</div>
+</li>
+</ol>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #56605B">Of each fee, 60% goes to the node that answered, 10% to whoever checks answers, and most of the rest is burned. If a check had found a wrong answer, that reply's cost would have come back here.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

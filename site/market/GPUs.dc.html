@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft GPU rentals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5D2C8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.card{background:#FFFFFF;border:1px solid #E2E0D8;border-radius:16px;padding:24px;min-width:0}
+.h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+.muted{color:#5B6070}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:900px;font-size:14px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num,.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.t td{white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html">Nodes</a>
+<a href="GPUs.dc.html" style="background: #ECEAE3">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 32px">
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 600px; min-width: 0">
+<p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2D54D8">QRig · GPU rentals on Qubic</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em">Rent GPUs by the hour.<br>Every hour is proven.</h1>
+<p style="margin: 14px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: #3E4250">Providers list machines with a bond. Renters book hourly slots, paid from escrow one slot at a time. Once per slot, at a moment the provider can't predict, the machine must multiply two seeded matrices sized for its class; a checker verifies a few entries. Fail, and the renter gets that hour back.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a class="btn" href="#list" style="background: #15171C; color: #FFFFFF; font-size: 15px">List a machine</a></div>
+</section>
+<div role="note" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F1D9A6; font-size: 14px; line-height: 1.5; color: #5C3D06">
+<strong style="white-space: nowrap">Placeholder data</strong><span>QRig isn't in the simulation yet, so these machines, providers and prices are made up. Fees, bonds and slot length are the defaults in QRig.h.</span></div>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">1 hour</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">per slot: 1,800 ticks at about 2 s each</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">2,000 QU</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">challenge fee per slot, paid to the checker and keeper</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">2%</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">of rent burned as the protocol fee</div></div>
+<div class="card" style="padding: 20px 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">3 slots</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 1.45; color: #5B6070">of rent taken from the bond for a failed slot, and the renter refunded</div></div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<h2 class="h2">Machines</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ classChips }}" as="f" hint-placeholder-count="5">
+<button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
+</sc-for></div>
+</div>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF">
+<table class="t" style="min-width: 820px"><thead><tr><th scope="col">Machine</th><th scope="col">Provider</th><th scope="col">Class</th><th scope="col" class="num">QU per hour</th><th scope="col" class="num">Challenges passed</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<tr style="background: {{ r.rowBg }}"><th scope="row" style="font-weight: 600; background: {{ r.rowBg }}">{{ r.name }}<div style="font-size: 13px; font-weight: 400; color: #5B6070">{{ r.region }}</div></th>
+<td style="background: {{ r.rowBg }}">{{ r.provider }}</td><td style="background: {{ r.rowBg }}">{{ r.cls }}</td>
+<td class="num" style="font-weight: 600; background: {{ r.rowBg }}">{{ r.price }}</td>
+<td class="num" style="background: {{ r.rowBg }}">{{ r.record }}<div style="font-size: 13px; color: #5B6070">{{ r.rate }}</div></td>
+<td style="background: {{ r.rowBg }}"><span class="pill" style="background: {{ r.sbg }}; color: {{ r.sfg }}">{{ r.status }}</span></td>
+<td style="background: {{ r.rowBg }}"><sc-if value="{{ r.canBook }}" hint-placeholder-val="{{ true }}"><button type="button" class="chip" onClick="{{ r.go }}" style="background: #FFFFFF; color: #2D54D8; border-color: #C9D3F5">{{ r.btn }}</button></sc-if></td></tr>
+</sc-for>
+</tbody></table></div>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No machines in this class yet.</p></sc-if>
+</section>
+<aside class="card" aria-label="Book" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px">
+<div><div class="muted" style="font-size: 13px; font-weight: 600">Book</div>
+<div style="margin-top: 4px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">{{ selName }}</div>
+<div class="muted" style="font-size: 14px">{{ selProv }}</div></div>
+<div><div style="margin-bottom: 8px; font-size: 14px; font-weight: 600">How long</div><div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ slotChips }}" as="f" hint-placeholder-count="4">
+<button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
+</sc-for></div></div>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; padding-top: 12px; border-top: 1px solid #ECEAE3">
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Rent, {{ slots }} slots</dt><dd style="margin: 0" class="num">{{ rent }}</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Challenge fees</dt><dd style="margin: 0" class="num">{{ fee }}</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700"><dt>Locked in escrow</dt><dd style="margin: 0" class="num">{{ total }} QU</dd></div>
+</dl>
+<p style="margin: 0; font-size: 13px; line-height: 1.5" class="muted">Paid one hour at a time after each challenge passes: {{ toProvider }} to the provider in total, {{ burned }} burned. A failed hour is refunded and costs the provider {{ penalty }} from its bond. Unstarted hours come back if you end early.</p>
+<button type="button" class="btn" style="border: 0; background: #2D54D8; color: #FFFFFF; font-size: 15px; cursor: pointer">Book and lock escrow</button>
+</aside>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2">Performance classes</h2>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF" aria-label="Performance classes">
+<table class="t" style="min-width: 520px"><thead><tr><th scope="col">Class</th><th scope="col" class="num">Challenge matrix</th><th scope="col">Roughly</th><th scope="col" class="num">Listed</th></tr></thead><tbody>
+<tr><th scope="row" style="font-weight: 600">Class 0</th><td class="num">4,096 × 4,096</td><td>RTX 3090 / 4080 tier</td><td class="num">1</td></tr>
+<tr><th scope="row" style="font-weight: 600">Class 1</th><td class="num">8,192 × 8,192</td><td>RTX 4090, A6000</td><td class="num">3</td></tr>
+<tr><th scope="row" style="font-weight: 600">Class 2</th><td class="num">12,288 × 12,288</td><td>A100, L40S</td><td class="num">2</td></tr>
+<tr><th scope="row" style="font-weight: 600">Class 3</th><td class="num">16,384 × 16,384</td><td>H100, H200</td><td class="num">2</td></tr>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5" class="muted">Sizes are starting values to be calibrated on real GPUs, then changed by shareholder vote. The work grows with n³, so the right class finishes in seconds and a weaker card can't keep up.</p>
+</section>
+<section id="list" class="card" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="h2">List a machine</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; color: #3E4250">
+<li>Register as a provider with a <strong>100,000,000 QU</strong> bond.</li>
+<li>Add each machine: GPU, count, memory, region, spec hash, class and hourly price, with a <strong>50,000,000 QU</strong> machine bond and its own challenge key.</li>
+<li>Run the challenge responder next to your renters' jobs. It's open source and published by hash.</li>
+<li>Get paid per passed hour. Checkers post a 50,000,000 QU bond and earn the challenge fee.</li>
+</ol>
+<p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>First renters:</strong> QGraft's own <a href="Training.dc.html">training runs</a> and Evaluate jobs book here, so GPUs have demand before outside renters arrive.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+renderVals() {
+const mkChips = (labels, cur, key) => labels.map(l => ({label: l, on: String(l === cur),
+  bg: l === cur ? '#15171C' : '#FFFFFF', fg: l === cur ? '#FFFFFF' : '#15171C', bd: l === cur ? '#15171C' : '#D5D2C8',
+  go: () => this.setState({[key]: l})}));
+const M = [{"provider": "gpu-north", "gpu": "H100 SXM 80 GB", "count": 8, "region": "EU North", "cls": 3, "price": 18000000, "passed": 214, "total": 214, "status": "Available"}, {"provider": "lab-sigma", "gpu": "A100 80 GB", "count": 4, "region": "US East", "cls": 2, "price": 6000000, "passed": 330, "total": 330, "status": "Available"}, {"provider": "op-birch", "gpu": "H100 PCIe 80 GB", "count": 1, "region": "EU West", "cls": 3, "price": 2400000, "passed": 96, "total": 97, "status": "Rented"}, {"provider": "op-elm", "gpu": "L40S 48 GB", "count": 2, "region": "EU West", "cls": 2, "price": 2000000, "passed": 58, "total": 58, "status": "Available"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 4, "region": "UK", "cls": 1, "price": 1900000, "passed": 12, "total": 12, "status": "New"}, {"provider": "guardian-big", "gpu": "RTX A6000 48 GB", "count": 2, "region": "EU Central", "cls": 1, "price": 1100000, "passed": 120, "total": 120, "status": "Rented"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 1, "region": "UK", "cls": 1, "price": 500000, "passed": 410, "total": 412, "status": "Available"}, {"provider": "home-gpu-7", "gpu": "RTX 3090 24 GB", "count": 1, "region": "UK", "cls": 0, "price": 300000, "passed": 61, "total": 64, "status": "Available"}];
+const st = this.state || {};
+const cls = st.cls || 'All classes';
+const sel = st.sel === undefined ? 0 : st.sel;
+const slots = st.slots || 24;
+const f = n => n.toLocaleString('en-GB');
+const statusStyle = s => s === 'Rented' ? ['#F0EEE7', '#3E4250'] : s === 'New' ? ['#E8EDFC', '#2343B8'] : ['#E1F2EF', '#0D5F55'];
+const rows = M.map((m, i) => ({...m, i})).filter(m => cls === 'All classes' || cls === 'Class ' + m.cls).map(m => ({
+  name: m.count + '× ' + m.gpu, provider: m.provider, region: m.region, cls: 'Class ' + m.cls,
+  price: f(m.price), record: m.passed + ' / ' + m.total, rate: (100 * m.passed / m.total).toFixed(1) + '%',
+  status: m.status, sbg: statusStyle(m.status)[0], sfg: statusStyle(m.status)[1],
+  rowBg: m.i === sel ? '#F1F4FD' : '#FFFFFF', canBook: m.status !== 'Rented',
+  btn: m.i === sel ? 'Selected' : (m.status === 'Rented' ? 'Rented' : 'Select'),
+  go: () => m.status !== 'Rented' && this.setState({sel: m.i})
+}));
+const m = M[sel];
+const rent = m.price * slots, fee = 2000 * slots;
+const slotChips = [1, 6, 24, 72].map(n => ({label: n + (n === 1 ? ' hour' : ' hours'), on: String(n === slots),
+  bg: n === slots ? '#15171C' : '#FFFFFF', fg: n === slots ? '#FFFFFF' : '#15171C', bd: n === slots ? '#15171C' : '#D5D2C8',
+  go: () => this.setState({slots: n})}));
+return {
+  classChips: mkChips(['All classes', 'Class 0', 'Class 1', 'Class 2', 'Class 3'], cls, 'cls'),
+  rows, slotChips, empty: rows.length === 0,
+  selName: m.count + '× ' + m.gpu, selProv: m.provider + ' · ' + m.region + ' · class ' + m.cls,
+  rent: f(rent), fee: f(fee), total: f(rent + fee), toProvider: f(Math.round(rent * 0.98)), burned: f(Math.round(rent * 0.02)),
+  penalty: f(m.price * 3), slots
+};
+}
+}
+</script>
+</body>
+</html>

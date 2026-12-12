@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft checks and money</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#2D54D8}a:hover{color:#1E3CA6}
+.nav a{color:#15171C;text-decoration:none;padding:10px 12px;border-radius:8px}
+.nav a:hover{background:#ECEAE3;color:#15171C}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:760px;font-size:14px}
+.t th,.t td{padding:11px 14px;border-bottom:1px solid #ECEAE3;text-align:left;vertical-align:middle}
+.t thead th{background:#F6F5F1;font-size:12px;font-weight:600;color:#5B6070;letter-spacing:0.03em;text-transform:uppercase}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #15171C; background: #F6F5F1">
+<header style="border-bottom: 1px solid #E2E0D8; background: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#2D54D8"></rect><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">QGraft <span style="font-weight: 500; color: #5B6070">Market</span></span>
+</a>
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html">Overview</a>
+<a href="Nodes.dc.html">Nodes</a>
+<a href="GPUs.dc.html">GPU rentals</a>
+<a href="Lineages.dc.html">Lineages</a>
+<a href="Training.dc.html">Training</a>
+<a href="Tests.dc.html">Tests</a>
+<a href="Checks.dc.html" style="background: #ECEAE3">Checks &amp; money</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; color: #5B6070">
+<a href="../chat/" style="font-weight: 600; text-decoration: none">QGraft Chat ↗</a>
+<span>Qubic · epoch 16 · simulated</span>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 64px; display: flex; flex-direction: column; gap: 32px">
+<section>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; letter-spacing: -0.02em">Checks and money</h1>
+<p style="margin: 12px 0 0; max-width: 700px; font-size: 17px; line-height: 1.55; color: #3E4250">Sampled answers are re-run by a node from another operator. A mismatch goes to a quorum of 451 computors, who slash whoever was wrong. Every QU in the market is either held by the contract, paid out, or burned.</p>
+</section>
+
+<section aria-label="Recent checks" style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Recent checks</h2>
+<span style="font-size: 14px; color: #5B6070">121 checks so far · 4 cheats slashed · 24,595 computor attestations</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; overflow-x: auto">
+<table class="t">
+<thead>
+<tr>
+<th scope="col" style="width: 8%">Check</th>
+<th scope="col" style="width: 16%">Model</th>
+<th scope="col" style="width: 18%">Answered by</th>
+<th scope="col" style="width: 18%">Re-run by</th>
+<th scope="col" style="width: 12%; text-align: right">Answer cost</th>
+<th scope="col" style="width: 28%">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600">#121</th><td>qg-ternary-demo</td><td>guardian-big-n3</td><td>op-delta-n1</td><td style="text-align: right">4 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#120</th><td>stand-in-2b</td><td>op-birch-n1</td><td>guardian-big-n4</td><td style="text-align: right">511 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#119</th><td>stand-in-2b</td><td>op-birch-n1</td><td>guardian-big-n4</td><td style="text-align: right">263 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#118</th><td>stand-in-2b</td><td>op-amber-n1</td><td>guardian-big-n2</td><td style="text-align: right">467 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#116</th><td>stand-in-2b</td><td>op-amber-n1</td><td>guardian-big-n2</td><td style="text-align: right">538 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#114</th><td>stand-in-2b</td><td>guardian-big-n4</td><td>op-birch-n1</td><td style="text-align: right">454 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #E1F2EF; color: #0D5F55; font-size: 12px; font-weight: 600">Verified</span> <span style="font-size: 13px; color: #5B6070">peer agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#87</th><td>qg-ternary-demo</td><td>op-amber-n1</td><td>op-cedar-n1</td><td style="text-align: right">3 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #FBEDE3; color: #8A3D12; font-size: 12px; font-weight: 600">Slashed</span> <span style="font-size: 13px; color: #5B6070">wrong answer, 451 computors agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#86</th><td>qg-ternary-demo</td><td>op-amber-n1</td><td>guardian-big-n1</td><td style="text-align: right">3 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #FBEDE3; color: #8A3D12; font-size: 12px; font-weight: 600">Slashed</span> <span style="font-size: 13px; color: #5B6070">wrong answer, 451 computors agreed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#85</th><td>qg-ternary-demo</td><td>op-delta-n1</td><td>op-cedar-n1</td><td style="text-align: right">3 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #FBEDE3; color: #8A3D12; font-size: 12px; font-weight: 600">Slashed</span> <span style="font-size: 13px; color: #5B6070">withheld the prompt, couldn't prove it</span></td></tr>
+<tr><th scope="row" style="font-weight: 600">#84</th><td>qg-ternary-demo</td><td>op-delta-n1</td><td>op-amber-n1</td><td style="text-align: right">3 QU</td><td><span style="padding: 3px 9px; border-radius: 999px; background: #FBEDE3; color: #8A3D12; font-size: 12px; font-weight: 600">Slashed</span> <span style="font-size: 13px; color: #5B6070">withheld the prompt, couldn't prove it</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Where 1,000 QU of fees goes</h2>
+<div style="display: flex; height: 22px; border-radius: 8px; overflow: hidden" role="img" aria-label="Node 600, verifiers 100, seed miners 100, model creator 50, shareholders 30, burned 120">
+<div style="width: 60%; background: #2D54D8"></div>
+<div style="width: 10%; background: #6F8BEB"></div>
+<div style="width: 10%; background: #C2621A"></div>
+<div style="width: 5%; background: #E3A06D"></div>
+<div style="width: 3%; background: #8F95A3"></div>
+<div style="width: 12%; background: #15171C"></div>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><dt>Node that answered</dt><dd style="margin: 0; font-weight: 600">600</dd></div>
+<div style="display: flex; justify-content: space-between"><dt>Verifiers (peers, computors)</dt><dd style="margin: 0; font-weight: 600">100</dd></div>
+<div style="display: flex; justify-content: space-between"><dt>Seed miners (lineage only)</dt><dd style="margin: 0; font-weight: 600">100</dd></div>
+<div style="display: flex; justify-content: space-between"><dt>Model creator (0–10%)</dt><dd style="margin: 0; font-weight: 600">50</dd></div>
+<div style="display: flex; justify-content: space-between"><dt>Shareholders (20% of the rest)</dt><dd style="margin: 0; font-weight: 600">30</dd></div>
+<div style="display: flex; justify-content: space-between"><dt>Burned</dt><dd style="margin: 0; font-weight: 600">120</dd></div>
+</dl>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6070">Example: an answer from qg-ternary-demo's evolved lineage, whose creator takes 5%. Oracle fees, when used, are destroyed on top and never part of this split.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">The contract's books</h2>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Bonds held for nodes and operators</dt><dd style="margin: 0; font-weight: 600">1,599,671,000</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Escrow held for open sessions</dt><dd style="margin: 0; font-weight: 600">5,024,285</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Burned in total</dt><dd style="margin: 0; font-weight: 600">256,500,970</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; color: #5B6070"><dt>of which slashed from bonds</dt><dd style="margin: 0">50,329,001</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><dt>Verifier pool, paid out each epoch</dt><dd style="margin: 0; font-weight: 600">289</dd></div>
+</dl>
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #FBEDE3; color: #6E300E; font-size: 14px; line-height: 1.5">Open question: the verifier pool works out to under 1 QU per computor attestation at these prices, so checking is effectively unpaid (F8 in qgraft-sim).</p>
+<p style="margin: 0; font-size: 13px; color: #5B6070">All amounts in QU. Held money always equals what the contract owes: checked after every step of the simulation.</p>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
