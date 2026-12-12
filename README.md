@@ -4,15 +4,15 @@ A stepped, end-to-end simulation of **[QGraft](https://github.com/0racl-lab/qgra
 
 It runs the whole system on one laptop, with no VPS, no GPU and no Qubic node: model listing, node operators, routing, chat sessions, signed receipts, settlement, peer checks, disputes, slashing, the fee split, evolution by miners, epoch payouts and governance. Every step checks its own results. Every step also checks that no QU is created or lost, and that the contract always holds what it owes.
 
-The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. v4 fixes all but one. v5 made the two proposed oracles optional, and v6, the current version, checks model files by sampling; see [Findings](#findings) and [Contract versions](#contract-versions).
+The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. v4 fixes all but one. v5 made the two proposed oracles optional, v6 checks model files by sampling, and v7, the current version, closes seven table-exhaustion attacks; see [Findings](#findings) and [Contract versions](#contract-versions).
 
 ```
-python3 run.py                  # all 14 steps against QGraft.h v6, about 40 seconds
+python3 run.py                  # all 15 steps against QGraft.h v7, about a minute
 python3 run.py --live           # also start real HTTP nodes on localhost (step 13)
 python3 run.py --contract v3    # the same run against v3, which reproduces every finding (also --legacy)
 ```
 
-The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v6, current) and [`reports/v3/REPORT.md`](reports/v3/REPORT.md) (v3, before the fixes).
+The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v7, current) and [`reports/v3/REPORT.md`](reports/v3/REPORT.md) (v3, before the fixes).
 
 ## Contract versions
 
@@ -21,7 +21,8 @@ The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v6, curr
 | v3 | The sketch before this simulation; needs both oracles | `v3` |
 | v4 | Fixes F1–F7, F9, F10, R1, R3; still needs both oracles | `v4` |
 | v5 | v4, with ContentRead and HttpRead **optional**: both start off and shareholders switch them on by vote once the oracles are live. Until then, 451 computors each download the whole model and vote that it matches (`AttestShards`), and users put any outside data in the prompt | `v5` |
-| v6 (current) | v5, with **sampled file checks**: each epoch every computor is assigned one shard (`GetShardAssignment`) and reports it (`ReportShard`). The contract tallies at epoch end: a new model is confirmed when every shard has at least 3 confirmations, and a live model with a missing shard gets a failed check. At most 64 MiB per computor per epoch, about 31 GiB across the network, against roughly 550 GiB for one 2B-model vote in v5 | `v6` (default) |
+| v6 | v5, with **sampled file checks**: each epoch every computor is assigned one shard (`GetShardAssignment`) and reports it (`ReportShard`). The contract tallies at epoch end: a new model is confirmed when every shard has at least 3 confirmations, and a live model with a missing shard gets a failed check. At most 64 MiB per computor per epoch, about 31 GiB across the network, against roughly 550 GiB for one 2B-model vote in v5 | `v6` |
+| v7 (current) | v6, with **table-exhaustion fixes**: rings never overwrite live entries (they look 32 slots ahead, and skip and count a check or sample if none is free), bigger rings, exited nodes and withdrawn models free their slots, and filling tables costs QU (10% of a withdrawn deposit, 25% of a submission deposit that didn't beat the champion) | `v7` (default) |
 
 Step 2 shows computors confirming shards (v6: one each, tallied at epoch end), and rejecting an oversized shard and a missing one. Step 4 shows an oracle request refused while HttpRead is off, the same data sent in the prompt, then HttpRead switched on by vote. Step 10 shows computors catching a vanished shard on a live model, then ContentRead switched on by vote.
 
@@ -31,9 +32,9 @@ Step 2 shows computors confirming shards (v6: one each, tallied at epoch end), a
 - About 2 MB of disk. Nothing is downloaded.
 - Optional: any OpenAI-compatible model server (Ollama, llama.cpp, bitnet.cpp), if you want real model text and timings
 
-## The 14 steps
+## The 15 steps
 
-Steps 1 to 10 share one simulated network and build on each other, like a story. Steps 11 to 13 build their own networks, and step 14 audits everything.
+Steps 1 to 10 share one simulated network and build on each other, like a story. Steps 11 to 14 build their own networks, and step 15 audits everything.
 
 | Step | What happens | What it proves |
 |---|---|---|
@@ -50,7 +51,8 @@ Steps 1 to 10 share one simulated network and build on each other, like a story.
 | 11 Calibrate | Times the integer engine here, and a real model if one is configured | Node speed is measured where possible, not assumed |
 | 12 Scale | Discrete-event runs at 66, 300 and 600 nodes, with 3% of nodes failing and 2% cheating, plus parameter sweeps | Throughput, time to first token, failover, on-chain load, operator spread |
 | 13 Live | Real HTTP nodes on localhost; one is killed mid-chat (`--live`) | The real network path and real failover time |
-| 14 Audit | Final invariants, where every QU went, transaction counts | Nothing created, nothing lost |
+| 14 Exhaustion | Attacks every fixed-size table: overwriting live checks and samples, evicting live votes, blocking sessions with one long-lived session, cycling node and model slots, flooding miner submissions, squatting on node capacity. Each attack runs against v6 rules and the chosen version | v7 never loses a live entry; cycling and flooding now cost QU; idle-session eviction in node software beats squatting |
+| 15 Audit | Final invariants, where every QU went, transaction counts | Nothing created, nothing lost |
 
 Run one step with `--step N`. Steps 1 to N−1 then run quietly first, because each step depends on the state the earlier ones built.
 
@@ -71,6 +73,13 @@ These came out of running the simulation against QGraft.h v3. Each fix is in v4 
 | F9 | A proposal whose shards never verify keeps its 1 billion QU deposit forever | Let the proposer withdraw after two epochs |
 | F10 | `ExitNode` pays the bond to the node's hot key, not to the operator who paid it | Return bonds to the operator |
 | F11 | Found in v4: with F1's fix, the ContentRead re-check is usually skipped because the pools hold less than the fee (dividends empty them every epoch) | **Still open.** In v6, computors' sampled shard reports do the periodic check at no fee; or give availability checks their own small fee share |
+| T1 | Check and sample rings overwrite live entries: at real size, the 600-node v6 run lost 12 open checks and 5 unrevealed samples in 10 minutes, and the contract's books stopped balancing | Never overwrite a live slot; look 32 ahead, skip and count if full; rings of 16,384 (v7) |
+| T2 | The vote table evicts undecided votes, so tallies and "who voted" are lost and computors can vote twice | Evict only decided or stale votes; otherwise FULL (v7) |
+| T3 | One long-lived session blocks every new session once the session counter wraps (129 of 192 refused in the test) | Skip ids whose slot is still open (v7) |
+| T4 | Node slots are never reused: register and exit 1,024 nodes, get every bond back, and nobody can join again | Paid-out nodes become GONE and free their slot, key and host counts (v7) |
+| T5 | Withdrawn proposals keep their model slot, so the 16-slot registry can be closed for free | Free the slot; burn 10% of the deposit (v7) |
+| T6 | Honest-but-useless submissions fill all 256 slots each epoch for free, and computors spend ~128,000 attestations judging them | 25% of a no-gain submission's deposit is burned (v7): 64M QU per epoch to keep it up. Priced, not prevented |
+| T7 | Squatting every node session slot costs ~1,000 QU per slot and locks honest users out | Node software closes idle sessions (the contract already allows it); shown working in step 14 |
 | R1 | 16 sessions per node is too many for a 4-slot node: p95 time to first token is 18 s, against 3 s at 6 sessions | Default `maxSessions` 6 |
 | R2 | On today's Guardians layout (one operator with 45% of nodes), the 25% cap pushes load onto fewer machines | No code change; with R1 fixed the cost disappears in the v4 run. Tune the cap by vote as operators diversify |
 | R3 | Offline nodes stay eligible as peers, so missed peer checks become full computor votes (about 500 transactions each) | `ReassignPeer`: the silent peer pays minFee and one more peer is tried first |
@@ -104,31 +113,32 @@ With `openai`, every node in the simulation calls the same server. Checks that c
 
 ## How the mirror maps to QGraft.h
 
-All 25 public procedures and the shard-assignment function of v6 are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion`, `AttestEvolution`, `ReassignPeer`, `WithdrawProposal`, `ReportShard` (v6) and `AttestShards` (v5). The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
+All 25 public procedures and the shard-assignment function of v7 are mirrored with the same inputs, return codes and money movements: `ProposeModel`, `RegisterOperator`, `RegisterNode`, `SetHosting`, `SetCapacity`, `ExitNode`, `RequestInference`, `SubmitAnswer`, `ExpireRequest`, `OpenSession`, `SettleBatch`, `RevealReceipt`, `ExpireSample`, `CloseSession`, `FinalizeSession`, `PeerCheck`, `AttestCheck`, `CommitHiddenTests`, `SubmitLineage`, `RevealHiddenTests`, `AttestChampion`, `AttestEvolution`, `ReassignPeer`, `WithdrawProposal`, `ReportShard` (v6) and `AttestShards` (v5). The same goes for the private helpers (`PickNode`, `Slash`, `SplitFee`, `OpenCheck`, `CastVote`) and for `BEGIN_EPOCH` and `END_EPOCH`.
 
 Some parts are stand-ins:
 - **Hashing:** `K12` is SHA3-256 over the same fields in the same order.
 - **Signatures:** user signatures are Ed25519 (checked against the RFC 8032 test vector) in steps 1–10 and 13, and a fast keyed hash in step 12. Qubic itself uses FourQ/SchnorrQ.
 - **Oracles:** ContentRead and HttpRead are local stubs with the proposed fee-and-callback shape. Fees are destroyed.
-- **Storage:** fixed-size rings become dicts; capacity limits are kept where they change behaviour.
+- **Storage:** the rings are real fixed-size tables indexed by id, at the contract's sizes (step 14 shrinks them to reach exhaustion quickly); other tables keep their limits.
 - **Shareholder votes:** the outcome is supplied by the step, then applied in `END_EPOCH` exactly as the C++ does.
 
 ## Layout
 
 ```
 run.py                  command line
-qgsim/contract.py       the QGraft.h v5 mirror (v3/v4 behaviour behind flags, for --contract)
+qgsim/contract.py       the QGraft.h v7 mirror (v3-v6 behaviour behind flags, for --contract)
 qgsim/ledger.py         QU balances, transfers, burns, conservation check
 qgsim/oracles.py        ContentRead / HttpRead stand-ins
 qgsim/agents.py         nodes, users, computors, miners (with planted cheaters)
 qgsim/world.py          one network: time, duties, invariants
 qgsim/backends.py       ternary / fake / OpenAI-compatible
 qgsim/scale.py          discrete-event engine for step 12
+qgsim/exhaust.py        the table-exhaustion attacks for step 14
 qgsim/live.py           HTTP nodes for step 13
 qgsim/merkle.py         receipt trees and proofs
 qgsim/crypto.py         hashing and signatures
 qgsim/engine/           QGraft's ternary model and evolve.py (vendored)
-qgsim/steps/            the 14 steps
+qgsim/steps/            the 15 steps
 tests/                  unit tests + end-to-end runs in both modes
 reports/                the last run's reports
 ```
@@ -139,7 +149,7 @@ reports/                the last run's reports
 python3 -m unittest discover -s tests
 ```
 
-The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs against v3 (every finding appears), v4, v5 and v6 (they're gone). CI runs them, and a full simulation, on every push.
+The tests cover the Ed25519 test vector, Merkle proofs, engine determinism, the fee split, the operator cap and the vote stall, plus full quick runs against v3 (every finding appears) and v4–v7 (the contract findings are gone; v7 also clears T1–T7). CI runs them, and a full simulation, on every push.
 
 ## Not covered yet
 

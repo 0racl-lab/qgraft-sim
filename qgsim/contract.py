@@ -69,6 +69,57 @@ VOTE_SHARDS = 5
 
 ERR_NAMES = {v: k for k, v in globals().items() if k.startswith("ERR_") or k == "OK"}
 
+NODE_GONE = 4
+RING_PROBE = 32
+# ring sizes: v3-v6, then v7
+SIZES_V6 = {"requests": 4096, "sessions": 8192, "checks": 4096, "samples": 4096, "votes": 2048}
+SIZES_V7 = {"requests": 4096, "sessions": 16384, "checks": 16384, "samples": 16384, "votes": 4096}
+
+
+class Ring:
+    """A fixed-size table indexed by id mod size, like the arrays in QGraft.h."""
+
+    def __init__(self, size, idattr, live):
+        self.size, self.idattr, self.live = size, idattr, live
+        self.slots = {}
+        self.overwritten_live = 0
+
+    def get(self, id_, default=None):
+        r = self.slots.get(id_ % self.size)
+        return r if r is not None and getattr(r, self.idattr) == id_ else default
+
+    def __getitem__(self, id_):
+        r = self.get(id_)
+        if r is None:
+            raise KeyError(id_)
+        return r
+
+    def __contains__(self, id_):
+        return self.get(id_) is not None
+
+    def __delitem__(self, id_):
+        if self.get(id_) is not None:
+            del self.slots[id_ % self.size]
+
+    def busy(self, id_):
+        old = self.slots.get(id_ % self.size)
+        return old is not None and self.live(old)
+
+    def put(self, rec):
+        id_ = getattr(rec, self.idattr)
+        if self.busy(id_):
+            self.overwritten_live += 1               # a live entry is lost (v3-v6 checks and samples)
+        self.slots[id_ % self.size] = rec
+
+    def values(self):
+        return list(self.slots.values())
+
+    def items(self):
+        return [(getattr(r, self.idattr), r) for r in self.slots.values()]
+
+    def __len__(self):
+        return len(self.slots)
+
 
 def ceil_div(a, b):
     return (a + b - 1) // b
@@ -261,12 +312,19 @@ class QGraft:
         #   second_peer   ReassignPeer: a silent peer pays minFee and one more peer is tried (R3)
         #   oracle_optional v5: ContentRead/HttpRead off until voted on; computors attest shards
         #   sampled_shards v6: one assigned shard per computor per epoch (ReportShard), tallied at END_EPOCH
+        #   ring_guard    v7: rings never overwrite live entries (probe ahead 32), bigger rings
+        #   slot_reuse    v7: GONE nodes and withdrawn models free their slots
+        #   exhaust_burn  v7: 10% of a withdrawn deposit and 25% of a no-gain submission deposit burned
         self.fixes = set(fixes)
         self.recheck_fees = 0
         self.recheck_skipped = 0
         self.contentReadEnabled = "oracle_optional" not in self.fixes    # v3/v4 assume both oracles live
         self.httpReadEnabled = "oracle_optional" not in self.fixes
         self.shardOk, self.shardMissing, self.shardReported = {}, {}, set()
+        self.checksSkipped = self.samplesSkipped = 0
+        self.votes_evicted_live = 0
+        self.full_refusals = {}
+        self.maxNodes = MAX_NODES
         self.computor_ids = list(computor_ids)
         self.oracles = oracles
         oracles.contract = self
@@ -299,14 +357,17 @@ class QGraft:
         self.nodes = []
         self.nodeByOwner = {}
         self.activeNodes = 0
-        self.requests = {}
+        sizes = SIZES_V7 if "ring_guard" in self.fixes else SIZES_V6
+        self.sizes = dict(sizes)
+        self.requests = Ring(sizes["requests"], "requestId", lambda r: r.status in (REQ_AWAITING_DATA, REQ_ASSIGNED))
         self.nextRequestId = 1
-        self.sessions = {}
+        self.sessions = Ring(sizes["sessions"], "sessionId", lambda x: x.status != SESSION_CLOSED)
         self.nextSessionId = 1
         self.totalOpenSessions = 0
-        self.samples = {}
+        self.samples = Ring(sizes["samples"], "sampleId", lambda x: x.status == SAMPLE_AWAITING)
         self.nextSampleId = 1
-        self.checks = {}
+        self.checks = Ring(sizes["checks"], "checkId",
+                           lambda x: x.status in (CHECK_PEER, CHECK_COMPUTORS, CHECK_DISPUTED))
         self.nextCheckId = 1
         self.lineages = [Lineage() for _ in range(MAX_LINEAGES)]
         self.submissions = []
@@ -359,6 +420,29 @@ class QGraft:
     def _log(self, kind, **kw):
         self.events.append((self.tick, kind, kw))
 
+    def resize(self, **sizes):
+        """Shrink or grow the tables (tests use small ones to reach exhaustion quickly)."""
+        for name, size in sizes.items():
+            if name == "votes":
+                self.sizes["votes"] = size
+            else:
+                getattr(self, name).size = size
+                self.sizes[name] = size
+
+    def _alloc(self, ring, counter):
+        """Next id for a ring. v7: skip ids whose slot is live (up to 32). v3-v6: just the next id."""
+        if "ring_guard" not in self.fixes:
+            return getattr(self, counter)
+        for _ in range(RING_PROBE):
+            id_ = getattr(self, counter)
+            if not ring.busy(id_):
+                return id_
+            setattr(self, counter, id_ + 1)
+        return None
+
+    def _refuse_full(self, what):
+        self.full_refusals[what] = self.full_refusals.get(what, 0) + 1
+
     # ---------------------------------------------------------------- solvency
     def liabilities(self):
         held_checks = sum(c.checkReward for c in self.checks.values())
@@ -383,6 +467,22 @@ class QGraft:
         key = (kind, subject)
         v = self.votes.get(key)
         if v is None:
+            if len(self.votes) >= self.sizes["votes"]:
+                if "ring_guard" in self.fixes:
+                    # v7: evict only a decided or stale vote among the oldest 32; otherwise FULL
+                    victim = None
+                    for k, old in list(self.votes.items())[:RING_PROBE]:
+                        if old.decided or old.epoch + 1 < self.epoch:
+                            victim = k
+                            break
+                    if victim is None:
+                        self._refuse_full("votes")
+                        return ERR_FULL, False, None, None
+                else:
+                    victim = next(iter(self.votes))      # v3-v6: the oldest, live or not
+                    if not self.votes[victim].decided:
+                        self.votes_evicted_live += 1
+                del self.votes[victim]
             v = self.votes[key] = Vote(kind, subject, self.epoch)
         if v.decided:
             return ERR_WRONG_STATE, False, None, None
@@ -469,9 +569,14 @@ class QGraft:
 
     def _open_check(self, inputHash, outputCommit, payer, charged, heldReward, modelId,
                     serverIndex, requestId=0, sessionId=0, receiptIndex=0):
-        c = Check(self.nextCheckId, inputHash, outputCommit, payer, charged, modelId,
+        cid = self._alloc(self.checks, "nextCheckId")
+        if cid is None:                              # v7: no free slot nearby, skip this check
+            self.verifierPool += heldReward
+            self.checksSkipped += 1
+            return NONE
+        c = Check(cid, inputHash, outputCommit, payer, charged, modelId,
                   serverIndex, requestId, sessionId, receiptIndex)
-        self.nextCheckId += 1
+        self.nextCheckId = cid + 1
         peer = self._pick_node(modelId, 2 ** 63 - 1, exclude=serverIndex,
                                excludeOperator=self.nodes[serverIndex].operatorIndex,
                                salt=c.checkId ^ 0x5EED)
@@ -489,7 +594,7 @@ class QGraft:
             c.status = CHECK_COMPUTORS
             c.deadlineTick = self.tick + CHECK_WINDOW_TICKS
             self.verifierPool += heldReward
-        self.checks[c.checkId] = c
+        self.checks.put(c)
         return c.checkId
 
     def input_hash(self, promptHash, modelId, lineageId, seedCount, maxTokens, requestId,
@@ -500,7 +605,12 @@ class QGraft:
 
     # ---------------------------------------------------------------- models
     def ProposeModel(self, i, o):
-        if (not 0 < i["shardCount"] <= MAX_SHARDS or len(self.models) >= MAX_MODELS
+        slot = len(self.models)
+        if "slot_reuse" in self.fixes:               # v7: reuse a withdrawn proposal's slot first
+            slot = next((k for k, x in enumerate(self.models) if x.status == 0), slot)
+        if slot >= MAX_MODELS:
+            self._refuse_full("models")
+        if (not 0 < i["shardCount"] <= MAX_SHARDS or slot >= MAX_MODELS
                 or not 0 <= i["creatorBps"] <= MAX_CREATOR_BPS
                 or not LICENCE_MIT <= i["licence"] <= LICENCE_OTHER_APPROVED):
             o["returnCode"] = ERR_BAD_INPUT
@@ -511,10 +621,13 @@ class QGraft:
         if o["returnCode"] != OK:
             self._refund_all()
             return
-        mid = len(self.models)
+        mid = slot
         m = Model(list(i["shardSha256"]), i["specHash"], i["creator"], self._inv, self.modelDeposit,
                   i["shortName"], i["shardCount"], i["creatorBps"], i["licence"], proposedEpoch=self.epoch)
-        self.models.append(m)
+        if mid == len(self.models):
+            self.models.append(m)
+        else:
+            self.models[mid] = m
         self.heldDeposits += m.deposit
         for s in range(m.shardCount if self.contentReadEnabled else 0):
             qid = self.oracles.query_content(m.shardSha256[s], SHARD_MAX_SIZE, self.NotifyContentRead)
@@ -535,11 +648,14 @@ class QGraft:
                 or self.epoch < m.proposedEpoch + 2 or m.deposit == 0):
             o["returnCode"] = ERR_WRONG_STATE
             return
-        o["refunded"] = m.deposit
+        burn = m.deposit * 1000 // 10000 if "exhaust_burn" in self.fixes else 0
+        o["refunded"] = m.deposit - burn
         self.heldDeposits -= m.deposit
-        self._transfer(m.proposer, m.deposit)
+        self._transfer(m.proposer, m.deposit - burn)
+        self._burn(burn)
+        self.totalBurned += burn
         m.deposit = 0
-        m.status = MODEL_RETIRED
+        m.status = 0 if "slot_reuse" in self.fixes else MODEL_RETIRED   # v7: slot freed
 
     def NotifyContentRead(self, queryId, success, reply):
         key = self.contentQueryToShard.pop(queryId, None)
@@ -592,16 +708,26 @@ class QGraft:
             return
         if self._inv not in self.operatorByKey:
             o["returnCode"] = ERR_NOT_ALLOWED
-        elif self._reward < self.minBond or len(self.nodes) >= MAX_NODES:
-            o["returnCode"] = ERR_PAYMENT if self._reward < self.minBond else ERR_FULL
+        elif self._reward < self.minBond:
+            o["returnCode"] = ERR_PAYMENT
+        else:
+            slot = len(self.nodes)
+            if "slot_reuse" in self.fixes:           # v7: reuse a GONE node's slot first
+                slot = next((k for k, x in enumerate(self.nodes) if x.status == NODE_GONE), slot)
+            if slot >= self.maxNodes:
+                o["returnCode"] = ERR_FULL
+                self._refuse_full("nodes")
         if o["returnCode"] != OK:
             self._refund_all()
             return
         opi = self.operatorByKey[self._inv]
         n = Node(key, opi, self._reward, self.newNodeCheckBps,
                  maxSessions=6 if "sessions6" in self.fixes else DEFAULT_MAX_SESSIONS_PER_NODE)
-        o["nodeIndex"] = len(self.nodes)
-        self.nodes.append(n)
+        o["nodeIndex"] = slot
+        if slot == len(self.nodes):
+            self.nodes.append(n)
+        else:
+            self.nodes[slot] = n
         self.nodeByOwner[key] = o["nodeIndex"]
         self.activeNodes += 1
         self.heldBonds += n.bond
@@ -656,6 +782,14 @@ class QGraft:
             self._transfer(to, n.bond)
             self.heldBonds -= n.bond
             n.bond = 0
+            if "slot_reuse" in self.fixes:           # v7: free the slot, key and host counts
+                for mid, ask in n.ask.items():
+                    if ask > 0 and self.models[mid].hostCount > 0:
+                        self.models[mid].hostCount -= 1
+                op = self.operators[n.operatorIndex]
+                op.nodes = max(0, op.nodes - 1)
+                del self.nodeByOwner[self._inv]
+                n.status = NODE_GONE
         else:
             o["returnCode"] = ERR_WRONG_STATE
 
@@ -676,6 +810,11 @@ class QGraft:
                 o["returnCode"] = ERR_ORACLE_REFUSED
             elif self._reward < escrow + oracle_fee:
                 o["returnCode"] = ERR_PAYMENT
+        if o["returnCode"] == OK:
+            rid = self._alloc(self.requests, "nextRequestId")
+            if rid is None or ("ring_guard" not in self.fixes and self.requests.busy(rid)):
+                o["returnCode"] = ERR_FULL
+                self._refuse_full("requests")
         if o["returnCode"] != OK:
             self._refund_all()
             return
@@ -684,7 +823,7 @@ class QGraft:
         o["requestId"] = r.requestId
         self.nextRequestId += 1
         self.heldEscrow += escrow
-        self.requests[r.requestId] = r
+        self.requests.put(r)
         if i.get("useOracle"):
             qid = self.oracles.query_http(i["oracleQuery"], self.NotifyHttpRead)
             if qid < 0:
@@ -796,6 +935,11 @@ class QGraft:
                                     or self.lineages[lid].modelId != mid):
             o["returnCode"] = ERR_BAD_INPUT
         if o["returnCode"] == OK:
+            sid = self._alloc(self.sessions, "nextSessionId")
+            if sid is None or ("ring_guard" not in self.fixes and self.sessions.busy(sid)):
+                o["returnCode"] = ERR_FULL
+                self._refuse_full("sessions")
+        if o["returnCode"] == OK:
             salt = self.nextSessionId ^ 0x5E55
             excl = i.get("excludeNode", NONE) if "open_exclude" in self.fixes else NONE
             idx = self._pick_node(mid, i["maxPricePerKiloToken"], exclude=excl, salt=salt, needCapacity=True,
@@ -814,7 +958,7 @@ class QGraft:
                     self.lineages[lid].seedCount if lid != NO_LINEAGE else 0, idx,
                     self.nodes[idx].ask[mid], self._reward - self.minFee, self.tick,
                     self.tick + i["durationTicks"])
-        self.sessions[s.sessionId] = s
+        self.sessions.put(s)
         self.nextSessionId += 1
         self.heldEscrow += s.budget
         n = self.nodes[idx]
@@ -857,12 +1001,16 @@ class QGraft:
         samples = min(ceil_div(newReceipts * self.nodes[s.nodeIndex].checkBps, 10000), MAX_SAMPLES_PER_BATCH)
         o["sampleIds"] = []
         for k in range(samples):
-            smp = Sample(self.nextSampleId, s.sessionId,
+            sid = self._alloc(self.samples, "nextSampleId")
+            if sid is None:                          # v7: no free slot nearby, skip this sample
+                self.samplesSkipped += 1
+                continue
+            smp = Sample(sid, s.sessionId,
                          s.receiptsSettled + self._rand("receipt", i["receiptRoot"], s.sessionId, k) % newReceipts,
                          i["receiptRoot"], self.tick + REVEAL_WINDOW_TICKS)
-            self.samples[smp.sampleId] = smp
+            self.samples.put(smp)
             o["sampleIds"].append(smp.sampleId)
-            self.nextSampleId += 1
+            self.nextSampleId = sid + 1
         o["sampled"] = samples
         s.receiptsSettled = i["receiptCount"]
         s.tokensSettled = i["cumulativeTokens"]
@@ -1274,6 +1422,8 @@ class QGraft:
             best = None
             if lin.championScoreEpoch == self.epoch:
                 for k, s in enumerate(self.submissions):
+                    if (s.lineageId == l and s.status == SUB_VERIFIED and s.hiddenScore <= lin.championScore):
+                        s.noGain = True                  # v7: verified, but no better than the champion
                     if (s.lineageId != l or s.status != SUB_VERIFIED or not s.guardOk
                             or s.baseSeedCount != lin.seedCount or s.hiddenScore <= lin.championScore):
                         continue
@@ -1298,7 +1448,12 @@ class QGraft:
         # 4. deposits of honest or unjudged submissions
         for s in self.submissions:
             if s.status != SUB_REJECTED and s.deposit > 0:
-                self._transfer(s.miner, s.deposit)
+                burn = s.deposit * 2500 // 10000 if (getattr(s, "noGain", False) and "exhaust_burn" in self.fixes) else 0
+                self._transfer(s.miner, s.deposit - burn)
+                self._burn(burn)
+                self.totalBurned += burn
+                report.setdefault("noGainBurned", 0)
+                report["noGainBurned"] += burn
                 self.heldDeposits -= s.deposit
                 s.deposit = 0
         self.submissions = []
@@ -1394,8 +1549,10 @@ class QGraft:
 # Contract versions: v3 = before the simulation's fixes, v4 = fixes, v5 = fixes + optional oracles
 V4 = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch_key", "suspend_half",
       "peer_slash_floor", "withdraw_stuck", "bond_to_operator", "sessions6", "second_peer")
-VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",), "v6": V4 + ("oracle_optional", "sampled_shards")}
-CURRENT = VERSIONS["v6"]
+V6 = V4 + ("oracle_optional", "sampled_shards")
+VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",), "v6": V6,
+            "v7": V6 + ("ring_guard", "slot_reuse", "exhaust_burn")}
+CURRENT = VERSIONS["v7"]
 
 
 def version_of(fixes):

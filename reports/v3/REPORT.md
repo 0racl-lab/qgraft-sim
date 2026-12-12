@@ -1,8 +1,8 @@
 # QGraft simulation report
 
-Run 2026-12-12 12:42 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
+Run 2026-12-12 14:28 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
 
-**198/198 checks passed. 13 findings.**
+**201/201 checks passed. 20 findings.**
 
 ## Findings
 
@@ -82,9 +82,51 @@ Found in step 12. One operator runs 46% of nodes. Capping it at 25% of sessions 
 
 ### R3. Offline nodes stay eligible as peers, so missed peer checks become full computor votes
 
-Found in step 12. At 600 nodes, 97 of 158 computor-decided checks happened only because the chosen peer had gone offline. Each costs about 500 attestation transactions, which is most of the 2,544 computor transactions per 1,000 replies.
+Found in step 12. At 600 nodes, 104 of 164 computor-decided checks happened only because the chosen peer had gone offline. Each costs about 500 attestation transactions, which is most of the 2,680 computor transactions per 1,000 replies.
 
 **Proposed fix:** When a peer misses its window, pick a second peer before falling back to computors; penalise silent peers lightly (the TODO in AttestCheck); and let nodes publish a heartbeat so PickNode skips nodes that have gone quiet (also fixes F5).
+
+### T1. Check and sample rings overwrite live entries
+
+Found in step 14. With rings of 64, 80 unrevealed samples and 35 open checks were overwritten. At real size (4,096 slots) a 600-node network creates about 11,000 checks and samples every 10 minutes, so the rings wrap every few minutes; most entries have resolved by then, but those still inside the 4-minute reveal or 20-minute dispute window are lost (the scale run's count is in this step's notes). A node escapes its reveal, a dispute vanishes, the user's refund is lost, and held check rewards drop out of the accounting (3,500 QU here).
+
+**Proposed fix:** Never overwrite a live slot: look up to 32 ids ahead for a free one, skip (and count) the check or sample if none, and size the rings for traffic (v7: 16,384).
+
+### T2. The vote table evicts undecided votes
+
+Found in step 14. With 24 disputes part-way through their votes and a small vote table, 17 live votes were evicted. Their tallies and the record of who voted are lost, so computors can vote again and a dispute may never reach 451.
+
+**Proposed fix:** Evict only decided or stale votes; if none is free nearby, refuse with FULL (v7).
+
+### T3. One long-lived session blocks every new session when the counter wraps
+
+Found in step 14. OpenSession refused 129 of 192 sessions: the next slot belonged to a session opened earlier for the maximum duration. At real size the 8,192-slot ring wraps in about 10 minutes at 600 nodes, and a session may stay open for 200,000 ticks.
+
+**Proposed fix:** Skip ids whose slot is still open (v7).
+
+### T4. Node slots are never reused, so register-and-exit fills the table for free
+
+Found in step 14. An operator filled all 32 slots, exited every node and got every bond back (net cost 3,200,000,000 QU). After that no node can ever register (real limit: 1,024).
+
+**Proposed fix:** Mark paid-out nodes GONE and reuse their slots, keys and host counts (v7).
+
+### T5. Withdrawn proposals keep their model slot, so the registry can be closed for free
+
+Found in step 14. Proposing 16 junk models and withdrawing them two epochs later cost 16,000,160,000 QU, yet every model slot stays used and no real model can be proposed again.
+
+**Proposed fix:** Free the slot on withdrawal and burn 10% of the deposit (v7).
+
+### T6. Honest-but-useless submissions fill all 256 slots for free
+
+Found in step 14. 256 submissions with true claims and no improvement were verified and refunded in full, a real miner was refused, and computors spent 128,397 attestations judging junk.
+
+**Proposed fix:** Burn 25% of the deposit of any verified submission that didn't beat the champion (v7). This prices the attack, it doesn't stop it; shareholders can raise the deposit by vote if it happens.
+
+### T7. Node session slots can be squatted cheaply
+
+Found in step 14. Opening 128 sessions cost 128,000 QU in fees and locked every honest user out. The contract already lets a node close any session it hosts at once.
+
+**Proposed fix:** Ship idle-session eviction in the node software (pilot kit); optionally add a small minimum budget per session.
 
 ## Steps
 
@@ -189,7 +231,7 @@ _22/22 checks, 0.0s_
 
 ### Step 05. Sessions and routing: random nodes, operator cap, signed receipts, batch settlement
 
-_17/17 checks, 0.7s_
+_17/17 checks, 0.4s_
 
 - ✅ user-00 got a session
 - ✅ all 24 sessions opened
@@ -280,7 +322,7 @@ _17/17 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_28/28 checks, 17.5s_
+_28/28 checks, 19.3s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
@@ -348,7 +390,7 @@ _11/11 checks, 0.2s_
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 4612 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5138 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -356,7 +398,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_16/16 checks, 13.3s_
+_16/16 checks, 17.4s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,456 replies
@@ -375,9 +417,9 @@ _16/16 checks, 13.3s_
 - ✅ 600 nodes: no honest, online node was ever slashed — cheaters caught 11/12 in 10 min, median 4.0 min
 - ✅ bigger settlement batches cut on-chain transactions — 1216 -> 733 per 1,000 replies
 
-  - 66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall
-  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2252 computor tx per 1,000 replies, 2.5s wall
-  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2544 computor tx per 1,000 replies, 6.6s wall
+  - 66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.5s wall
+  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2270 computor tx per 1,000 replies, 3.5s wall
+  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2680 computor tx per 1,000 replies, 8.5s wall
   - maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s
   - maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -392,9 +434,9 @@ _16/16 checks, 13.3s_
 
 | Nodes | Operators | Delivered tok/s | Capacity tok/s | First token p50 / p95 / p99 | Reply p95 | Failovers (p50) | Cheaters caught | User+node tx / 1k replies | Computor tx / 1k replies | Wall time |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 66 | 33 | 1,599 | 3,300 | 0.35s / 18.23s / 27.14s | 31.5s | 7/7 (10.4s) | 1/1 | 860 | 1480 | 0.4s |
-| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2252 | 2.5s |
-| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2544 | 6.6s |
+| 66 | 33 | 1,599 | 3,300 | 0.35s / 18.23s / 27.14s | 31.5s | 7/7 (10.4s) | 1/1 | 860 | 1480 | 0.5s |
+| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2270 | 3.5s |
+| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2680 | 8.5s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -415,15 +457,32 @@ Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed
 
 _5/5 checks, 2.2s_
 
-- ✅ 4 HTTP nodes listening on localhost — 33533, 45445, 34779, 44061
-- ✅ user failed over to another live node and got its answer — 7 ms including the refused connection
+- ✅ 4 HTTP nodes listening on localhost — 44455, 33149, 42319, 36411
+- ✅ user failed over to another live node and got its answer — 6 ms including the refused connection
 - ✅ all 30 messages answered over HTTP
 - ✅ samples from live sessions revealed and checked — {'revealed': 13, 'peer_agreed': 9, 'peer_silent': 4, 'server_right': 4}
 - ✅ QU conserved in the live run
 
-  - per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)
+  - per-message round trip incl. signing: p50 5 ms, p95 10 ms (ternary backend)
 
-### Step 14. Audit: every QU accounted for
+### Step 14. Table exhaustion: filling every fixed-size table on purpose
+
+_3/3 checks, 0.5s_
+
+- ✅ v3: the attack overwrites live entries (expected for the earlier rules)
+- ✅ squatting every node session slot locks honest users out — 128 slots for 128,000 QU in opening fees
+- ✅ node software that closes idle sessions lets honest users back in
+
+  - v3: 80 unrevealed samples and 35 open checks overwritten; 3,500 QU of held check rewards no longer tracked
+  - v3: 17 undecided votes evicted; computor 0 could vote a second time on a check it already voted on
+  - v3: 129 of 192 new sessions refused because one old session was still open
+  - v3: 32 slots filled and emptied at a cost of 3,200,000,000 QU (bonds came back); no new node can register
+  - v3: all 16 model slots used; 0 withdrawn for 16,000,160,000 QU; no new model can be proposed
+  - v3: 256 useless submissions filled the epoch, and a real miner was refused; attacker cost 0 QU; computors spent 128,397 attestations judging them
+  - capacity squatting is handled by node software, not the contract: nodes may close any session they host at once, so the pilot kit should evict sessions idle for more than a few minutes
+  - at real table sizes, the 600-node scale run (v3) overwrote 2 live checks and 6 live samples, evicted 0 live votes, and skipped 0 checks and 0 samples
+
+### Step 15. Audit: every QU accounted for
 
 _6/6 checks, 0.0s_
 

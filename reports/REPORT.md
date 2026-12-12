@@ -1,8 +1,8 @@
 # QGraft simulation report
 
-Run 2026-12-12 12:41 UTC. Contract: **QGraft.h v6** (v5 + sampled shard checks). Backend for the 2B stand-in: `fake`.
+Run 2026-12-12 14:27 UTC. Contract: **QGraft.h v7** (v6 + table-exhaustion fixes). Backend for the 2B stand-in: `fake`.
 
-**215/215 checks passed. 2 findings.**
+**226/226 checks passed. 2 findings.**
 
 ## Findings
 
@@ -36,7 +36,7 @@ _8/8 checks, 0.0s_
 - ✅ contract holds exactly what it owes
 
   - IPO proceeds are burned on Qubic, so the contract starts with nothing to spend.
-  - contract: QGraft.h v6 (current: fixes, optional oracles, sampled shard checks)
+  - contract: QGraft.h v7 (current: v6 + table-exhaustion fixes)
 
 ### Step 02. Model listing: ProposeModel, shard checks, shareholder vote
 
@@ -225,7 +225,7 @@ _19/19 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_28/28 checks, 17.9s_
+_28/28 checks, 19.6s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
@@ -236,7 +236,7 @@ _28/28 checks, 17.9s_
 - ✅ cheater's claim didn't reproduce: rejected, deposit burned
 - ✅ best verified challenger grafted onto the lineage — miner-1: +9 seeds, hidden 36.2% -> 36.5%
 - ✅ new champion score recorded
-- ✅ honest miners get their deposits back
+- ✅ honest miners get their deposits back (75% if they didn't beat the champion, v7)
 - ✅ cheater's deposit stays burned
 - ✅ 451 computors agree on the hidden-test commitment
 - ✅ a wrong secret can't open the hidden tests
@@ -246,7 +246,7 @@ _28/28 checks, 17.9s_
 - ✅ cheater's claim didn't reproduce: rejected, deposit burned
 - ✅ best verified challenger grafted onto the lineage — miner-1: +10 seeds, hidden 35.3% -> 35.7%
 - ✅ new champion score recorded
-- ✅ honest miners get their deposits back
+- ✅ honest miners get their deposits back (75% if they didn't beat the champion, v7)
 - ✅ cheater's deposit stays burned
 - ✅ evolution produced a graft within the epochs run — 5 epoch(s) max
 - ✅ answers from the evolved organism pass peer checks (everyone rebuilds the same weights) — {'revealed': 14, 'peer_agreed': 14}
@@ -284,7 +284,7 @@ _15/15 checks, 0.2s_
 - ✅ dividends paid per share — 1,352 QU over 676 shares
 - ✅ verifier pool split by attestation count (exact)
 - ✅ pool too small to pay 1 QU per attestation: it carries over, nothing lost — 2,317 QU over 6,518 attestations
-- ✅ with the fix, the proposer recovers deposits of models that never verified — 2,000,000,000 QU back
+- ✅ with the fix, the proposer recovers deposits of models that never verified (90%, v7) — 1,800,000,000 QU back
 - ✅ v6: a shard of an active model vanishes; its assigned computors report it -> failed check — 1+ computors per shard
 - ✅ re-hosted next epoch: the reports confirm every shard and the count resets
 - ✅ ContentRead switched on by vote: sampled reports stop and the oracle takes over when the pools can pay — skipped: pools hold 320 QU, fee 10,000
@@ -297,7 +297,7 @@ _15/15 checks, 0.2s_
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5239 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.02s = 5313 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -305,7 +305,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_18/18 checks, 14.0s_
+_18/18 checks, 13.8s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,672 replies
@@ -327,8 +327,8 @@ _18/18 checks, 14.0s_
 - ✅ bigger settlement batches cut on-chain transactions — 1226 -> 744 per 1,000 replies
 
   - 66 nodes: 1,645 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 3.22s, failover p50 10.4s, 891 user+node tx and 451 computor tx per 1,000 replies, 0.4s wall
-  - 300 nodes: 7,007 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 899 user+node tx and 549 computor tx per 1,000 replies, 2.5s wall
-  - 600 nodes: 13,818 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 907 user+node tx and 676 computor tx per 1,000 replies, 6.8s wall
+  - 300 nodes: 7,007 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 899 user+node tx and 549 computor tx per 1,000 replies, 2.6s wall
+  - 600 nodes: 13,818 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 2.28s, failover p50 10.4s, 907 user+node tx and 676 computor tx per 1,000 replies, 6.7s wall
   - maxSessions 16: first token p95 17.97s, p99 26.03s, 1,607 tok/s
   - maxSessions  8: first token p95 7.44s, p99 10.84s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -344,8 +344,8 @@ _18/18 checks, 14.0s_
 | Nodes | Operators | Delivered tok/s | Capacity tok/s | First token p50 / p95 / p99 | Reply p95 | Failovers (p50) | Cheaters caught | User+node tx / 1k replies | Computor tx / 1k replies | Wall time |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 66 | 33 | 1,645 | 3,300 | 0.35s / 3.22s / 6.95s | 20.6s | 6/6 (10.4s) | 1/1 | 891 | 451 | 0.4s |
-| 300 | 231 | 7,007 | 15,000 | 0.35s / 2.28s / 6.25s | 20.5s | 53/53 (10.4s) | 6/6 | 899 | 549 | 2.5s |
-| 600 | 483 | 13,818 | 30,000 | 0.35s / 2.28s / 6.26s | 20.5s | 124/124 (10.4s) | 11/12 | 907 | 676 | 6.8s |
+| 300 | 231 | 7,007 | 15,000 | 0.35s / 2.28s / 6.25s | 20.5s | 53/53 (10.4s) | 6/6 | 899 | 549 | 2.6s |
+| 600 | 483 | 13,818 | 30,000 | 0.35s / 2.28s / 6.26s | 20.5s | 124/124 (10.4s) | 11/12 | 907 | 676 | 6.7s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -366,15 +366,41 @@ Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed
 
 _5/5 checks, 2.2s_
 
-- ✅ 4 HTTP nodes listening on localhost — 40947, 46139, 43445, 37841
-- ✅ user failed over to another live node and got its answer — 5 ms including the refused connection
+- ✅ 4 HTTP nodes listening on localhost — 44169, 45915, 34077, 39819
+- ✅ user failed over to another live node and got its answer — 6 ms including the refused connection
 - ✅ all 30 messages answered over HTTP
 - ✅ samples from live sessions revealed and checked — {'revealed': 13, 'peer_agreed': 13, 'peer_silent': 4, 'peer_reassigned': 4}
 - ✅ QU conserved in the live run
 
-  - per-message round trip incl. signing: p50 5 ms, p95 12 ms (ternary backend)
+  - per-message round trip incl. signing: p50 5 ms, p95 11 ms (ternary backend)
 
-### Step 14. Audit: every QU accounted for
+### Step 14. Table exhaustion: filling every fixed-size table on purpose
+
+_11/11 checks, 1.2s_
+
+- ✅ v7: no live sample or check is ever overwritten; when full they're skipped and counted — 80 samples and 35 checks skipped
+- ✅ v7: the contract still holds exactly what it owes
+- ✅ v6: the attack overwrites live entries (expected for the earlier rules)
+- ✅ v7: live votes are never evicted; a full vote table refuses new votes until some decide — 16 attestations refused while full
+- ✅ v7: one long-lived session no longer blocks new ones — 192 sessions opened
+- ✅ v7: exited nodes free their slots, so a newcomer can still join — attacker filled 32 slots, cost 0 QU
+- ✅ v7: withdrawn proposals free their slots, and cycling costs 10% of each deposit — 16 slots cycled for 1,600,000,000 QU
+- ✅ v7: flooding the 256 submission slots with useless entries now costs QU every epoch — 256 entries cost 64,000,000 QU (25% of each deposit) and 128,311 computor attestations
+- ✅ squatting every node session slot locks honest users out — 48 slots for 48,000 QU in opening fees
+- ✅ node software that closes idle sessions lets honest users back in
+- ✅ v7 at real size, 600 nodes: nothing live overwritten or evicted
+
+  - v6: 80 unrevealed samples and 35 open checks overwritten; 3,500 QU of held check rewards no longer tracked
+  - v6: 17 undecided votes evicted; computor 0 could vote a second time on a check it already voted on
+  - v6: 129 of 192 new sessions refused because one old session was still open
+  - v6: 32 slots filled and emptied at a cost of 0 QU (bonds came back); no new node can register
+  - v6: all 16 model slots used; 16 withdrawn for 0 QU; no new model can be proposed
+  - v6: 256 useless submissions filled the epoch, and a real miner was refused; attacker cost 0 QU; computors spent 128,311 attestations judging them
+  - v7 prices this attack rather than preventing it: the slots can still be filled by someone willing to burn the deposits
+  - capacity squatting is handled by node software, not the contract: nodes may close any session they host at once, so the pilot kit should evict sessions idle for more than a few minutes
+  - at real table sizes, the 600-node scale run (v7) overwrote 0 live checks and 0 live samples, evicted 0 live votes, and skipped 0 checks and 0 samples
+
+### Step 15. Audit: every QU accounted for
 
 _6/6 checks, 0.0s_
 
@@ -386,31 +412,31 @@ _6/6 checks, 0.0s_
 - ✅ no check left undecided
 
   -          operators: -1,650,000,001 QU
+  -     model proposer: -200,000,000 QU
   -   users and others: -5,167,129 QU
-  -             miners: -1,999,601 QU
-  -     model proposer: +0 QU
+  -             miners: -2,499,601 QU
   -     model creators: +1,150 QU
   -       shareholders: +1,352 QU
   -          computors: +2,028 QU
   -              nodes: +215,617 QU
-  -             burned: +52,250,970 QU
+  -             burned: +252,750,970 QU
   -    contract (held): +1,604,695,614 QU
   - 17,609 user/node/keeper transactions, 17,086 computor attestations
-  - burned 52,250,970 QU in total, of which 50,329,001 from slashed bonds and 10,000 oracle fees
+  - burned 252,750,970 QU in total, of which 50,329,001 from slashed bonds and 10,000 oracle fees
 
 **Where the money went (net change per group, QU)**
 
 | Group | Net |
 |---|---|
 | operators | -1,650,000,001 |
+| model proposer | -200,000,000 |
 | users and others | -5,167,129 |
-| miners | -1,999,601 |
-| model proposer | +0 |
+| miners | -2,499,601 |
 | model creators | +1,150 |
 | shareholders | +1,352 |
 | computors | +2,028 |
 | nodes | +215,617 |
-| burned | +52,250,970 |
+| burned | +252,750,970 |
 | contract (held) | +1,604,695,614 |
 
 **Transactions by procedure**

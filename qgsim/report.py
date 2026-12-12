@@ -44,7 +44,7 @@ def write(ctx, out_dir):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     L = ["# QGraft simulation report", "",
          f"Run {now}. Contract: **QGraft.h {cfg.get('version', '?')}** "
-         f"({ {'v3': 'before the fixes', 'v4': 'fixes, oracles required', 'v5': 'fixes + optional oracles', 'v6': 'v5 + sampled shard checks'}.get(cfg.get('version'), 'custom') }). "
+         f"({ {'v3': 'before the fixes', 'v4': 'fixes, oracles required', 'v5': 'fixes + optional oracles', 'v6': 'v5 + sampled shard checks', 'v7': 'v6 + table-exhaustion fixes'}.get(cfg.get('version'), 'custom') }). "
          f"Backend for the 2B stand-in: `{cfg.get('backend')}`.", "",
          f"**{passed}/{total} checks passed. {len(ctx.findings)} findings.**", ""]
     if ctx.findings:

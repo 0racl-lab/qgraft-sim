@@ -11,7 +11,7 @@ import time
 STEP_MODULES = [
     "s01_genesis", "s02_models", "s03_nodes", "s04_requests", "s05_sessions",
     "s06_receipts", "s07_checks", "s08_failover", "s09_evolution", "s10_economics",
-    "s11_calibrate", "s12_scale", "s13_live", "s14_audit",
+    "s11_calibrate", "s12_scale", "s13_live", "s14_exhaustion", "s15_audit",
 ]
 
 

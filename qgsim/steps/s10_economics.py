@@ -77,8 +77,10 @@ def run(ctx):
     if "withdraw_stuck" in c.fixes and stuck:
         from qgsim.crypto import h as _h
         got = sum(c.invoke("WithdrawProposal", _h("proposer"), modelId=k).get("refunded", 0) for k in stuck)
-        ctx.check("with the fix, the proposer recovers deposits of models that never verified",
-                  got == len(stuck) * 1_000_000_000, f"{got:,} QU back")
+        share = 9 if "exhaust_burn" in c.fixes else 10      # v7 burns 10% so withdrawals aren't free
+        ctx.check("with the fix, the proposer recovers deposits of models that never verified"
+                  + (" (90%, v7)" if share == 9 else ""),
+                  got == len(stuck) * 1_000_000_000 * share // 10, f"{got:,} QU back")
     if "sampled_shards" in c.fixes and not c.contentReadEnabled:
         # v6: sampled reports each epoch, tallied at END_EPOCH
         gone = c.models[mb].shardSha256[3]

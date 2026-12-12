@@ -155,9 +155,14 @@ def _round(ctx, w, c, lid, lin, base, species, guard, budget, rnd, first):
     else:
         say("no challenger beat the champion on hidden tests: nothing grafted", not rep["grafted"])
         best = None
-    honest_back = all(w.ledger.balance(m.id) - bal[m.label] == c.submitDeposit
+    burn = "exhaust_burn" in c.fixes
+    def expected(m):
+        # v7: a verified submission that didn't beat the champion keeps 75% of its deposit
+        return c.submitDeposit if (not burn or m.hidden > champ_score) else c.submitDeposit * 3 // 4
+    honest_back = all(w.ledger.balance(m.id) - bal[m.label] == expected(m)
                       for m in miners if not m.cheat and m.submission is not None)
-    say("honest miners get their deposits back", honest_back)
+    say("honest miners get their deposits back" + (" (75% if they didn't beat the champion, v7)" if burn else ""),
+        honest_back)
     say("cheater's deposit stays burned", w.ledger.balance(cheat.id) == bal[cheat.label])
 
     return best, miners

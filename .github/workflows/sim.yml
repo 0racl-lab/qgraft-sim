@@ -15,8 +15,10 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit tests and quick end-to-end runs
         run: python -m unittest discover -s tests -v
-      - name: Full run, QGraft.h v6
+      - name: Full run, QGraft.h v7
         run: python run.py --live --out reports/ci
+      - name: Full run, QGraft.h v6
+        run: python run.py --contract v6 --out reports/ci-v6
       - name: Full run, QGraft.h v5
         run: python run.py --contract v5 --out reports/ci-v5
       - name: Full run, QGraft.h v4

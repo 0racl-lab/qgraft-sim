@@ -290,6 +290,12 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
         "max_operator_share": round(max(share_samples), 3) if share_samples else 0,
         "big_operator_node_share": round(c.operators[0].nodes / n_nodes, 3),
         "cap_relaxed": m["cap_relaxed"],
+        "checks_overwritten": c.checks.overwritten_live,
+        "samples_overwritten": c.samples.overwritten_live,
+        "votes_evicted_live": c.votes_evicted_live,
+        "checks_skipped": c.checksSkipped,
+        "samples_skipped": c.samplesSkipped,
+        "full_refusals": dict(c.full_refusals),
         "invariants": w.invariants(),
     }
     return res

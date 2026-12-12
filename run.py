@@ -16,8 +16,9 @@ def main():
     ap.add_argument("--upto", type=int, help="run steps 1..N")
     ap.add_argument("--backend", default="fake", choices=["fake", "openai"],
                     help="what answers for the 2B stand-in (openai = any OpenAI-compatible server)")
-    ap.add_argument("--contract", default="v6", choices=["v3", "v4", "v5", "v6"],
-                    help="v3 = before the fixes, v4 = fixes, v5 = + optional oracles, v6 = + sampled shard checks")
+    ap.add_argument("--contract", default="v7", choices=["v3", "v4", "v5", "v6", "v7"],
+                    help="v3 = before the fixes, v4 = fixes, v5 = + optional oracles, v6 = + sampled shard checks, "
+                         "v7 = + table-exhaustion fixes")
     ap.add_argument("--legacy", action="store_true", help="same as --contract v3 (reproduces the findings)")
     ap.add_argument("--scale", default="66,300,600", help="network sizes for step 12")
     ap.add_argument("--minutes", type=float, default=10, help="simulated minutes per scale run")
