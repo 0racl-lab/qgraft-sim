@@ -262,11 +262,11 @@ MACH = [
 mach_js = json.dumps([{"provider": p, "gpu": g, "count": c, "region": r, "cls": k, "price": pr, "passed": a, "total": t,
                        "status": s} for p, g, c, r, k, pr, a, t, s in MACH])
 TPL = {
-    "Train": {"base": "NanoGPT Pro, forked to add QGraft's ternary BitLinear layer", "url": "https://github.com/math-ai-org/nanogptpro",
-              "lic": "Licence to confirm before forking", "runs": "Class 1–3 GPUs; tuned for 8×80 GB nodes",
+    "Train": {"base": "nanoGPT + TPA + flash-linear-attention + lm-evaluation-harness, all MIT, plus QGraft's ternary BitLinear layer", "url": "https://github.com/karpathy/nanoGPT",
+              "lic": "MIT throughout", "runs": "Class 1–3 GPUs: single cards for small sweeps, 8-GPU nodes for larger runs",
               "out": "Checkpoint, pinned by hash", "check": "Evaluate nodes re-run the benchmarks; scores must agree within a tolerance",
-              "job": "Architecture bake-off: MHA vs TPA vs GRAPE at 125M, same FineWeb-Edu shards by hash, 12 slots each on class 3",
-              "note": "fp32/bf16 kernels, so GPU scores agree only roughly. The bit-exact check comes later, on the ternary checkpoint on CPU."},
+              "job": "Architecture bake-off: MHA vs TPA vs Gated DeltaNet at 125M, same FineWeb-Edu shards by hash, 12 slots each on class 3",
+              "note": "fp32/bf16 training, so GPU scores agree only roughly. The bit-exact check comes later, on the ternary checkpoint on CPU."},
     "Env-build": {"base": "Skill2Env: turns Agent Skills into terminal tasks with tests", "url": "https://github.com/NVlabs/Skill2Env",
               "lic": "Apache-2.0", "runs": "CPU nodes with Docker, no GPU needed",
               "out": "Task folders by hash: instruction, Dockerfile, test.sh, rubric, reference solution", "check": "Re-run each task's test.sh against its reference solution",
