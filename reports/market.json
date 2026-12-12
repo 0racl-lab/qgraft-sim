@@ -1,0 +1,759 @@
+{
+ "contract": "QGraft.h v7 (simulated)",
+ "models": [
+  {
+   "id": 0,
+   "name": "qg-ternary-demo",
+   "status": "live",
+   "licence": "MIT",
+   "creatorRoyaltyPct": 5.0,
+   "shards": 1,
+   "hosts": 8,
+   "askMin": 1000,
+   "askMedian": 1050,
+   "askMax": 1100,
+   "openSessions": 5,
+   "verifiable": true,
+   "engine": "ternary",
+   "failedAvailabilityChecks": 0
+  },
+  {
+   "id": 1,
+   "name": "stand-in-2b",
+   "status": "live",
+   "licence": "Apache-2.0",
+   "creatorRoyaltyPct": 0.0,
+   "shards": 25,
+   "hosts": 10,
+   "askMin": 2000,
+   "askMedian": 2200,
+   "askMax": 2400,
+   "openSessions": 27,
+   "verifiable": true,
+   "engine": "fake",
+   "failedAvailabilityChecks": 0
+  }
+ ],
+ "nodes": [
+  {
+   "index": 0,
+   "name": "guardian-big-n1",
+   "operator": "guardian-big",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2000,
+    "qg-ternary-demo": 1000
+   },
+   "served": 3,
+   "checksPassed": 9,
+   "checksFailed": 1,
+   "checkRatePct": 15.81,
+   "bond": 99950000,
+   "openSessions": 3,
+   "maxSessions": 8,
+   "peerChecksDone": 12,
+   "peerEarnings": 2100,
+   "earned": 33851
+  },
+  {
+   "index": 1,
+   "name": "guardian-big-n2",
+   "operator": "guardian-big",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2100
+   },
+   "served": 0,
+   "checksPassed": 3,
+   "checksFailed": 0,
+   "checkRatePct": 21.09,
+   "bond": 100000000,
+   "openSessions": 1,
+   "maxSessions": 8,
+   "peerChecksDone": 7,
+   "peerEarnings": 0,
+   "earned": 1947
+  },
+  {
+   "index": 2,
+   "name": "guardian-big-n3",
+   "operator": "guardian-big",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2200,
+    "qg-ternary-demo": 1100
+   },
+   "served": 1,
+   "checksPassed": 8,
+   "checksFailed": 1,
+   "checkRatePct": 50.0,
+   "bond": 99999000,
+   "openSessions": 3,
+   "maxSessions": 8,
+   "peerChecksDone": 6,
+   "peerEarnings": 100,
+   "earned": 5328
+  },
+  {
+   "index": 3,
+   "name": "guardian-big-n4",
+   "operator": "guardian-big",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2300
+   },
+   "served": 0,
+   "checksPassed": 4,
+   "checksFailed": 0,
+   "checkRatePct": 50.0,
+   "bond": 100000000,
+   "openSessions": 2,
+   "maxSessions": 8,
+   "peerChecksDone": 8,
+   "peerEarnings": 0,
+   "earned": 2946
+  },
+  {
+   "index": 4,
+   "name": "guardian-big-n5",
+   "operator": "guardian-big",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2400,
+    "qg-ternary-demo": 1050
+   },
+   "served": 2,
+   "checksPassed": 5,
+   "checksFailed": 1,
+   "checkRatePct": 50.0,
+   "bond": 99999000,
+   "openSessions": 1,
+   "maxSessions": 8,
+   "peerChecksDone": 5,
+   "peerEarnings": 0,
+   "earned": 4690
+  },
+  {
+   "index": 5,
+   "name": "guardian-big-n6",
+   "operator": "guardian-big",
+   "status": "gone",
+   "asks": {
+    "stand-in-2b": 2000
+   },
+   "served": 1,
+   "checksPassed": 4,
+   "checksFailed": 0,
+   "checkRatePct": 15.81,
+   "bond": 0,
+   "openSessions": 0,
+   "maxSessions": 8,
+   "peerChecksDone": 7,
+   "peerEarnings": 1000,
+   "earned": 3482
+  },
+  {
+   "index": 6,
+   "name": "op-amber-n1",
+   "operator": "op-amber",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2100,
+    "qg-ternary-demo": 1000
+   },
+   "served": 0,
+   "checksPassed": 17,
+   "checksFailed": 6,
+   "checkRatePct": 50.0,
+   "bond": 99896000,
+   "openSessions": 5,
+   "maxSessions": 8,
+   "peerChecksDone": 18,
+   "peerEarnings": 2033,
+   "earned": 38169
+  },
+  {
+   "index": 7,
+   "name": "op-amber-n2",
+   "operator": "op-amber",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2200,
+    "qg-ternary-demo": 1050
+   },
+   "served": 3,
+   "checksPassed": 7,
+   "checksFailed": 3,
+   "checkRatePct": 50.0,
+   "bond": 99997000,
+   "openSessions": 2,
+   "maxSessions": 8,
+   "peerChecksDone": 6,
+   "peerEarnings": 812,
+   "earned": 6632
+  },
+  {
+   "index": 8,
+   "name": "op-birch-n1",
+   "operator": "op-birch",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2300,
+    "qg-ternary-demo": 1100
+   },
+   "served": 1,
+   "checksPassed": 21,
+   "checksFailed": 7,
+   "checkRatePct": 50.0,
+   "bond": 99993000,
+   "openSessions": 7,
+   "maxSessions": 8,
+   "peerChecksDone": 9,
+   "peerEarnings": 1000,
+   "earned": 41335
+  },
+  {
+   "index": 9,
+   "name": "op-cedar-n1",
+   "operator": "op-cedar",
+   "status": "gone",
+   "asks": {
+    "stand-in-2b": 2400,
+    "qg-ternary-demo": 1000
+   },
+   "served": 0,
+   "checksPassed": 9,
+   "checksFailed": 3,
+   "checkRatePct": 50.0,
+   "bond": 0,
+   "openSessions": 0,
+   "maxSessions": 8,
+   "peerChecksDone": 12,
+   "peerEarnings": 2100,
+   "earned": 59119
+  },
+  {
+   "index": 10,
+   "name": "op-delta-n1",
+   "operator": "op-delta",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2000,
+    "qg-ternary-demo": 1050
+   },
+   "served": 3,
+   "checksPassed": 12,
+   "checksFailed": 12,
+   "checkRatePct": 50.0,
+   "bond": 99841000,
+   "openSessions": 3,
+   "maxSessions": 8,
+   "peerChecksDone": 11,
+   "peerEarnings": 1100,
+   "earned": 8415
+  },
+  {
+   "index": 11,
+   "name": "op-elm-n1",
+   "operator": "op-elm",
+   "status": "active",
+   "asks": {
+    "stand-in-2b": 2400,
+    "qg-ternary-demo": 1100
+   },
+   "served": 1,
+   "checksPassed": 17,
+   "checksFailed": 4,
+   "checkRatePct": 50.0,
+   "bond": 99996000,
+   "openSessions": 5,
+   "maxSessions": 8,
+   "peerChecksDone": 6,
+   "peerEarnings": 100,
+   "earned": 9703
+  }
+ ],
+ "operators": [
+  {
+   "name": "guardian-big",
+   "nodes": 6,
+   "openSessions": 10,
+   "sessionSharePct": 31.2,
+   "bond": 100000000
+  },
+  {
+   "name": "op-amber",
+   "nodes": 2,
+   "openSessions": 7,
+   "sessionSharePct": 21.9,
+   "bond": 100000000
+  },
+  {
+   "name": "op-birch",
+   "nodes": 1,
+   "openSessions": 7,
+   "sessionSharePct": 21.9,
+   "bond": 100000000
+  },
+  {
+   "name": "op-cedar",
+   "nodes": 1,
+   "openSessions": 0,
+   "sessionSharePct": 0.0,
+   "bond": 100000000
+  },
+  {
+   "name": "op-delta",
+   "nodes": 1,
+   "openSessions": 3,
+   "sessionSharePct": 9.4,
+   "bond": 100000000
+  },
+  {
+   "name": "op-elm",
+   "nodes": 1,
+   "openSessions": 5,
+   "sessionSharePct": 15.6,
+   "bond": 100000000
+  }
+ ],
+ "lineages": [
+  {
+   "id": 0,
+   "model": "qg-ternary-demo",
+   "open": true,
+   "seeds": 9,
+   "bytes": 72,
+   "championScorePct": 35.4,
+   "authors": [
+    "miner-1"
+   ],
+   "royaltyPool": 3,
+   "requestsServed": 12
+  }
+ ],
+ "recentChecks": [
+  {
+   "id": 121,
+   "model": "qg-ternary-demo",
+   "server": "guardian-big-n3",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 120,
+   "model": "stand-in-2b",
+   "server": "op-birch-n1",
+   "peer": "guardian-big-n4",
+   "status": "verified",
+   "charged": 511,
+   "kind": "session receipt"
+  },
+  {
+   "id": 119,
+   "model": "stand-in-2b",
+   "server": "op-birch-n1",
+   "peer": "guardian-big-n4",
+   "status": "verified",
+   "charged": 263,
+   "kind": "session receipt"
+  },
+  {
+   "id": 118,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n2",
+   "status": "verified",
+   "charged": 467,
+   "kind": "session receipt"
+  },
+  {
+   "id": 117,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n2",
+   "status": "verified",
+   "charged": 467,
+   "kind": "session receipt"
+  },
+  {
+   "id": 116,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n2",
+   "status": "verified",
+   "charged": 538,
+   "kind": "session receipt"
+  },
+  {
+   "id": 115,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 206,
+   "kind": "session receipt"
+  },
+  {
+   "id": 114,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n4",
+   "peer": "op-birch-n1",
+   "status": "verified",
+   "charged": 454,
+   "kind": "session receipt"
+  },
+  {
+   "id": 113,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n4",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 175,
+   "kind": "session receipt"
+  },
+  {
+   "id": 112,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n4",
+   "peer": "op-elm-n1",
+   "status": "verified",
+   "charged": 362,
+   "kind": "session receipt"
+  },
+  {
+   "id": 111,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n4",
+   "peer": "op-amber-n2",
+   "status": "verified",
+   "charged": 263,
+   "kind": "session receipt"
+  },
+  {
+   "id": 110,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 292,
+   "kind": "session receipt"
+  },
+  {
+   "id": 109,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 196,
+   "kind": "session receipt"
+  },
+  {
+   "id": 108,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n3",
+   "status": "verified",
+   "charged": 467,
+   "kind": "session receipt"
+  },
+  {
+   "id": 107,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 307,
+   "kind": "session receipt"
+  },
+  {
+   "id": 106,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n4",
+   "status": "verified",
+   "charged": 330,
+   "kind": "session receipt"
+  },
+  {
+   "id": 105,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n5",
+   "status": "verified",
+   "charged": 538,
+   "kind": "session receipt"
+  },
+  {
+   "id": 104,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n1",
+   "peer": "op-amber-n2",
+   "status": "verified",
+   "charged": 394,
+   "kind": "session receipt"
+  },
+  {
+   "id": 103,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 196,
+   "kind": "session receipt"
+  },
+  {
+   "id": 102,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 101,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "guardian-big-n5",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 100,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "guardian-big-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 99,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "guardian-big-n3",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 98,
+   "model": "qg-ternary-demo",
+   "server": "op-elm-n1",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 97,
+   "model": "qg-ternary-demo",
+   "server": "op-elm-n1",
+   "peer": "guardian-big-n3",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 96,
+   "model": "qg-ternary-demo",
+   "server": "op-elm-n1",
+   "peer": "guardian-big-n5",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 95,
+   "model": "qg-ternary-demo",
+   "server": "op-elm-n1",
+   "peer": "op-birch-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 94,
+   "model": "qg-ternary-demo",
+   "server": "guardian-big-n1",
+   "peer": "op-elm-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 93,
+   "model": "qg-ternary-demo",
+   "server": "guardian-big-n1",
+   "peer": "op-delta-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 92,
+   "model": "qg-ternary-demo",
+   "server": "guardian-big-n1",
+   "peer": "op-birch-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 91,
+   "model": "qg-ternary-demo",
+   "server": "guardian-big-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 90,
+   "model": "qg-ternary-demo",
+   "server": "op-birch-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 89,
+   "model": "qg-ternary-demo",
+   "server": "op-birch-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 4,
+   "kind": "session receipt"
+  },
+  {
+   "id": 88,
+   "model": "stand-in-2b",
+   "server": "guardian-big-n5",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 113,
+   "kind": "session receipt"
+  },
+  {
+   "id": 87,
+   "model": "qg-ternary-demo",
+   "server": "op-amber-n1",
+   "peer": "op-cedar-n1",
+   "status": "cheater slashed",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 86,
+   "model": "qg-ternary-demo",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n1",
+   "status": "cheater slashed",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 85,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "op-cedar-n1",
+   "status": "cheater slashed",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 84,
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
+   "peer": "op-amber-n1",
+   "status": "cheater slashed",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 83,
+   "model": "qg-ternary-demo",
+   "server": "op-birch-n1",
+   "peer": "op-amber-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  },
+  {
+   "id": 82,
+   "model": "qg-ternary-demo",
+   "server": "op-birch-n1",
+   "peer": "guardian-big-n1",
+   "status": "verified",
+   "charged": 3,
+   "kind": "session receipt"
+  }
+ ],
+ "chat": {
+  "user": "user-00",
+  "model": "stand-in-2b",
+  "node": "guardian-big-n3",
+  "operator": "guardian-big",
+  "askPerKiloToken": 2200,
+  "budget": 199000,
+  "paid": 2352,
+  "receiptsSigned": 6,
+  "receiptsSettled": 6,
+  "tokens": 1069,
+  "status": "open",
+  "messages": [
+   {
+    "prompt": "Explain Qubic ticks #0",
+    "reply": "route seed market data peer seed peer graft seed seed answer receipt \u2026[166 tokens]"
+   },
+   {
+    "prompt": "What is a ternary weight? #1",
+    "reply": "data peer epoch computor answer qubic node bond market oracle signal model \u2026[210 tokens]"
+   },
+   {
+    "prompt": "Summarise this oracle reply #2",
+    "reply": "node bond check check peer answer epoch route lineage market model lineage \u2026[133 tokens]"
+   },
+   {
+    "prompt": "Write a haiku about quorum #3",
+    "reply": "signal qubic ternary model verify signal peer receipt peer check seed signal \u2026[148 tokens]"
+   },
+   {
+    "prompt": "How do sessions settle? #4",
+    "reply": "check answer check bond computor proof lineage lineage session market data ternary \u2026[220 tokens]"
+   },
+   {
+    "prompt": "What does a peer check do? #5",
+    "reply": "quorum verify answer oracle proof node lineage epoch data market data market \u2026[192 tokens]"
+   }
+  ],
+  "receiptRoot": "855514ee4b1deffd"
+ },
+ "economics": {
+  "burnedTotal": 252750970,
+  "slashedTotal": 50329001,
+  "oracleFeesDestroyed": 10000,
+  "verifierPool": 289,
+  "dividendPool": 31,
+  "escrowHeld": 5024285,
+  "bondsHeld": 1599671000,
+  "epoch": 13,
+  "tick": 1819,
+  "split": {
+   "nodePct": 60.0,
+   "verifiersPct": 10.0,
+   "royaltyPct": 10.0,
+   "shareholdersOfRestPct": 20.0
+  },
+  "sessionsOpened": 43,
+  "settlements": 79,
+  "checksTotal": 121,
+  "computorAttestations": 17086,
+  "operatorCapPct": 30.0
+ }
+}

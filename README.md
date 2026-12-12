@@ -26,6 +26,8 @@ The last run's results are in [`reports/REPORT.md`](reports/REPORT.md) (v7, curr
 
 Step 2 shows computors confirming shards (v6: one each, tallied at epoch end), and rejecting an oversized shard and a missing one. Step 4 shows an oracle request refused while HttpRead is off, the same data sent in the prompt, then HttpRead switched on by vote. Step 10 shows computors catching a vanished shard on a live model, then ContentRead switched on by vote.
 
+To feed a front end, `python3 export_market.py` runs steps 1–10 and writes `reports/market.json`. That file holds the models with their hosts and prices, nodes with their track records, operators, lineages, recent checks, one chat session with its receipts, and the money totals: what a marketplace page would read from the contract.
+
 ## Requirements
 
 - Python 3.10 or newer, plus `numpy` (`pip install -r requirements.txt`)
