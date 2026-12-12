@@ -322,16 +322,177 @@
    "id": 0,
    "model": "qg-ternary-demo",
    "open": true,
-   "seeds": 9,
-   "bytes": 72,
-   "championScorePct": 35.4,
+   "seeds": 23,
+   "bytes": 184,
+   "championScorePct": 36.7,
    "authors": [
+    "miner-0",
     "miner-1"
    ],
-   "royaltyPool": 3,
+   "royaltyPool": 17,
    "requestsServed": 12
   }
  ],
+ "evolution": [
+  {
+   "epoch": 5,
+   "championBefore": 36.2,
+   "championAfter": 36.6,
+   "grafted": "miner-1",
+   "seedsAfter": 6,
+   "entries": [
+    {
+     "miner": "miner-0",
+     "seeds": 4,
+     "claimPct": 72.2,
+     "hiddenPct": 36.1,
+     "result": "verified, no gain"
+    },
+    {
+     "miner": "miner-1",
+     "seeds": 6,
+     "claimPct": 72.53,
+     "hiddenPct": 36.6,
+     "result": "grafted"
+    },
+    {
+     "miner": "miner-cheat",
+     "seeds": 5,
+     "claimPct": 99.99,
+     "hiddenPct": 36.2,
+     "result": "rejected: claim did not reproduce"
+    }
+   ]
+  },
+  {
+   "epoch": 6,
+   "championBefore": 35.3,
+   "championAfter": 35.4,
+   "grafted": "miner-1",
+   "seedsAfter": 9,
+   "entries": [
+    {
+     "miner": "miner-0",
+     "seeds": 2,
+     "claimPct": 72.6,
+     "hiddenPct": 34.9,
+     "result": "verified, no gain"
+    },
+    {
+     "miner": "miner-1",
+     "seeds": 3,
+     "claimPct": 72.64,
+     "hiddenPct": 35.4,
+     "result": "grafted"
+    },
+    {
+     "miner": "miner-cheat",
+     "seeds": 5,
+     "claimPct": 99.99,
+     "hiddenPct": 35.0,
+     "result": "rejected: claim did not reproduce"
+    }
+   ]
+  },
+  {
+   "epoch": 7,
+   "championBefore": 36.6,
+   "championAfter": 36.9,
+   "grafted": "miner-1",
+   "seedsAfter": 12,
+   "entries": [
+    {
+     "miner": "miner-0",
+     "seeds": 2,
+     "claimPct": 72.73,
+     "hiddenPct": 36.5,
+     "result": "verified, no gain"
+    },
+    {
+     "miner": "miner-1",
+     "seeds": 3,
+     "claimPct": 72.73,
+     "hiddenPct": 36.9,
+     "result": "grafted"
+    },
+    {
+     "miner": "miner-cheat",
+     "seeds": 5,
+     "claimPct": 99.99,
+     "hiddenPct": 36.5,
+     "result": "rejected: claim did not reproduce"
+    }
+   ]
+  },
+  {
+   "epoch": 8,
+   "championBefore": 37.5,
+   "championAfter": 38.0,
+   "grafted": "miner-1",
+   "seedsAfter": 18,
+   "entries": [
+    {
+     "miner": "miner-0",
+     "seeds": 4,
+     "claimPct": 72.91,
+     "hiddenPct": 37.3,
+     "result": "verified, no gain"
+    },
+    {
+     "miner": "miner-1",
+     "seeds": 6,
+     "claimPct": 72.93,
+     "hiddenPct": 38.0,
+     "result": "grafted"
+    },
+    {
+     "miner": "miner-cheat",
+     "seeds": 5,
+     "claimPct": 99.99,
+     "hiddenPct": 37.3,
+     "result": "rejected: claim did not reproduce"
+    }
+   ]
+  },
+  {
+   "epoch": 9,
+   "championBefore": 36.6,
+   "championAfter": 36.7,
+   "grafted": "miner-0",
+   "seedsAfter": 23,
+   "entries": [
+    {
+     "miner": "miner-0",
+     "seeds": 5,
+     "claimPct": 73.07,
+     "hiddenPct": 36.7,
+     "result": "grafted"
+    },
+    {
+     "miner": "miner-1",
+     "seeds": 2,
+     "claimPct": 73.0,
+     "hiddenPct": 36.5,
+     "result": "verified, no gain"
+    },
+    {
+     "miner": "miner-cheat",
+     "seeds": 5,
+     "claimPct": 99.99,
+     "hiddenPct": 36.3,
+     "result": "rejected: claim did not reproduce"
+    }
+   ]
+  }
+ ],
+ "royalties": {
+  "pool": 408,
+  "paid": {
+   "miner-0": 85,
+   "miner-1": 306,
+   "miner-cheat": 0
+  }
+ },
  "recentChecks": [
   {
    "id": 121,
@@ -735,14 +896,14 @@
   "receiptRoot": "855514ee4b1deffd"
  },
  "economics": {
-  "burnedTotal": 252750970,
+  "burnedTotal": 256500970,
   "slashedTotal": 50329001,
   "oracleFeesDestroyed": 10000,
   "verifierPool": 289,
   "dividendPool": 31,
   "escrowHeld": 5024285,
   "bondsHeld": 1599671000,
-  "epoch": 13,
+  "epoch": 16,
   "tick": 1819,
   "split": {
    "nodePct": 60.0,
@@ -753,7 +914,7 @@
   "sessionsOpened": 43,
   "settlements": 79,
   "checksTotal": 121,
-  "computorAttestations": 17086,
+  "computorAttestations": 24595,
   "operatorCapPct": 30.0
  }
 }

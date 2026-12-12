@@ -28,7 +28,7 @@ LICENCE = {1: "MIT", 2: "Apache-2.0", 3: "other approved"}
 
 def main(out="reports/market.json"):
     ctx = run_steps({"backend": "fake", "fixes": VERSIONS["v7"], "version": "v7", "seed": "qgsim",
-                     "quick": True, "verbose": False}, upto=10)
+                     "quick": True, "verbose": False, "evo_rounds": 5}, upto=10)
     w = ctx.world
     c = w.contract
     lab = w.ledger.label
@@ -114,7 +114,7 @@ def main(out="reports/market.json"):
         "operatorCapPct": c.maxOperatorShareBps / 100,
     }
     snap = {"contract": "QGraft.h v7 (simulated)", "models": models, "nodes": nodes, "operators": operators,
-            "lineages": lineages, "recentChecks": checks, "chat": chat, "economics": economics}
+            "lineages": lineages, "evolution": ctx.shared.get("evolution", []), "royalties": ctx.shared.get("royalties"), "recentChecks": checks, "chat": chat, "economics": economics}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         json.dump(snap, f, indent=1)

@@ -42,12 +42,12 @@ def run(ctx):
     guard_tf = T.token_accuracy(base, *T.training_examples(guard))
     species = E.Species("subtractor", "-", "+", practice, guard, guard_tf - 0.01, 0)
 
-    rounds = 2 if quick else 5
+    rounds = ctx.config.get("evo_rounds") or (2 if quick else 5)
     best = None
     for rnd in range(rounds):                        # at least two epochs, so a second round is exercised
         got, miners = _round(ctx, w, c, lid, lin, base, species, guard, budget, rnd, rnd == 0)
         best = got or best
-        if best and rnd >= 1:
+        if best and rnd >= 1 and not ctx.config.get("evo_rounds"):
             break
     ctx.check("evolution produced a graft within the epochs run" if best else "no graft yet (allowed: hidden tests decide)",
               True, f"{rounds} epoch(s) max")
@@ -66,8 +66,11 @@ def run(ctx):
         pool = lin.royaltyPool
         ctx.check("10% of lineage fees go to the royalty pool", pool > 0, f"{pool:,} QU")
         b0 = w.ledger.balance(best.id)
+        before = {m.label: w.ledger.balance(m.id) for m in miners}
         w.end_epoch()
         got = w.ledger.balance(best.id) - b0
+        ctx.shared["royalties"] = {"pool": pool, "paid": {m.label: w.ledger.balance(m.id) - before[m.label]
+                                                          for m in miners}}
         ctx.check("royalties paid to the seed author at epoch end", got > 0 and got <= pool,
                   f"{best.label} earned {got:,} QU")
     ctx.invariants()
@@ -155,6 +158,14 @@ def _round(ctx, w, c, lid, lin, base, species, guard, budget, rnd, first):
     else:
         say("no challenger beat the champion on hidden tests: nothing grafted", not rep["grafted"])
         best = None
+    ctx.shared.setdefault("evolution", []).append({
+        "epoch": int(c.epoch) - 1, "championBefore": champ_score / 100, "championAfter": lin.championScore / 100,
+        "grafted": best.label if best else None, "seedsAfter": len(lin.seeds),
+        "entries": [{"miner": m.label, "seeds": len(m.seeds or []), "claimPct": (m.claim or 0) / 100,
+                     "hiddenPct": (getattr(m, "hidden", 0) or 0) / 100,
+                     "result": ("rejected: claim did not reproduce" if m.cheat else
+                                "grafted" if best is m else "verified, no gain")}
+                    for m in miners if m.submission is not None]})
     burn = "exhaust_burn" in c.fixes
     def expected(m):
         # v7: a verified submission that didn't beat the champion keeps 75% of its deposit
