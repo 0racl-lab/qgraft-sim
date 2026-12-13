@@ -272,6 +272,12 @@ TPL = {
               "out": "Task folders by hash: instruction, Dockerfile, test.sh, rubric, reference solution", "check": "Re-run each task's test.sh against its reference solution",
               "job": "QPI curriculum: Skills for contract rules and patterns become tasks that compile code and run the contract harness",
               "note": "Only test.sh decides payouts. Tasks are made by a commercial coding agent, so they train the coder model but never decide lineage grafts."},
+    "Fold": {"base": "Boltz (MIT) or OpenFold3 (Apache-2.0): protein structure prediction, seeds fixed", "url": "https://github.com/jwohlwend/boltz",
+              "lic": "MIT / Apache-2.0", "runs": "Class 2–3 GPUs with the alignment databases cached (Fold-ready machines)",
+              "out": "Structure files and confidence scores, listed in a result manifest by SHA-256, encrypted to the client",
+              "check": "Evaluate nodes re-fold a random sample; structures must agree within a tolerance. Or a private check by the client",
+              "job": "Fold 200 candidate binders against one target for a lab: book slots, upload the job encrypted, collect results by hash",
+              "note": "Part of the rent is held back until the sample check passes and the files match the manifest. Not for AlphaFold 3, whose terms forbid resale."},
     "Rollout / serve": {"base": "vLLM with FlashSampling: sampling fused into the last matrix multiply", "url": "https://github.com/FlashSampling/FlashSampling",
               "lic": "Apache-2.0", "runs": "NVIDIA GPUs",
               "out": "Rollouts and RL data", "check": "Sampled re-runs, compared statistically",
@@ -358,7 +364,7 @@ gpu_body = f'''{title_block("QRig · GPU rentals on Qubic", "Rent GPUs by the ho
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
 <div><h2 class="h2">Job templates</h2>
 <p style="margin: 4px 0 0; font-size: 14px" class="muted">Ready-made images, published by hash, for the work QGraft needs. Pick one, pick a machine; the output comes back by hash for Evaluate nodes to check.</p></div>
-{chips("tplChips", 3)}
+{chips("tplChips", 4)}
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
 <div style="padding: 16px; border-radius: 12px; background: #F6F5F1"><div class="muted" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Built on</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{{{ tBase }}}}</div><div style="margin-top: 6px; font-size: 13px"><a href="{{{{ tUrl }}}}" target="_blank" rel="noopener">Source</a> <span class="muted">· {{{{ tLic }}}}</span></div></div>
