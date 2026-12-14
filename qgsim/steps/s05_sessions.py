@@ -37,6 +37,7 @@ def run(ctx):
 
     # --- chat: 6 messages each, off-chain; nodes settle every 4 receipts
     tx_chat0 = sum(c.tx_count.values())
+    tx_before = dict(c.tx_count)
     settle0 = c.tx_count.get("SettleBatch", 0)
     replies = 0
     for i, prompt in enumerate(PROMPTS):
@@ -48,9 +49,14 @@ def run(ctx):
     tx_chat = sum(c.tx_count.values()) - tx_chat0
     ctx.check("every reply verified and signed by its user", replies == 24 * 6 and all(u.rejected == 0 for u in users),
               f"{replies} replies")
-    ctx.check("chat itself never touches the chain; only settlements do",
-              tx_chat == c.tx_count.get("SettleBatch", 0) - settle0,
-              f"{replies} replies -> {tx_chat} settlement transactions")
+    node_work = ("SettleBatch", "RevealReceipt", "PeerCheck")   # v8 nodes reveal and peer-check at once
+    others = {k: v - tx_before.get(k, 0) for k, v in c.tx_count.items()
+              if v - tx_before.get(k, 0) and k not in node_work}
+    settles = c.tx_count.get("SettleBatch", 0) - settle0
+    ctx.check("chat itself never touches the chain; only settlements (and the checks they trigger) do",
+              not others, f"{replies} replies -> {settles} settlement transactions"
+              + (f", plus {tx_chat - settles} reveals and peer checks" if tx_chat > settles else ""))
+    tx_chat = settles
     per_k = tx_chat / replies * 1000
     ctx.shared["tx_per_1000_replies_step5"] = per_k
     ctx.note(f"on-chain transactions per 1,000 replies (settlements only): {per_k:.0f}")

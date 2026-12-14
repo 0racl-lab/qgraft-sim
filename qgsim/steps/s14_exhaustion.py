@@ -8,7 +8,8 @@ from qgsim.contract import VERSIONS, version_of
 TITLE = "Table exhaustion: filling every fixed-size table on purpose"
 SUMMARY = ("Each attack runs on a small network with shrunk tables (the logic is the same at any size): "
            "overwriting live entries, evicting live votes, blocking sessions, cycling node and model slots, "
-           "flooding submissions and squatting on node capacity.")
+           "flooding submissions, squatting on node capacity, one node flooding the sample table, "
+           "an empty fee reserve and free keeper spam.")
 
 
 def run(ctx):
@@ -138,6 +139,60 @@ def run(ctx):
                     "honest user out. The contract already lets a node close any session it hosts at once.",
                     "Ship idle-session eviction in the node software (pilot kit); optionally add a small minimum "
                     "budget per session.")
+
+    # v8: execution fees. One node flooding the sample table, a dry fee reserve, free keeper spam.
+    cur8 = "node_caps" in fixes
+    old8 = VERSIONS["v7"] if cur8 else fixes
+    label8 = "v7" if cur8 else v
+
+    # T8 one node fills the sample table
+    a = X.sample_flood(old8)
+    b = X.sample_flood(fixes) if cur8 else None
+    ctx.note(f"{label8}: one node that never reveals holds {a['bad_open']} unrevealed samples in a table of "
+             f"{a['size']}; {a['samples_skipped']} of everyone's samples were skipped")
+    if cur8:
+        ctx.check("v8: a node holds at most 4 unrevealed samples, so nobody else's samples are skipped",
+                  b["bad_open"] <= C.MAX_OPEN_SAMPLES_PER_NODE and b["samples_skipped"] == 0,
+                  f"{b['busy']} settlements refused (ERR_BUSY) until nodes revealed")
+    elif a["bad_open"] > C.MAX_OPEN_SAMPLES_PER_NODE:
+        ctx.finding("T8", "One node can fill the sample table and push out everyone else's samples",
+                    f"A node that settles after every reply and never reveals held {a['bad_open']} unrevealed samples "
+                    f"in a table of {a['size']}; {a['samples_skipped']} samples were skipped, so those answers were "
+                    "never checked. The large v7 tables only make this slower, and they make the contract's state "
+                    "expensive to digest every tick.",
+                    "Cap each node at 4 unrevealed samples and 4 open checks: at the cap it can't settle or take "
+                    "new work until they resolve (v8). The tables can then shrink to about a third of v7's size.")
+
+    # T9 the execution fee reserve runs dry
+    a = X.reserve_valve(old8)
+    b = X.reserve_valve(fixes) if cur8 else None
+    ctx.note(f"{label8}: with the fee reserve empty, {a['held_after']:,} QU of users' escrow stays held "
+             f"(of {a['held_before']:,})")
+    if cur8:
+        ctx.check("v8: when the reserve runs dry, END_EPOCH finalizes sessions and returns the escrow",
+                  b["held_after"] == 0 and b["valve"]["refunded"] == b["held_before"] and b["conserved"],
+                  f"{b['valve']['sessions']} sessions finalized, {b['valve']['refunded']:,} QU refunded")
+    elif a["held_after"] > 0:
+        ctx.finding("T9", "If the execution fee reserve runs out, users' escrow is stranded",
+                    f"Qubic stops running a contract's user procedures when its fee reserve is empty, so nobody "
+                    f"can finalize a session: {a['held_after']:,} QU stayed held here. END_EPOCH still runs.",
+                    "In END_EPOCH, when the reserve is low, finalize sessions past their grace period or expiry and "
+                    "refund overdue requests (v8). Report the reserve in GetInfo.")
+
+    # T10 free keeper calls
+    a = X.keeper_spam(old8)
+    b = X.keeper_spam(fixes) if cur8 else None
+    ctx.note(f"{label8}: {a['calls']:,} junk keeper calls cost the caller {a['cost']:,} QU")
+    if cur8:
+        ctx.check("v8: every keeper call burns the keeper fee, which refills the contract's fee reserve",
+                  b["cost"] == b["calls"] * C.DEFAULT_KEEPER_FEE and b["reserve_gain"] == b["cost"],
+                  f"{b['calls']:,} junk calls cost {b['cost']:,} QU, all of it burned into the reserve")
+    elif a["cost"] == 0:
+        ctx.finding("T10", "Keeper calls are free, so junk calls drain the fee reserve at no cost",
+                    f"{a['calls']:,} calls to ExpireSample for samples that don't exist cost the caller nothing. Qubic "
+                    "has no transaction fees, and the contract pays execution time for every call.",
+                    "Keeper procedures (ExpireRequest, ExpireSample, FinalizeSession, ReassignPeer) take a small "
+                    "fee and burn it, which refills the contract's own reserve (v8: 100 QU, variable 19).")
 
     # real-size evidence from the scale run
     scale = next((r for r in ctx.results if r.number == 12), None)

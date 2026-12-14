@@ -13,6 +13,21 @@ def run(ctx):
     c = w.contract
     users = ctx.shared["users"]
     awaiting = [s for s in c.samples.values() if s.status == C.SAMPLE_AWAITING]
+    if not awaiting and "node_caps" in c.fixes:
+        # v8 node software reveals at once, so every sample from step 5 is already revealed. To walk through a
+        # reveal here, one node holds its samples back while its users send a few more messages.
+        revealed = sum(1 for s in c.samples.values() if s.status == C.SAMPLE_REVEALED)
+        ctx.note(f"v8: all {revealed} samples from the sessions above were revealed as soon as they were drawn; "
+                 "one node now holds back its reveals so the proof check can be shown step by step")
+        holder = users[0].node()
+        holder.b["reveal_now"] = False
+        for u in users:
+            if u.node() is holder:
+                for k in range(4):
+                    u.chat(f"one more question #{k}")
+                holder.settle(u.session)
+        holder.b["reveal_now"] = True
+        awaiting = [s for s in c.samples.values() if s.status == C.SAMPLE_AWAITING]
     ctx.check("settlements created samples (at least one per batch)", len(awaiting) > 0, f"{len(awaiting)} samples")
 
     # a node trying to reveal a doctored receipt
@@ -30,8 +45,11 @@ def run(ctx):
     done = w.run_duties()
     ctx.check("every sample revealed with a valid proof", done.get("revealed", 0) == len(awaiting)
               and done.get("reveal_failed", 0) == 0, dict(done))
+    outcomes = [c.checks.get(c.samples.get(smp.sampleId).checkId) for smp in awaiting]
+    outcomes = [k for k in outcomes if k is not None]
     ctx.check("revealed receipts went to peer checks and passed",
-              done.get("peer_agreed", 0) + done.get("server_right", 0) >= done.get("revealed", 0) - done.get("peer_silent", 0))
+              outcomes and all(k.status == C.CHECK_VERIFIED for k in outcomes),
+              f"{len(outcomes)} checks, all verified" if outcomes else "no checks")
     rates = sorted({n.checkBps for n in c.nodes})
     ctx.check("check rate falls for nodes that keep passing", min(rates) < 5000,
               "check rates now: " + ", ".join(f"{r / 100:g}%" for r in rates))

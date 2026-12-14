@@ -34,6 +34,7 @@ class World:
         self.contract = QGraft(self.ledger, self.computors.ids, self.oracles,
                                shareholders=self.shareholder_ids, entropy_seed=self.seed,
                                fixes=fixes)
+        self.ledger.mint(h("keeper"), 10_000_000)    # keepers pay v8's keeper fee on every call
         self.backends = {}                 # modelId -> backend
         self.nodes = []                    # NodeAgent list
         self.node_by_index = {}
@@ -158,7 +159,7 @@ class World:
                         done["revealed" if out["returnCode"] == C.OK else "reveal_failed"] += 1
                         progressed = True
                 else:
-                    out = c.invoke("ExpireSample", h("keeper"), sampleId=smp.sampleId)
+                    out = c.invoke("ExpireSample", h("keeper"), reward=c.keeper_fee(), sampleId=smp.sampleId)
                     if out["returnCode"] == C.OK:
                         done["expired_samples"] += 1
                         progressed = True
@@ -176,7 +177,7 @@ class World:
                     if chk.status == C.CHECK_PEER:
                         done["peer_silent"] += 1
                         if "second_peer" in c.fixes:     # v4: a keeper tries one more peer first
-                            out = c.invoke("ReassignPeer", h("keeper"), checkId=chk.checkId)
+                            out = c.invoke("ReassignPeer", h("keeper"), reward=c.keeper_fee(), checkId=chk.checkId)
                             if out.get("reassigned"):
                                 done["peer_reassigned"] += 1
                                 progressed = True
@@ -193,7 +194,7 @@ class World:
                 break
         for sid, s in list(c.sessions.items()):          # keepers finalize sessions whose grace period is over
             if s.status == C.SESSION_CLOSING and c.tick >= s.finalizeTick:
-                if c.invoke("FinalizeSession", h("keeper"), sessionId=sid)["returnCode"] == C.OK:
+                if c.invoke("FinalizeSession", h("keeper"), reward=c.keeper_fee(), sessionId=sid)["returnCode"] == C.OK:
                     done["finalized"] += 1
         return done
 

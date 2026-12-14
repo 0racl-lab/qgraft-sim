@@ -61,12 +61,14 @@ VAR_MIN_ASK, VAR_MIN_FEE, VAR_MIN_BOND, VAR_NODE_BPS, VAR_VERIFIER_BPS = 5, 6, 7
 VAR_ROYALTY_BPS, VAR_SHAREHOLDER_BPS, VAR_BASE_CHECK_BPS, VAR_SLASH_MULTIPLE = 10, 11, 12, 13
 VAR_PEER_CHECK_FEE, VAR_MAX_OPERATOR_SHARE_BPS, VAR_OPERATOR_BOND = 14, 15, 16
 VAR_CONTENTREAD, VAR_HTTPREAD = 17, 18
+VAR_KEEPER_FEE = 19
 VOTE_SHARDS = 5
 
 (OK, ERR_BAD_INPUT, ERR_PAYMENT, ERR_FULL, ERR_NO_MODEL, ERR_NO_HOSTS, ERR_WRONG_STATE,
  ERR_NOT_ALLOWED, ERR_NOT_FOUND, ERR_TOO_LATE, ERR_NOT_COMPUTOR, ERR_ALREADY_VOTED,
  ERR_BAD_REVEAL, ERR_ORACLE_REFUSED, ERR_BAD_SIGNATURE, ERR_BAD_PROOF, ERR_INSUFFICIENT) = range(17)
 
+ERR_BUSY = 17                                       # v8: node has 4 unrevealed samples or 4 open checks
 ERR_NAMES = {v: k for k, v in globals().items() if k.startswith("ERR_") or k == "OK"}
 
 NODE_GONE = 4
@@ -74,6 +76,12 @@ RING_PROBE = 32
 # ring sizes: v3-v6, then v7
 SIZES_V6 = {"requests": 4096, "sessions": 8192, "checks": 4096, "samples": 4096, "votes": 2048}
 SIZES_V7 = {"requests": 4096, "sessions": 16384, "checks": 16384, "samples": 16384, "votes": 4096}
+SIZES_V8 = {"requests": 512, "sessions": 8192, "checks": 4096, "samples": 4096, "votes": 1024}
+MAX_OPEN_SAMPLES_PER_NODE = 4                      # v8 per-node caps
+MAX_OPEN_CHECKS_PER_NODE = 4
+DEFAULT_KEEPER_FEE = 100                           # v8: burned on keeper calls
+LOW_RESERVE = 50_000_000                            # v8: below this END_EPOCH runs the safety valve
+KEEPER_PROCS = ("ExpireRequest", "ExpireSample", "FinalizeSession", "ReassignPeer")
 
 
 class Ring:
@@ -169,6 +177,8 @@ class Node:
     peerChecks: int = 0
     peerEarnings: int = 0
     exitTick: int = 0
+    openSamples: int = 0                             # v8: unrevealed samples
+    openChecks: int = 0                              # v8: open checks against this node
 
 
 @dataclass
@@ -224,6 +234,7 @@ class Sample:
     revealBy: int
     status: int = SAMPLE_AWAITING
     checkId: int = NONE
+    nodeIndex: int = NONE
 
 
 @dataclass
@@ -347,6 +358,8 @@ class QGraft:
         self.newNodeCheckBps = 5000
         self.slashMultiple = 50
         self.peerCheckFee = 1000
+        self.keeperFee = DEFAULT_KEEPER_FEE
+        self.feeReserve = None                           # execution fee reserve; None = not modelled
         self.operatorBond = 100_000_000
         self.maxOperatorShareBps = 2500
         # state
@@ -357,7 +370,7 @@ class QGraft:
         self.nodes = []
         self.nodeByOwner = {}
         self.activeNodes = 0
-        sizes = SIZES_V7 if "ring_guard" in self.fixes else SIZES_V6
+        sizes = SIZES_V8 if "small_rings" in self.fixes else SIZES_V7 if "ring_guard" in self.fixes else SIZES_V6
         self.sizes = dict(sizes)
         self.requests = Ring(sizes["requests"], "requestId", lambda r: r.status in (REQ_AWAITING_DATA, REQ_ASSIGNED))
         self.nextRequestId = 1
@@ -403,6 +416,32 @@ class QGraft:
     def _burn(self, amount):
         if amount > 0:
             self.ledger.burn(self.ADDRESS, amount)
+            if self.feeReserve is not None:
+                self.feeReserve += amount                # qpi.burn refills the contract's own reserve
+
+    def keeper_fee(self):
+        """What a keeper call must send: v8's keeperFee, or nothing before v8."""
+        return self.keeperFee if "keeper_fee" in self.fixes else 0
+
+    def _take_keeper_fee(self, o):
+        """v8: keeper calls pay keeperFee, burned (refills the reserve). Returns False if underpaid."""
+        if "keeper_fee" not in self.fixes:
+            self._refund_all()
+            return True
+        if self._reward < self.keeperFee:
+            self._refund_all()
+            o["returnCode"] = ERR_PAYMENT
+            return False
+        if self._reward > self.keeperFee:
+            self._transfer(self._inv, self._reward - self.keeperFee)
+        self._burn(self.keeperFee)
+        return True
+
+    def _release(self, nodeIndex, samples=0, checks=0):
+        if "node_caps" in self.fixes and nodeIndex != NONE:
+            n = self.nodes[nodeIndex]
+            n.openSamples = max(0, n.openSamples - samples)
+            n.openChecks = max(0, n.openChecks - checks)
 
     def _refund_all(self):
         if self._reward > 0:
@@ -518,7 +557,10 @@ class QGraft:
         for i, n in enumerate(self.nodes):
             ok = (i != exclude and n.status == NODE_ACTIVE and 0 < n.ask.get(modelId, 0) <= maxPrice
                   and n.operatorIndex != excludeOperator
-                  and (not needCapacity or n.openSessions < n.maxSessions))
+                  and (not needCapacity or (n.openSessions < n.maxSessions
+                                            and ("node_caps" not in self.fixes
+                                                 or (n.openSamples < MAX_OPEN_SAMPLES_PER_NODE
+                                                     and n.openChecks < MAX_OPEN_CHECKS_PER_NODE)))))
             if ok and applyShareCap:
                 op = self.operators[n.operatorIndex]
                 ok = op.openSessions * 10000 < self.maxOperatorShareBps * (self.totalOpenSessions + 1)
@@ -595,6 +637,8 @@ class QGraft:
             c.deadlineTick = self.tick + CHECK_WINDOW_TICKS
             self.verifierPool += heldReward
         self.checks.put(c)
+        if "node_caps" in self.fixes:
+            self.nodes[serverIndex].openChecks += 1
         return c.checkId
 
     def input_hash(self, promptHash, modelId, lineageId, seedCount, maxTokens, requestId,
@@ -909,7 +953,8 @@ class QGraft:
             o["checkId"] = r.checkId
 
     def ExpireRequest(self, i, o):
-        self._refund_all()
+        if not self._take_keeper_fee(o):
+            return
         r = self.requests.get(i["requestId"])
         if r is None or r.status != REQ_ASSIGNED or self.tick <= r.deadlineTick:
             o["returnCode"] = ERR_WRONG_STATE
@@ -989,6 +1034,11 @@ class QGraft:
         if not sig_verify(s.user, digest, i["userSignature"]):
             o["returnCode"] = ERR_BAD_SIGNATURE
             return
+        n = self.nodes[s.nodeIndex]
+        if "node_caps" in self.fixes and (n.openSamples >= MAX_OPEN_SAMPLES_PER_NODE
+                                          or n.openChecks >= MAX_OPEN_CHECKS_PER_NODE):
+            o["returnCode"] = ERR_BUSY                   # v8: reveal samples / wait for checks first
+            return
         owedTotal = min(ceil_div(s.ask * i["cumulativeTokens"], 1000), s.budget)
         owedNow = owedTotal - s.paid
         newReceipts = i["receiptCount"] - s.receiptsSettled
@@ -1007,8 +1057,10 @@ class QGraft:
                 continue
             smp = Sample(sid, s.sessionId,
                          s.receiptsSettled + self._rand("receipt", i["receiptRoot"], s.sessionId, k) % newReceipts,
-                         i["receiptRoot"], self.tick + REVEAL_WINDOW_TICKS)
+                         i["receiptRoot"], self.tick + REVEAL_WINDOW_TICKS, nodeIndex=s.nodeIndex)
             self.samples.put(smp)
+            if "node_caps" in self.fixes:
+                n.openSamples += 1
             o["sampleIds"].append(smp.sampleId)
             self.nextSampleId = sid + 1
         o["sampled"] = samples
@@ -1032,18 +1084,21 @@ class QGraft:
             o["returnCode"] = ERR_BAD_PROOF
             return
         smp.status = SAMPLE_REVEALED
+        self._release(smp.nodeIndex, samples=1)
         smp.checkId = self._open_check(i["inputHash"], i["outputCommit"], s.user,
                                        ceil_div(s.ask * i["outputTokens"], 1000), 0, s.modelId,
                                        s.nodeIndex, sessionId=smp.sessionId, receiptIndex=smp.receiptIndex)
         o["checkId"] = smp.checkId
 
     def ExpireSample(self, i, o):
-        self._refund_all()
+        if not self._take_keeper_fee(o):
+            return
         smp = self.samples.get(i["sampleId"])
         if smp is None or smp.status != SAMPLE_AWAITING or self.tick <= smp.revealBy:
             o["returnCode"] = ERR_WRONG_STATE
             return
         smp.status = SAMPLE_EXPIRED
+        self._release(smp.nodeIndex, samples=1)
         s = self.sessions[smp.sessionId]
         sl = self._slash(s.nodeIndex, self.minFee * self.slashMultiple)
         self._burn(sl)
@@ -1063,11 +1118,17 @@ class QGraft:
         s.finalizeTick = self.tick if is_host else self.tick + SESSION_GRACE_TICKS
 
     def FinalizeSession(self, i, o):
-        self._refund_all()
+        if not self._take_keeper_fee(o):
+            return
         s = self.sessions.get(i["sessionId"])
         if s is None or s.status != SESSION_CLOSING or self.tick < s.finalizeTick:
             o["returnCode"] = ERR_WRONG_STATE
             return
+        o["refunded"] = self._finalize(s)
+
+    def _finalize(self, s):
+        """Refund the unused budget and free the host's slot (FinalizeSession and v8's END_EPOCH valve)."""
+        o = {}
         o["refunded"] = s.budget - s.paid
         if o["refunded"] > 0:
             self._transfer(s.user, o["refunded"])
@@ -1078,6 +1139,7 @@ class QGraft:
         op = self.operators[n.operatorIndex]
         op.openSessions = max(0, op.openSessions - 1)
         self.totalOpenSessions = max(0, self.totalOpenSessions - 1)
+        return o["refunded"]
 
     # ---------------------------------------------------------------- checks
     def PeerCheck(self, i, o):
@@ -1099,6 +1161,7 @@ class QGraft:
             c.checkReward = 0
             server = self.nodes[c.serverIndex]
             server.passed += 1
+            self._release(c.serverIndex, checks=1)
             server.checkBps = max(self.baseCheckBps, server.checkBps * 3 // 4)
         else:
             c.status = CHECK_DISPUTED
@@ -1160,6 +1223,7 @@ class QGraft:
         if c.checkReward > 0:
             self.verifierPool += c.checkReward
             c.checkReward = 0
+        self._release(c.serverIndex, checks=1)
 
     def AttestShards(self, i, o):
         """v5: while ContentRead is off, computors attest that every shard downloads and matches."""
@@ -1254,7 +1318,8 @@ class QGraft:
 
     def ReassignPeer(self, i, o):
         """v4 (R3): after a peer misses its window, it pays minFee and one more peer is tried."""
-        self._refund_all()
+        if not self._take_keeper_fee(o):
+            return
         c = self.checks.get(i["checkId"])
         if "second_peer" not in self.fixes or c is None or c.status != CHECK_PEER or self.tick <= c.deadlineTick:
             o["returnCode"] = ERR_WRONG_STATE
@@ -1406,7 +1471,24 @@ class QGraft:
             self.contentQueryToShard[qid] = (mid, shard)
 
     def END_EPOCH(self):
-        report = {"grafted": [], "royalties": 0, "verifierPaid": 0, "dividends": 0, "applied": []}
+        report = {"grafted": [], "royalties": 0, "verifierPaid": 0, "dividends": 0, "applied": [], "valve": None}
+        # v8 safety valve: END_EPOCH runs even when the fee reserve is empty, so return escrow here
+        if "reserve_valve" in self.fixes and self.feeReserve is not None and self.feeReserve < LOW_RESERVE:
+            refunded = sessions = requests = 0
+            for s in list(self.sessions.values()):
+                if ((s.status == SESSION_CLOSING and self.tick >= s.finalizeTick)
+                        or (s.status == SESSION_OPEN and self.tick > s.expiresTick)):
+                    refunded += self._finalize(s)
+                    sessions += 1
+            for r in list(self.requests.values()):
+                if r.status == REQ_ASSIGNED and self.tick > r.deadlineTick and r.escrow > 0:
+                    self._transfer(r.requester, r.escrow)
+                    self.heldEscrow -= r.escrow
+                    refunded += r.escrow
+                    r.escrow = 0
+                    r.status = REQ_REFUNDED
+                    requests += 1
+            report["valve"] = {"sessions": sessions, "requests": requests, "refunded": refunded}
         # 0. v6: tally this epoch's sampled shard reports
         if "sampled_shards" in self.fixes and not self.contentReadEnabled:
             self._tally_shards()
@@ -1524,6 +1606,9 @@ class QGraft:
         if var == VAR_PEER_CHECK_FEE and val >= 0:
             self.peerCheckFee = val
             return True
+        if var == VAR_KEEPER_FEE and 0 <= val <= 1_000_000:
+            self.keeperFee = val
+            return True
         if var == VAR_MAX_OPERATOR_SHARE_BPS and 0 < val <= 10000:
             self.maxOperatorShareBps = val
             return True
@@ -1552,7 +1637,8 @@ V4 = ("recheck_fee", "vote_evict", "exit_suspended", "open_exclude", "vote_epoch
 V6 = V4 + ("oracle_optional", "sampled_shards")
 VERSIONS = {"v3": (), "v4": V4, "v5": V4 + ("oracle_optional",), "v6": V6,
             "v7": V6 + ("ring_guard", "slot_reuse", "exhaust_burn")}
-CURRENT = VERSIONS["v7"]
+VERSIONS["v8"] = VERSIONS["v7"] + ("small_rings", "node_caps", "keeper_fee", "write_on_success", "reserve_valve")
+CURRENT = VERSIONS["v8"]
 
 
 def version_of(fixes):

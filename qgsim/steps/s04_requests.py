@@ -92,12 +92,14 @@ def run(ctx):
     lazy = w.node_by_index[r.nodeIndex]
     lazy.b["online"] = False
     bal, bond, esc = w.ledger.balance(alice.id), c.nodes[r.nodeIndex].bond, r.escrow
-    early = c.invoke("ExpireRequest", alice.id, requestId=r.requestId)
+    early = c.invoke("ExpireRequest", alice.id, reward=c.keeper_fee(), requestId=r.requestId)
     ctx.check("can't expire before the 30-tick deadline", early["returnCode"] == C.ERR_WRONG_STATE)
     w.advance(31)
-    late = c.invoke("ExpireRequest", alice.id, requestId=r.requestId)
-    ctx.check("expired: user refunded the whole escrow", late["returnCode"] == C.OK and w.ledger.balance(alice.id) - bal == esc,
-              f"{esc} QU back")
+    late = c.invoke("ExpireRequest", alice.id, reward=c.keeper_fee(), requestId=r.requestId)
+    fees = 2 * c.keeper_fee()                     # v8: both expiry calls burned the keeper fee
+    ctx.check("expired: user refunded the whole escrow", late["returnCode"] == C.OK
+              and w.ledger.balance(alice.id) - bal == esc - fees,
+              f"{esc} QU back" + (f", less {fees} QU in keeper fees" if fees else ""))
     ctx.check("silent node loses minFee from its bond", bond - c.nodes[r.nodeIndex].bond == c.minFee)
     if "suspend_half" in c.fixes:
         ctx.check("with the fix, a small penalty doesn't suspend the node", c.nodes[r.nodeIndex].status == C.NODE_ACTIVE)

@@ -1,8 +1,8 @@
 # QGraft simulation report
 
-Run 2026-12-14 10:08 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
+Run 2026-12-14 14:00 UTC. Contract: **QGraft.h v3** (before the fixes). Backend for the 2B stand-in: `fake`.
 
-**196/196 checks passed. 20 findings.**
+**196/196 checks passed. 23 findings.**
 
 ## Findings
 
@@ -128,6 +128,24 @@ Found in step 14. Opening 128 sessions cost 128,000 QU in fees and locked every 
 
 **Proposed fix:** Ship idle-session eviction in the node software (pilot kit); optionally add a small minimum budget per session.
 
+### T8. One node can fill the sample table and push out everyone else's samples
+
+Found in step 14. A node that settles after every reply and never reveals held 11 unrevealed samples in a table of 32; 0 samples were skipped, so those answers were never checked. The large v7 tables only make this slower, and they make the contract's state expensive to digest every tick.
+
+**Proposed fix:** Cap each node at 4 unrevealed samples and 4 open checks: at the cap it can't settle or take new work until they resolve (v8). The tables can then shrink to about a third of v7's size.
+
+### T9. If the execution fee reserve runs out, users' escrow is stranded
+
+Found in step 14. Qubic stops running a contract's user procedures when its fee reserve is empty, so nobody can finalize a session: 1,794,000 QU stayed held here. END_EPOCH still runs.
+
+**Proposed fix:** In END_EPOCH, when the reserve is low, finalize sessions past their grace period or expiry and refund overdue requests (v8). Report the reserve in GetInfo.
+
+### T10. Keeper calls are free, so junk calls drain the fee reserve at no cost
+
+Found in step 14. 1,000 calls to ExpireSample for samples that don't exist cost the caller nothing. Qubic has no transaction fees, and the contract pays execution time for every call.
+
+**Proposed fix:** Keeper procedures (ExpireRequest, ExpireSample, FinalizeSession, ReassignPeer) take a small fee and burn it, which refills the contract's own reserve (v8: 100 QU, variable 19).
+
 ## Steps
 
 ### Step 01. Genesis: network, computors, contract
@@ -231,7 +249,7 @@ _22/22 checks, 0.0s_
 
 ### Step 05. Sessions and routing: random nodes, operator cap, signed receipts, batch settlement
 
-_17/17 checks, 0.4s_
+_17/17 checks, 0.5s_
 
 - ✅ user-00 got a session
 - ✅ all 24 sessions opened
@@ -239,7 +257,7 @@ _17/17 checks, 0.4s_
 - ✅ no node over its capacity
 - ✅ opening fee split like any fee; budget held in escrow
 - ✅ every reply verified and signed by its user — 144 replies
-- ✅ chat itself never touches the chain; only settlements do — 144 replies -> 48 settlement transactions
+- ✅ chat itself never touches the chain; only settlements (and the checks they trigger) do — 144 replies -> 48 settlement transactions
 - ✅ nodes paid exactly ask x settled tokens — 25,656 tokens settled for 56,341 QU
 - ✅ node can't settle more tokens than the user signed
 - ✅ another node can't settle someone else's session
@@ -261,7 +279,7 @@ _12/12 checks, 0.0s_
 - ✅ settlements created samples (at least one per batch) — 72 samples
 - ✅ doctored receipt fails the Merkle proof
 - ✅ every sample revealed with a valid proof — {'revealed': 72, 'peer_agreed': 72}
-- ✅ revealed receipts went to peer checks and passed
+- ✅ revealed receipts went to peer checks and passed — 72 checks, all verified
 - ✅ check rate falls for nodes that keep passing — check rates now: 5%, 8.88%, 21.09%, 28.12%, 50%
 - ✅ hider's settlement was sampled
 - ✅ sample still open inside the 120-tick window
@@ -322,7 +340,7 @@ _17/17 checks, 0.0s_
 
 ### Step 09. Evolution: hidden tests, miners, champion, graft, royalties
 
-_28/28 checks, 15.6s_
+_28/28 checks, 18.9s_
 
 - ✅ vote opens lineage 0 on the ternary model
 - ✅ 451 computors agree on the hidden-test commitment
@@ -353,7 +371,7 @@ _28/28 checks, 15.6s_
 - ✅ no account below zero
 - ✅ contract balance = what it owes, minus only the BEGIN_EPOCH re-check fees — shortfall 50,000 QU
 
-  - generator qpi-divmod-v1: expected answers from QPI div/mod, cached C++ (qgsim/engine/qpi/)
+  - generator qpi-divmod-v1: expected answers from QPI's div and mod, compiled and run (cached table) from qgsim/engine/qpi/
   - epoch 3: mining round 1
   -   miner-0: 4 seeds, claims practice score 81.93%
   -   miner-1: 7 seeds, claims practice score 82.00%
@@ -391,7 +409,7 @@ _11/11 checks, 0.1s_
 
 _2/2 checks, 0.0s_
 
-- ✅ ternary integer engine runs here — 100 answers in 0.02s = 6570 answers/s
+- ✅ ternary integer engine runs here — 100 answers in 0.01s = 7112 answers/s
 - ✅ two separate engine instances give bit-identical answers
 
   - machine: x86_64, 2 CPU threads, Python 3.13.18
@@ -399,7 +417,7 @@ _2/2 checks, 0.0s_
 
 ### Step 12. Scale: routing at 66, 300 and 600 nodes
 
-_16/16 checks, 11.4s_
+_16/16 checks, 14.7s_
 
 - ✅ 66 nodes: QU conserved and contract solvent
 - ✅ 66 nodes: no user turned away — 910 users, 6,456 replies
@@ -419,8 +437,8 @@ _16/16 checks, 11.4s_
 - ✅ bigger settlement batches cut on-chain transactions — 1216 -> 733 per 1,000 replies
 
   - 66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall
-  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2270 computor tx per 1,000 replies, 2.1s wall
-  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2680 computor tx per 1,000 replies, 5.7s wall
+  - 300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2270 computor tx per 1,000 replies, 3.1s wall
+  - 600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2680 computor tx per 1,000 replies, 7.3s wall
   - maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s
   - maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s
   - maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s
@@ -436,8 +454,8 @@ _16/16 checks, 11.4s_
 | Nodes | Operators | Delivered tok/s | Capacity tok/s | First token p50 / p95 / p99 | Reply p95 | Failovers (p50) | Cheaters caught | User+node tx / 1k replies | Computor tx / 1k replies | Wall time |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 66 | 33 | 1,599 | 3,300 | 0.35s / 18.23s / 27.14s | 31.5s | 7/7 (10.4s) | 1/1 | 860 | 1480 | 0.4s |
-| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2270 | 2.1s |
-| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2680 | 5.7s |
+| 300 | 231 | 6,923 | 15,000 | 0.35s / 8.06s / 15.08s | 22.3s | 75/77 (10.4s) | 6/6 | 898 | 2270 | 3.1s |
+| 600 | 483 | 13,768 | 30,000 | 0.35s / 8.39s / 15.23s | 22.8s | 200/206 (10.4s) | 11/12 | 895 | 2680 | 7.3s |
 
 Node profile: 4 parallel slots x 12.5 tokens/s, first token after 0.35s (assumed (Bob-class 4-core CPU, 2B ternary model)). Load: users arrive at about 60% of capacity, send 4-12 messages each, and think ~15s between messages. Delivered throughput is below 60% because the first minutes are ramp-up.
 
@@ -462,7 +480,7 @@ Skipped: run with --live to start real HTTP nodes on localhost.
 
 ### Step 14. Table exhaustion: filling every fixed-size table on purpose
 
-_3/3 checks, 0.4s_
+_3/3 checks, 0.5s_
 
 - ✅ v3: the attack overwrites live entries (expected for the earlier rules)
 - ✅ squatting every node session slot locks honest users out — 128 slots for 128,000 QU in opening fees
@@ -475,6 +493,9 @@ _3/3 checks, 0.4s_
   - v3: all 16 model slots used; 0 withdrawn for 16,000,160,000 QU; no new model can be proposed
   - v3: 256 useless submissions filled the epoch, and a real miner was refused; attacker cost 0 QU; computors spent 128,397 attestations judging them
   - capacity squatting is handled by node software, not the contract: nodes may close any session they host at once, so the pilot kit should evict sessions idle for more than a few minutes
+  - v3: one node that never reveals holds 11 unrevealed samples in a table of 32; 0 of everyone's samples were skipped
+  - v3: with the fee reserve empty, 1,794,000 QU of users' escrow stays held (of 1,794,000)
+  - v3: 1,000 junk keeper calls cost the caller 0 QU
   - at real table sizes, the 600-node scale run (v3) overwrote 2 live checks and 6 live samples, evicted 0 live votes, and skipped 0 checks and 0 samples
 
 ### Step 15. Audit: every QU accounted for

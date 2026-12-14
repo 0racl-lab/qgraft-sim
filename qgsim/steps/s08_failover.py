@@ -60,7 +60,7 @@ def run(ctx):
     out = first.settle(old)
     ctx.check("first node returns inside the grace period and settles the 3 signed replies",
               out and out["returnCode"] == C.OK and c.sessions[old].receiptsSettled == 3, f"paid {out and out['paid']} QU")
-    early = c.invoke("FinalizeSession", hana.id, sessionId=old)
+    early = c.invoke("FinalizeSession", hana.id, reward=c.keeper_fee(), sessionId=old)
     ctx.check("can't finalize before the grace period ends", early["returnCode"] == C.ERR_WRONG_STATE)
     w.advance(C.SESSION_GRACE_TICKS)
     bal = w.ledger.balance(hana.id)
@@ -76,7 +76,7 @@ def run(ctx):
         if s.nodeIndex == leaver.index and s.status == C.SESSION_OPEN:
             leaver.settle(sid)
             c.invoke("CloseSession", leaver.id, sessionId=sid)      # host closes: no grace needed
-            c.invoke("FinalizeSession", leaver.id, sessionId=sid)
+            c.invoke("FinalizeSession", leaver.id, reward=c.keeper_fee(), sessionId=sid)
     ctx.check("leaver has no open sessions", c.nodes[leaver.index].openSessions == 0)
     out = c.invoke("ExitNode", leaver.id)
     ctx.check("exit starts: no new work, bond held while old answers can still be checked",
@@ -107,7 +107,7 @@ def run(ctx):
         if s.nodeIndex == sus.index and s.status == C.SESSION_OPEN:
             sus.settle(sid)
             c.invoke("CloseSession", sus.id, sessionId=sid)
-            c.invoke("FinalizeSession", sus.id, sessionId=sid)
+            c.invoke("FinalizeSession", sus.id, reward=c.keeper_fee(), sessionId=sid)
     w.run_duties()                                    # keepers finalize its users' closed sessions
     n = c.nodes[sus.index]
     if "suspend_half" in c.fixes and n.status == C.NODE_ACTIVE:

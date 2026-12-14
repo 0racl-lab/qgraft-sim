@@ -139,7 +139,7 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
         if node.b["online"]:
             node.settle(u.session)
             c.invoke("CloseSession", node.id, sessionId=u.session)
-            c.invoke("FinalizeSession", node.id, sessionId=u.session)
+            c.invoke("FinalizeSession", node.id, reward=c.keeper_fee(), sessionId=u.session)
         else:
             u.close()
 
@@ -239,7 +239,7 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
             peaks["votes"] = max(peaks.get("votes", 0), len(c.votes))
             for sid, s in c.sessions.items():
                 if s.status == C.SESSION_CLOSING and c.tick >= s.finalizeTick:
-                    c.invoke("FinalizeSession", h("keeper"), sessionId=sid)
+                    c.invoke("FinalizeSession", h("keeper"), reward=c.keeper_fee(), sessionId=sid)
             total = c.totalOpenSessions
             if total:
                 share_samples.append(max(op.openSessions for op in c.operators) / total)

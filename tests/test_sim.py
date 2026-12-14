@@ -117,18 +117,25 @@ class TestEndToEnd(unittest.TestCase):
         ctx = self._run(())
         failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
         self.assertEqual(failed, [])
-        for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "T1", "T2", "T3", "T4", "T5", "T6", "T7"):
+        for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "T1", "T2", "T3", "T4", "T5", "T6", "T7",
+                    "T8", "T9", "T10"):
             self.assertIn(fid, ctx.findings)
 
-    def test_v4_to_v7_runs_pass_and_clear_contract_findings(self):
-        for v in ("v4", "v5", "v6", "v7"):
+    def test_v4_to_v8_runs_pass_and_clear_contract_findings(self):
+        for v in ("v4", "v5", "v6", "v7", "v8"):
             ctx = self._run(VERSIONS[v])
             failed = [(r.number, n) for r in ctx.results for n, ok, _ in r.checks if not ok]
             self.assertEqual(failed, [], v)
             for fid in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"):
                 self.assertNotIn(fid, ctx.findings, v)
-            if v == "v7":
+            if v in ("v7", "v8"):
                 for fid in ("T1", "T2", "T3", "T4", "T5", "T6", "T7"):
+                    self.assertNotIn(fid, ctx.findings, v)
+            if v == "v7":
+                for fid in ("T8", "T9", "T10"):
+                    self.assertIn(fid, ctx.findings, v)          # v7 still has the execution-fee issues
+            if v == "v8":
+                for fid in ("T8", "T9", "T10"):
                     self.assertNotIn(fid, ctx.findings, v)
 
 

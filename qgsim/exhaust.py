@@ -51,7 +51,8 @@ def ring_overwrite(fixes, size=64):
         n.b["settle_every"] = 2
     users = [w.user(f"ro-{i}", sig_kind="fast") for i in range(24)]
     for u in users:
-        u.open_session(mid, 400_000, 3000)
+        if u.open_session(mid, 400_000, 3000)["returnCode"] != C.OK:
+            continue                              # v8: nodes holding 4 unrevealed samples get no new sessions
         for k in range(12):
             u.chat(f"q{k}")
     alice = w.user("ro-requester", sig_kind="fast")
@@ -114,7 +115,7 @@ def session_block(fixes, size=64):
             continue
         node = u.node()
         c.invoke("CloseSession", node.id, sessionId=u.session)
-        c.invoke("FinalizeSession", node.id, sessionId=u.session)
+        c.invoke("FinalizeSession", node.id, reward=c.keeper_fee(), sessionId=u.session)
     return {"attempts": 3 * size, "refused": refused}
 
 
@@ -224,7 +225,67 @@ def capacity_squat(fixes, evict_after=None):
                 s = c.sessions.get(sid)
                 if s and s.status == C.SESSION_OPEN and s.nodeIndex == n.index:
                     c.invoke("CloseSession", n.id, sessionId=sid)
-                    c.invoke("FinalizeSession", n.id, sessionId=sid)
+                    c.invoke("FinalizeSession", n.id, reward=c.keeper_fee(), sessionId=sid)
         after = honest.open_session(mid, 100_000, 3000)["returnCode"]
     return {"slots": len(held), "cost_to_fill": bal0 - w.ledger.balance(squatter.id) + len(held) * c.minFee,
             "open_fee_burned_or_paid": len(held) * c.minFee, "honest_before": before, "honest_after": after}
+
+
+def sample_flood(fixes, size=32):
+    """One node settles after every reply and never reveals, trying to fill the sample table."""
+    w, mid, _ = mini_world(fixes, nodes=4, seed="flood")
+    c = w.contract
+    c.resize(checks=size, samples=size)
+    bad = w.nodes[0]
+    bad.b["reveal"] = False
+    bad.b["settle_every"] = 1
+    for n in w.nodes[1:]:
+        n.b["settle_every"] = 2
+    users = [w.user(f"sf-{i}", sig_kind="fast") for i in range(16)]
+    for u in users:
+        u.open_session(mid, 400_000, 3000)
+    for k in range(10):
+        for u in users:
+            u.chat(f"q{k}")
+    bad_open = sum(1 for s in c.samples.values()
+                   if s.status == C.SAMPLE_AWAITING and s.nodeIndex == bad.index)
+    if "node_caps" not in c.fixes:               # before v8 samples don't record their node
+        bad_open = sum(1 for s in c.samples.values() if s.status == C.SAMPLE_AWAITING
+                       and c.sessions[s.sessionId].nodeIndex == bad.index)
+    return {"bad_open": bad_open, "samples_skipped": c.samplesSkipped, "busy": w.metrics["settle_busy"],
+            "size": size}
+
+
+def reserve_valve(fixes):
+    """The fee reserve runs dry while users still have money in sessions."""
+    w, mid, _ = mini_world(fixes, nodes=3, seed="valve")
+    c = w.contract
+    users = [w.user(f"rv-{i}", sig_kind="fast") for i in range(6)]
+    for k, u in enumerate(users):
+        u.open_session(mid, 300_000, 3000, duration=200 if k % 2 else 50_000)
+        for q in range(3):
+            u.chat(f"q{q}")
+    for u in users[::2]:
+        u.close()                                # half close (grace period), half just expire
+    w.advance(C.SESSION_GRACE_TICKS + 250)
+    held_before = c.heldEscrow
+    c.feeReserve = 0                             # dormant: no user procedure can run any more
+    rep = w.end_epoch()
+    valve = rep.get("valve") or {"sessions": 0, "requests": 0, "refunded": 0}
+    inv = w.invariants()
+    return {"held_before": held_before, "held_after": c.heldEscrow, "valve": valve,
+            "conserved": inv["QU conserved (minted = balances + burned)"] and inv["contract holds exactly what it owes"]}
+
+
+def keeper_spam(fixes, calls=1000):
+    """Junk keeper calls: free before v8, each one burns the keeper fee in v8."""
+    w, mid, _ = mini_world(fixes, nodes=2, seed="spam")
+    c = w.contract
+    spammer = h("spammer")
+    w.fund(spammer, 10 ** 9)
+    before = w.ledger.balance(spammer)
+    reserve0 = 0
+    c.feeReserve = reserve0
+    for k in range(calls):
+        c.invoke("ExpireSample", spammer, reward=c.keeper_fee(), sampleId=10 ** 9 + k)
+    return {"calls": calls, "cost": before - w.ledger.balance(spammer), "reserve_gain": c.feeReserve - reserve0}

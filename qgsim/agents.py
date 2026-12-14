@@ -131,6 +131,14 @@ class NodeAgent:
             st["settled_count"] = count
             st.setdefault("roots", {})[root] = count      # keep each settled tree: older samples prove against it
             self.world.metrics["settles"] += 1
+            # v8 node software reveals its samples at once: the contract won't let it settle again until it has
+            if "node_caps" in self.world.contract.fixes and self.b.get("reveal_now", True):
+                for smp_id in out.get("sampleIds", []):
+                    smp = self.world.contract.samples.get(smp_id)
+                    if smp is not None and smp.status == C.SAMPLE_AWAITING:
+                        self.reveal(smp)
+        elif out["returnCode"] == C.ERR_BUSY:
+            self.world.metrics["settle_busy"] += 1      # v8: must reveal samples / wait for checks first
         return out
 
     def reveal(self, sample):
@@ -141,10 +149,19 @@ class NodeAgent:
         count = st["roots"][sample.receiptRoot]
         leaves = st["leaves"][:count]
         rc = st["receipts"][sample.receiptIndex]
-        return self.world.contract.invoke("RevealReceipt", self.id, sampleId=sample.sampleId,
-                                          inputHash=rc["inputHash"], outputCommit=rc["outputCommit"],
-                                          outputTokens=rc["tokens"],
-                                          proof=merkle.proof(leaves, sample.receiptIndex))
+        c = self.world.contract
+        out = c.invoke("RevealReceipt", self.id, sampleId=sample.sampleId,
+                       inputHash=rc["inputHash"], outputCommit=rc["outputCommit"],
+                       outputTokens=rc["tokens"],
+                       proof=merkle.proof(leaves, sample.receiptIndex))
+        # v8 peers check as soon as they're picked: open checks hold the server back until they resolve
+        if "node_caps" in c.fixes and out["returnCode"] == C.OK and out.get("checkId", C.NONE) != C.NONE:
+            chk = c.checks.get(out["checkId"])
+            if chk is not None and chk.status == C.CHECK_PEER:
+                res = self.world.node_by_index[chk.checkerIndex].peer_check(chk)
+                if res is not None:
+                    self.world.metrics["prompt_peer_checks"] += 1
+        return out
 
     # ---------------------------------------------------------------- peer checks
     def peer_check(self, check):
