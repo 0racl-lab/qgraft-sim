@@ -153,6 +153,7 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
             m["cap_relaxed"] += 1
         return True
 
+    peaks = {}
     while ev:
         now, _, kind, data = heapq.heappop(ev)
         if now > horizon:
@@ -231,6 +232,11 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
         elif kind == "duties":
             done = w.run_duties(rounds=2)
             m.update({f"duty_{k}": v for k, v in done.items()})
+            for name in ("sessions", "checks", "samples", "requests"):      # peak live entries, for sizing the rings
+                ring = getattr(c, name)
+                live = sum(1 for r in ring.slots.values() if ring.live(r))
+                peaks[name] = max(peaks.get(name, 0), live)
+            peaks["votes"] = max(peaks.get("votes", 0), len(c.votes))
             for sid, s in c.sessions.items():
                 if s.status == C.SESSION_CLOSING and c.tick >= s.finalizeTick:
                     c.invoke("FinalizeSession", h("keeper"), sessionId=sid)
@@ -290,6 +296,7 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
         "max_operator_share": round(max(share_samples), 3) if share_samples else 0,
         "big_operator_node_share": round(c.operators[0].nodes / n_nodes, 3),
         "cap_relaxed": m["cap_relaxed"],
+        "ring_peaks": dict(peaks),
         "checks_overwritten": c.checks.overwritten_live,
         "samples_overwritten": c.samples.overwritten_live,
         "votes_evicted_live": c.votes_evicted_live,
