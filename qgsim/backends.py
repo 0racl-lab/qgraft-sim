@@ -68,9 +68,9 @@ class TernaryBackend:
         return self._cache[key]
 
     def run(self, prompt, max_tokens, seeds=()):
-        """Returns (text, tokens). Prompts look like '23+45='."""
+        """Returns (text, tokens). Prompts look like '23+45=' or, for QPI div/mod, '23/05=' and '23%05='."""
         self.calls += 1
-        if not (len(prompt) == 6 and prompt[2] in "+-" and prompt[5] == "="):
+        if not (len(prompt) == 6 and prompt[2] in "+-/%" and prompt[5] == "="):
             return "", 1
         out = T.generate(self.weights(seeds), [prompt])[0]
         return out[:max_tokens], min(len(out), max_tokens)

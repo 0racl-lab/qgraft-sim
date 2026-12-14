@@ -10,7 +10,8 @@ from qgsim.engine import evolve as E
 from qgsim.agents import MinerAgent
 
 TITLE = "Evolution: hidden tests, miners, champion, graft, royalties"
-SUMMARY = ("Shareholders open a subtraction lineage on the ternary model. Computors commit to secret tests, "
+SUMMARY = ("Shareholders open a QPI lineage on the ternary model: QPI's div and mod, where a zero divisor gives 0. "
+           "Expected answers come from compiled QPI code. Computors commit to secret tests, "
            "miners hill-climb seeds on public practice data, computors judge on the hidden tests, and the "
            "winner's seeds are grafted and earn royalties.")
 
@@ -37,10 +38,13 @@ def run(ctx):
     ctx.check("vote opens lineage 0 on the ternary model", lin.open == 1 and lin.modelId == mt)
 
     # public practice data and guard (miners see these)
-    practice = T.make_problems(np.random.default_rng(1001), PRACTICE_N, "-")
-    guard = T.make_problems(np.random.default_rng(1002), 600, "+")
+    practice = T.make_problems(np.random.default_rng(1001), PRACTICE_N, "qpi")
+    guard = T.make_problems(np.random.default_rng(1002), 600, "mix", subtract_share=0.5)
     guard_tf = T.token_accuracy(base, *T.training_examples(guard))
-    species = E.Species("subtractor", "-", "+", practice, guard, guard_tf - 0.01, 0)
+    species = E.Species("qpi-divmod", "qpi", "+-", practice, guard, guard_tf - 0.01, 0)
+    from qgsim.engine import qpi_ref
+    ctx.note("generator qpi-divmod-v1: expected answers from QPI's div and mod, compiled and run "
+             + ("just now" if qpi_ref.SOURCE == "compiled" else "(cached table)") + " from qgsim/engine/qpi/")
 
     rounds = ctx.config.get("evo_rounds") or (2 if quick else 5)
     best = None
@@ -58,7 +62,7 @@ def run(ctx):
         for u in users:
             u.open_session(mt, 50_000, 3000, lineage=lid)
             for i in range(8):
-                u.chat(f"{60 + i:02d}-{11 + 3 * i:02d}=", max_tokens=3)
+                u.chat(f"{60 + i:02d}{'/%'[i % 2]}{(3 * i) % 12:02d}=", max_tokens=3)   # QPI div/mod tasks, some with a zero divisor
             u.node().settle(u.session)
         done = w.run_duties()
         ctx.check("answers from the evolved organism pass peer checks (everyone rebuilds the same weights)",
@@ -85,8 +89,8 @@ def _round(ctx, w, c, lid, lin, base, species, guard, budget, rnd, first):
     out = w.computors.vote_until_decided("CommitHiddenTests", lambda: (h(secret),), lineageId=lid)
     say("451 computors agree on the hidden-test commitment", out.get("decided") and lin.testCommit == h(secret))
     rng = np.random.default_rng(int.from_bytes(secret[:8], "little"))
-    hidden_sub = T.make_problems(rng, HIDDEN_N, "-")
-    hidden_add = T.make_problems(rng, HIDDEN_N // 2, "+")
+    hidden_sub = T.make_problems(rng, HIDDEN_N, "qpi")                          # the skill: QPI div and mod
+    hidden_add = T.make_problems(rng, HIDDEN_N // 2, "mix", subtract_share=0.5)  # guard: + and -
     hidden_guard_floor = T.accuracy(base, hidden_add) - 0.02
 
     # 2. miners work and submit

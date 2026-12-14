@@ -2,7 +2,7 @@
 
 A stepped, end-to-end simulation of **[QGraft](https://github.com/0racl-lab/qgraft)**, the proposed Qubic market for verifiable AI inference.
 
-It runs the whole system on one laptop, with no VPS, no GPU and no Qubic node: model listing, node operators, routing, chat sessions, signed receipts, settlement, peer checks, disputes, slashing, the fee split, evolution by miners, epoch payouts and governance. Every step checks its own results. Every step also checks that no QU is created or lost, and that the contract always holds what it owes.
+It runs the whole system on one laptop, with no VPS, no GPU and no Qubic node: model listing, node operators, routing, work sessions, signed receipts, settlement, peer checks, disputes, slashing, the fee split, evolution by miners, epoch payouts and governance. Every step checks its own results. Every step also checks that no QU is created or lost, and that the contract always holds what it owes.
 
 The core is a Python copy of [`contracts/QGraft.h`](https://github.com/0racl-lab/qgraft/blob/main/contracts/QGraft.h), procedure by procedure, so a run exercises the same rules the Qubic contract would. Running it against v3 of the contract found 10 issues in the contract and 3 in its routing defaults. v4 fixes all but one. v5 made the two proposed oracles optional, v6 checks model files by sampling, and v7, the current version, closes seven table-exhaustion attacks; see [Findings](#findings) and [Contract versions](#contract-versions).
 
@@ -48,7 +48,7 @@ Steps 1 to 10 share one simulated network and build on each other, like a story.
 | 06 Receipts | Settlements sample receipts; nodes reveal them with Merkle proofs | Doctored receipts fail; hiding receipts costs bond |
 | 07 Checks | A cheater, a lying peer, a silent peer, a node withholding prompts, faulty computors and racing computors | Cheaters are caught and slashed, users refunded, and the catching peer paid. Outcomes come from the 451-computor quorum |
 | 08 Failover | Nodes drop mid-session; users fail over; a node returns within the grace period; nodes exit | Grace-period settlement, refunds, bond release |
-| 09 Evolution | Real Aigarth-style mining on the ternary model: hidden-test commit, miners, a cheating miner, champion re-scoring, a graft, royalties | Only seeds that beat the champion on hidden tests are grafted; cheaters' deposits are burned; seed authors earn royalties |
+| 09 Evolution | Real Aigarth-style mining on the ternary model for a QPI skill (`div` and `mod`, where a zero divisor gives 0), with expected answers from compiled QPI code: hidden-test commit, miners, a cheating miner, champion re-scoring, a graft, royalties | Only seeds that beat the champion on hidden tests are grafted; cheaters' deposits are burned; seed authors earn royalties |
 | 10 Economics | Dividend vote, verifier pay, a fee-split vote that should be refused | Votes are guarded; payouts are exact |
 | 11 Calibrate | Times the integer engine here, and a real model if one is configured | Node speed is measured where possible, not assumed |
 | 12 Scale | Discrete-event runs at 66, 300 and 600 nodes, with 3% of nodes failing and 2% cheating, plus parameter sweeps | Throughput, time to first token, failover, on-chain load, operator spread |
@@ -57,6 +57,14 @@ Steps 1 to 10 share one simulated network and build on each other, like a story.
 | 15 Audit | Final invariants, where every QU went, transaction counts | Nothing created, nothing lost |
 
 Run one step with `--step N`. Steps 1 to N−1 then run quietly first, because each step depends on the state the earlier ones built.
+
+## The QPI lineage
+
+QGraft is a Qubic specialist, so the evolution step improves a QPI skill rather than arithmetic. The toy task is QPI's own integer semantics: contracts must use `div` and `mod` instead of `/` and `%`, and those return 0 for a zero divisor, where plain C++ would crash. Prompts look like `17/05=` and `17%00=`.
+
+The generator never decides what's right in Python. `qgsim/engine/qpi/table.cpp` includes `div` and `mod` exactly as defined in QGraft's mock QPI, is compiled with g++ or clang and run over every pair 0–99, and its output is the answer key, cached in `table.txt` with the hash of its sources. That is the README's principle in miniature: Qubic's own code, not a judge, decides what counts as an improvement. Confirm the zero-divisor result against qubic/core's `qpi.h`.
+
+The base model learns addition and subtraction well and `div`/`mod` only partly (about 68% and 46% on fresh problems). Over five epochs of the export run, miners graft 19 seeds, the champion improves within each epoch, and the cheating miner is rejected every time. Gains are small, as in the prototype: random seed flips nudge a model, they don't teach it a new skill quickly.
 
 ## Findings
 
@@ -88,7 +96,7 @@ These came out of running the simulation against QGraft.h v3. Each fix is in v4 
 
 ## Scale results (from the last runs)
 
-The node profile is assumed: a Bob-class 4-core CPU running a 2B ternary model, giving 4 parallel slots × 12.5 tokens/s = 50 tokens/s per node. Users arrive at about 60% of capacity; 3% of nodes fail and 2% cheat.
+The node profile is assumed: a Bob-class 4-core CPU running a 2B ternary model (a conservative upper bound; the planned specialist is about 500M), giving 4 parallel slots × 12.5 tokens/s = 50 tokens/s per node. Users arrive at about 60% of capacity; 3% of nodes fail and 2% cheat.
 
 | Nodes | First token p95: v3 → v4 | Computor tx per 1,000 replies: v3 → v4 | User+node tx per 1,000 replies | Failover p50 | Wall time |
 |---|---|---|---|---|---|
@@ -99,7 +107,7 @@ The node profile is assumed: a Bob-class 4-core CPU running a 2B ternary model, 
 Throughput is the same in both versions (about 1,600, 6,900 and 13,800 tokens/s delivered; the median first token arrives in 0.35 s).
 
 What the numbers say:
-- **The chain carries money and proofs, not chat.** About 0.9 transactions per reply, mostly session open and close, settlements, reveals and peer checks. Larger batches and longer sessions bring this down.
+- **The chain carries money and proofs, not prompts or answers.** About 0.9 transactions per reply, mostly session open and close, settlements, reveals and peer checks. Larger batches and longer sessions bring this down.
 - **The tail latency comes from routing, not raw capacity.** Sessions stay on their node, so the per-node session limit (R1) matters more than total throughput.
 - **Computor load comes from disputes and silent peers.** Trying a second peer (R3) cut it by about three quarters. What computors earn for that work (F8) is still open.
 
@@ -107,7 +115,7 @@ What the numbers say:
 
 | Backend | Used for | Notes |
 |---|---|---|
-| `ternary` | Model 0 in steps 2–10 and 13 | QGraft's own integer-only ternary model. It gives bit-identical answers on any machine, so peer and computor checks re-run for real, including evolved lineages |
+| `ternary` | Model 0 in steps 2–10 and 13 | QGraft's own integer-only ternary model, a tiny stand-in for the real specialist. It does addition and subtraction well and QPI's `div` and `mod` only partly, which gives evolution a QPI skill to improve. It gives bit-identical answers on any machine, so peer and computor checks re-run for real, including evolved lineages |
 | `fake` (default for the 2B stand-in) | Model 1 and all of step 12 | Deterministic text and token counts derived from the input hash. Free to run, so hundreds of nodes fit on a laptop; speed comes from the node profile |
 | `openai` | `--backend openai` | Any OpenAI-compatible server. Set `QGSIM_OPENAI_URL` (default `http://localhost:11434/v1`), `QGSIM_OPENAI_MODEL` (default `qwen2.5:0.5b`) and optionally `QGSIM_OPENAI_KEY`. Step 11 then measures it and step 12 uses the measured profile |
 
@@ -140,6 +148,8 @@ qgsim/live.py           HTTP nodes for step 13
 qgsim/merkle.py         receipt trees and proofs
 qgsim/crypto.py         hashing and signatures
 qgsim/engine/           QGraft's ternary model and evolve.py (vendored)
+qgsim/engine/qpi/       QPI's div and mod in C++; compiled and run to produce the expected answers
+tools/train_model.py    retrains the ternary base model (about a minute)
 qgsim/steps/            the 15 steps
 tests/                  unit tests + end-to-end runs in both modes
 reports/                the last run's reports
@@ -149,9 +159,9 @@ site/                   the mockup pages (market/, chat/), builders and dc-lite.
 
 ## Mockup site
 
-The simulation also drives two front-end mockups: **QGraft Chat** for people who chat, and
-**QGraft Market** for the people who run the network (nodes, GPU rentals, lineages, training,
-tests, checks). To build them as a plain static site:
+The simulation also drives two front-end mockups: **QGraft** itself, the tool developers and
+computors use (writing QPI, reviewing proposals, audits, docs), and **QGraft Market** for the people
+who run the network (nodes, GPU rentals, lineages, training, tests, checks). To build them as a plain static site:
 
 ```
 python3 export_market.py          # simulate, write reports/market.json (about 25 s)

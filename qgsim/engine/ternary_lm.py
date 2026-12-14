@@ -27,7 +27,7 @@ The model sees the prompt "23+45=" and must GENERATE the answer digits.
 import numpy as np
 
 # ---------------------------------------------------------------- vocabulary
-VOCAB = list("0123456789+-=") + ["_"]          # "_" = padding
+VOCAB = list("0123456789+-/%=") + ["_"]       # "_" = padding; "/" and "%" are QPI div and mod
 STOI = {c: i for i, c in enumerate(VOCAB)}
 V = len(VOCAB)
 PAD = STOI["_"]
@@ -36,17 +36,34 @@ ANS_LEN = 3             # "068"
 WINDOW = PROMPT_LEN + ANS_LEN - 1   # longest prefix the model ever reads
 
 
-def make_problems(rng, n, op, subtract_share=None):
-    """Return a list of (prompt, answer) strings."""
+def make_problems(rng, n, op, subtract_share=None, qpi_share=None, zero_share=0.1):
+    """Return a list of (prompt, answer) strings.
+
+    op: "+", "-", "/" (QPI div), "%" (QPI mod), "qpi" (div or mod at random),
+    or "mix": "+" and "-" (subtract_share of them "-"), plus qpi_share of div/mod.
+    For "/" and "%" the answer follows QPI semantics: a zero divisor gives 0,
+    and every expected answer comes from compiled QPI code (qpi_ref)."""
     out = []
     for _ in range(n):
         o = op
         if op == "mix":
-            o = "-" if rng.random() < subtract_share else "+"
+            if qpi_share and rng.random() < qpi_share:
+                o = "qpi"
+            else:
+                o = "-" if rng.random() < (subtract_share or 0) else "+"
+        if o == "qpi":
+            o = "/" if rng.random() < 0.5 else "%"
         a, b = int(rng.integers(0, 100)), int(rng.integers(0, 100))
-        if o == "-" and b > a:
-            a, b = b, a
-        ans = a + b if o == "+" else a - b
+        if o in "/%":
+            if rng.random() < zero_share:
+                b = 0
+            from . import qpi_ref
+            q, r = qpi_ref.table()[(a, b)]
+            ans = q if o == "/" else r
+        else:
+            if o == "-" and b > a:
+                a, b = b, a
+            ans = a + b if o == "+" else a - b
         out.append((f"{a:02d}{o}{b:02d}=", f"{ans:03d}"))
     return out
 

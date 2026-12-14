@@ -4,7 +4,7 @@
   "fixes": [],
   "version": "v3",
   "seed": "qgsim",
-  "live": true,
+  "live": false,
   "live_nodes": 4,
   "quick": false,
   "minutes": 10,
@@ -14,8 +14,8 @@
    600
   ]
  },
- "passed": 201,
- "total": 201,
+ "passed": 196,
+ "total": 196,
  "findings": {
   "F9": {
    "title": "A proposal whose shards never verify keeps its deposit forever",
@@ -49,7 +49,7 @@
   },
   "F5": {
    "title": "OpenSession can hand a user straight back to the node it just failed over from",
-   "detail": "The contract can't know a node is offline, so it stays eligible: in 200 trial picks the dead node came back 29 times (~1 in 9). Each bad pick costs the user a transaction and locks that session's budget for the 120-tick grace period.",
+   "detail": "The contract can't know a node is offline, so it stays eligible whenever it has a free slot: in 200 trial picks the dead node came back 14 times (~1 in 10). Each bad pick costs the user a transaction and locks that session's budget for the 120-tick grace period.",
    "fix": "Add an optional excludeNode input to OpenSession (implemented here as fix 'open_exclude'); longer term, let nodes publish a heartbeat that PickNode can respect.",
    "step": 8
   },
@@ -73,7 +73,7 @@
   },
   "F8": {
    "title": "Computors are effectively unpaid for checks at these fee levels",
-   "detail": "This epoch's verifier pool was 2,380 QU against 6,356 attestations (about 454 per decided check, since every computor that sees the check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and the pool just carries over. The work per check is fixed while the pool scales with prices.",
+   "detail": "This epoch's verifier pool was 1,380 QU against 6,356 attestations (about 454 per decided check, since every computor that sees the check attests until 451 agree). That is under 1 QU per attestation, so nobody is paid and the pool just carries over. The work per check is fixed while the pool scales with prices.",
    "fix": "Pay per decided check (split among the computors whose vote matched the outcome), cap attestations at the quorum, or set a minimum check fee. Worth modelling before the pilot.",
    "step": 10
   },
@@ -143,7 +143,7 @@
    "number": 1,
    "title": "Genesis: network, computors, contract",
    "skipped": null,
-   "seconds": 0.0014028549194335938,
+   "seconds": 0.0012083053588867188,
    "checks": [
     [
      "676 computors, quorum 451",
@@ -196,7 +196,7 @@
    "number": 2,
    "title": "Model listing: ProposeModel, shard checks, shareholder vote",
    "skipped": null,
-   "seconds": 0.006294727325439453,
+   "seconds": 0.005791425704956055,
    "checks": [
     [
      "ternary demo model proposed",
@@ -285,7 +285,7 @@
    "number": 3,
    "title": "Operators and nodes: bonds, hosting, prices, capacity",
    "skipped": null,
-   "seconds": 0.0004687309265136719,
+   "seconds": 0.00034356117248535156,
    "checks": [
     [
      "a node can't register without an operator",
@@ -412,7 +412,7 @@
    "number": 4,
    "title": "Single requests: escrow, answer, fee split, HttpRead, expiry",
    "skipped": null,
-   "seconds": 0.007020711898803711,
+   "seconds": 0.0064427852630615234,
    "checks": [
     [
      "request accepted and assigned",
@@ -467,7 +467,7 @@
     [
      "every sampled honest answer verified by a peer",
      true,
-     "5 peer checks"
+     "7 peer checks"
     ],
     [
      "request waits for the oracle",
@@ -534,7 +534,7 @@
    "number": 5,
    "title": "Sessions and routing: random nodes, operator cap, signed receipts, batch settlement",
    "skipped": null,
-   "seconds": 0.4495234489440918,
+   "seconds": 0.3675086498260498,
    "checks": [
     [
      "user-00 got a session",
@@ -632,7 +632,7 @@
    "number": 6,
    "title": "Receipt sampling: random receipts revealed with Merkle proofs",
    "skipped": null,
-   "seconds": 0.012917757034301758,
+   "seconds": 0.010286569595336914,
    "checks": [
     [
      "settlements created samples (at least one per batch)",
@@ -657,7 +657,7 @@
     [
      "check rate falls for nodes that keep passing",
      true,
-     "check rates now: 5%, 6.66%, 8.88%, 15.81%, 21.09%, 37.5%, 50%"
+     "check rates now: 5%, 8.88%, 21.09%, 28.12%, 50%"
     ],
     [
      "hider's settlement was sampled",
@@ -704,7 +704,7 @@
    "number": 7,
    "title": "Checks and disputes: cheaters, lying peers, silent peers, faulty computors",
    "skipped": null,
-   "seconds": 0.08640646934509277,
+   "seconds": 0.06257891654968262,
    "checks": [
     [
      "user signs: it can't tell a wrong sum from a right one without running the model",
@@ -798,7 +798,7 @@
    "number": 8,
    "title": "Failover, grace periods and leaving the network",
    "skipped": null,
-   "seconds": 0.016503095626831055,
+   "seconds": 0.012712955474853516,
    "checks": [
     [
      "3 replies signed, not yet settled (node settles every 4)",
@@ -828,7 +828,7 @@
     [
      "first node returns inside the grace period and settles the 3 signed replies",
      true,
-     "paid 1044 QU"
+     "paid 1201 QU"
     ],
     [
      "can't finalize before the grace period ends",
@@ -838,7 +838,7 @@
     [
      "finalized by a keeper: unused budget refunded to the user",
      true,
-     "147,956 QU back"
+     "147,799 QU back"
     ],
     [
      "leaver has no open sessions",
@@ -893,7 +893,7 @@
    "number": 9,
    "title": "Evolution: hidden tests, miners, champion, graft, royalties",
    "skipped": null,
-   "seconds": 19.300636768341064,
+   "seconds": 15.625629901885986,
    "checks": [
     [
      "vote opens lineage 0 on the ternary model",
@@ -923,7 +923,7 @@
     [
      "champion re-scored on this epoch's hidden tests",
      true,
-     "champion 33.6%"
+     "champion 55.9%"
     ],
     [
      "cheater's claim didn't reproduce: rejected, deposit burned",
@@ -968,7 +968,7 @@
     [
      "champion re-scored on this epoch's hidden tests",
      true,
-     "champion 35.8%"
+     "champion 55.5%"
     ],
     [
      "QGraft.h: computors can't attest this epoch's submissions (vote already decided last epoch)",
@@ -983,7 +983,7 @@
     [
      "best verified challenger grafted onto the lineage",
      true,
-     "miner-0: +9 seeds, hidden 35.8% -> 36.4%"
+     "miner-0: +6 seeds, hidden 55.5% -> 56.4%"
     ],
     [
      "new champion score recorded",
@@ -1018,7 +1018,7 @@
     [
      "royalties paid to the seed author at epoch end",
      true,
-     "miner-0 earned 405 QU"
+     "miner-0 earned 408 QU"
     ],
     [
      "QU conserved: minted = balances + burned",
@@ -1037,22 +1037,23 @@
     ]
    ],
    "notes": [
+    "generator qpi-divmod-v1: expected answers from QPI div/mod, cached C++ (qgsim/engine/qpi/)",
     "epoch 3: mining round 1",
-    "  miner-0: 11 seeds, claims practice score 72.42%",
-    "  miner-1: 9 seeds, claims practice score 72.73%",
+    "  miner-0: 4 seeds, claims practice score 81.93%",
+    "  miner-1: 7 seeds, claims practice score 82.00%",
     "  miner-cheat: 5 seeds, claims practice score 99.99%",
-    "  miner-0: hidden 33.3%, guard ok, claim reproduced",
-    "  miner-1: hidden 33.6%, guard ok, claim reproduced",
-    "  miner-cheat: hidden 33.4%, guard ok, claim did NOT reproduce",
+    "  miner-0: hidden 55.9%, guard ok, claim reproduced",
+    "  miner-1: hidden 55.5%, guard ok, claim reproduced",
+    "  miner-cheat: hidden 55.9%, guard ok, claim did NOT reproduce",
     "epoch 4: mining round 2",
-    "  miner-0: 9 seeds, claims practice score 72.42%",
-    "  miner-1: 13 seeds, claims practice score 72.71%",
+    "  miner-0: 6 seeds, claims practice score 82.13%",
+    "  miner-1: 6 seeds, claims practice score 82.20%",
     "  miner-cheat: 5 seeds, claims practice score 99.99%",
     "switching on fix 'vote_epoch_key' from here so the rest of the flow can be shown",
-    "  miner-0: hidden 36.4%, guard ok, claim reproduced",
-    "  miner-1: hidden 36.3%, guard ok, claim reproduced",
-    "  miner-cheat: hidden 35.8%, guard ok, claim did NOT reproduce",
-    "lineage now 9 seeds (72 bytes) changing 24 of 97,792 weights"
+    "  miner-0: hidden 56.4%, guard ok, claim reproduced",
+    "  miner-1: hidden 56.1%, guard ok, claim reproduced",
+    "  miner-cheat: hidden 55.5%, guard ok, claim did NOT reproduce",
+    "lineage now 6 seeds (48 bytes) changing 14 of 102,400 weights"
    ],
    "data": {}
   },
@@ -1060,7 +1061,7 @@
    "number": 10,
    "title": "Epoch economics and governance: verifier pay, dividends, guarded votes",
    "skipped": null,
-   "seconds": 0.16769695281982422,
+   "seconds": 0.13657665252685547,
    "checks": [
     [
      "vote sets 20% of the burn share to go to shareholders",
@@ -1095,7 +1096,7 @@
     [
      "pool too small to pay 1 QU per attestation: it carries over, nothing lost",
      true,
-     "2,380 QU over 6,356 attestations"
+     "1,380 QU over 6,356 attestations"
     ],
     [
      "F1 shortfall grows by one ContentRead fee per epoch",
@@ -1125,12 +1126,12 @@
    "number": 11,
    "title": "Calibrate: measure this machine and the chosen backend",
    "skipped": null,
-   "seconds": 0.04314613342285156,
+   "seconds": 0.03456306457519531,
    "checks": [
     [
      "ternary integer engine runs here",
      true,
-     "100 answers in 0.02s = 5138 answers/s"
+     "100 answers in 0.02s = 6570 answers/s"
     ],
     [
      "two separate engine instances give bit-identical answers",
@@ -1148,7 +1149,7 @@
    "number": 12,
    "title": "Scale: routing at 66, 300 and 600 nodes",
    "skipped": null,
-   "seconds": 17.37520480155945,
+   "seconds": 11.379940271377563,
    "checks": [
     [
      "66 nodes: QU conserved and contract solvent",
@@ -1232,9 +1233,9 @@
     ]
    ],
    "notes": [
-    "66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.5s wall",
-    "300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2270 computor tx per 1,000 replies, 3.5s wall",
-    "600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2680 computor tx per 1,000 replies, 8.5s wall",
+    "66 nodes: 1,599 tok/s delivered (capacity 3,300), first token p50 0.35s / p95 18.23s, failover p50 10.4s, 860 user+node tx and 1480 computor tx per 1,000 replies, 0.4s wall",
+    "300 nodes: 6,923 tok/s delivered (capacity 15,000), first token p50 0.35s / p95 8.06s, failover p50 10.4s, 898 user+node tx and 2270 computor tx per 1,000 replies, 2.1s wall",
+    "600 nodes: 13,768 tok/s delivered (capacity 30,000), first token p50 0.35s / p95 8.39s, failover p50 10.4s, 895 user+node tx and 2680 computor tx per 1,000 replies, 5.7s wall",
     "maxSessions 16: first token p95 18.23s, p99 27.14s, 1,599 tok/s",
     "maxSessions  8: first token p95 7.37s, p99 11.02s, 1,630 tok/s",
     "maxSessions  6: first token p95 3.22s, p99 6.95s, 1,645 tok/s",
@@ -1254,7 +1255,7 @@
       "op_cap_bps": 2500,
       "max_sessions": 16,
       "sim_minutes": 10,
-      "wall_seconds": 0.5,
+      "wall_seconds": 0.4,
       "profile": {
        "slots": 4,
        "stream_tps": 12.5,
@@ -1324,7 +1325,7 @@
       "op_cap_bps": 2500,
       "max_sessions": 16,
       "sim_minutes": 10,
-      "wall_seconds": 3.5,
+      "wall_seconds": 2.1,
       "profile": {
        "slots": 4,
        "stream_tps": 12.5,
@@ -1394,7 +1395,7 @@
       "op_cap_bps": 2500,
       "max_sessions": 16,
       "sim_minutes": 10,
-      "wall_seconds": 8.5,
+      "wall_seconds": 5.7,
       "profile": {
        "slots": 4,
        "stream_tps": 12.5,
@@ -1466,7 +1467,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1536,7 +1537,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 8,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1605,7 +1606,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 6,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1676,7 +1677,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.5,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1746,7 +1747,7 @@
        "op_cap_bps": 10000,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.7,
+       "wall_seconds": 0.4,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1887,7 +1888,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.9,
+       "wall_seconds": 0.3,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -1956,7 +1957,7 @@
        "op_cap_bps": 2500,
        "max_sessions": 16,
        "sim_minutes": 10,
-       "wall_seconds": 0.6,
+       "wall_seconds": 0.3,
        "profile": {
         "slots": 4,
         "stream_tps": 12.5,
@@ -2025,53 +2026,17 @@
   {
    "number": 13,
    "title": "Live: real HTTP nodes on this machine, one killed mid-chat",
-   "skipped": null,
-   "seconds": 2.158600330352783,
-   "checks": [
-    [
-     "4 HTTP nodes listening on localhost",
-     true,
-     "44455, 33149, 42319, 36411"
-    ],
-    [
-     "user failed over to another live node and got its answer",
-     true,
-     "6 ms including the refused connection"
-    ],
-    [
-     "all 30 messages answered over HTTP",
-     true,
-     ""
-    ],
-    [
-     "samples from live sessions revealed and checked",
-     true,
-     "{'revealed': 13, 'peer_agreed': 9, 'peer_silent': 4, 'server_right': 4}"
-    ],
-    [
-     "QU conserved in the live run",
-     true,
-     ""
-    ]
-   ],
-   "notes": [
-    "per-message round trip incl. signing: p50 5 ms, p95 10 ms (ternary backend)"
-   ],
-   "data": {
-    "live": {
-     "p50_ms": 5,
-     "p95_ms": 10,
-     "failover_ms": 6,
-     "backend": "ternary",
-     "nodes": 4
-    }
-   }
+   "skipped": "run with --live to start real HTTP nodes on localhost",
+   "seconds": 9.5367431640625e-06,
+   "checks": [],
+   "notes": [],
+   "data": {}
   },
   {
    "number": 14,
    "title": "Table exhaustion: filling every fixed-size table on purpose",
    "skipped": null,
-   "seconds": 0.5327081680297852,
+   "seconds": 0.3912975788116455,
    "checks": [
     [
      "v3: the attack overwrites live entries (expected for the earlier rules)",
@@ -2105,7 +2070,7 @@
    "number": 15,
    "title": "Audit: every QU accounted for",
    "skipped": null,
-   "seconds": 0.00046372413635253906,
+   "seconds": 0.0003681182861328125,
    "checks": [
     [
      "QU conserved: minted = balances + burned",
@@ -2141,35 +2106,35 @@
    "notes": [
     "    model proposer: -2,000,280,000 QU",
     "         operators: -1,800,110,000 QU",
-    "  users and others: -5,165,926 QU",
-    "            miners: -1,999,595 QU",
+    "  users and others: -5,166,083 QU",
+    "            miners: -1,999,592 QU",
     "    model creators: +1,150 QU",
     "      shareholders: +1,352 QU",
-    "            burned: +2,522,914 QU",
-    "             nodes: +100,165,056 QU",
-    "   contract (held): +3,704,865,049 QU",
+    "            burned: +2,522,962 QU",
+    "             nodes: +100,166,167 QU",
+    "   contract (held): +3,704,864,044 QU",
     "15,731 user/node/keeper transactions, 15,264 computor attestations",
-    "burned 2,522,914 QU in total, of which 201,150 from slashed bonds and 360,000 oracle fees"
+    "burned 2,522,962 QU in total, of which 201,150 from slashed bonds and 360,000 oracle fees"
    ],
    "data": {
     "flows": {
      "model proposer": -2000280000,
      "operators": -1800110000,
-     "users and others": -5165926,
-     "miners": -1999595,
+     "users and others": -5166083,
+     "miners": -1999592,
      "model creators": 1150,
      "shareholders": 1352,
-     "burned": 2522914,
-     "nodes": 100165056,
-     "contract (held)": 3704865049
+     "burned": 2522962,
+     "nodes": 100166167,
+     "contract (held)": 3704864044
     },
     "tx": {
      "AttestCheck": 10235,
      "AttestEvolution": 3013,
      "CommitHiddenTests": 1011,
      "AttestChampion": 1005,
-     "RevealReceipt": 104,
-     "PeerCheck": 94,
+     "RevealReceipt": 103,
+     "PeerCheck": 95,
      "SettleBatch": 79,
      "OpenSession": 43,
      "SetHosting": 35,
@@ -2188,7 +2153,7 @@
      "ExpireSample": 1
     },
     "computor_tx": 15264,
-    "burned": 2522914,
+    "burned": 2522962,
     "slashed": 201150,
     "oracle_fees": 360000,
     "oracle_queries": {

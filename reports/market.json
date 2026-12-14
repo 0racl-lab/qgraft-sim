@@ -45,15 +45,15 @@
     "qg-ternary-demo": 1000
    },
    "served": 3,
-   "checksPassed": 9,
+   "checksPassed": 10,
    "checksFailed": 1,
-   "checkRatePct": 15.81,
-   "bond": 99950000,
+   "checkRatePct": 50.0,
+   "bond": 99999000,
    "openSessions": 3,
    "maxSessions": 8,
-   "peerChecksDone": 12,
-   "peerEarnings": 2100,
-   "earned": 33851
+   "peerChecksDone": 10,
+   "peerEarnings": 2000,
+   "earned": 33839
   },
   {
    "index": 1,
@@ -70,7 +70,7 @@
    "bond": 100000000,
    "openSessions": 1,
    "maxSessions": 8,
-   "peerChecksDone": 7,
+   "peerChecksDone": 9,
    "peerEarnings": 0,
    "earned": 1947
   },
@@ -85,14 +85,14 @@
    },
    "served": 1,
    "checksPassed": 8,
-   "checksFailed": 1,
+   "checksFailed": 2,
    "checkRatePct": 50.0,
-   "bond": 99999000,
+   "bond": 99998000,
    "openSessions": 3,
    "maxSessions": 8,
    "peerChecksDone": 6,
-   "peerEarnings": 100,
-   "earned": 5328
+   "peerEarnings": 1100,
+   "earned": 6328
   },
   {
    "index": 3,
@@ -110,8 +110,8 @@
    "openSessions": 2,
    "maxSessions": 8,
    "peerChecksDone": 8,
-   "peerEarnings": 0,
-   "earned": 2946
+   "peerEarnings": 317,
+   "earned": 3263
   },
   {
    "index": 4,
@@ -124,12 +124,12 @@
    },
    "served": 2,
    "checksPassed": 5,
-   "checksFailed": 1,
+   "checksFailed": 2,
    "checkRatePct": 50.0,
-   "bond": 99999000,
+   "bond": 99998000,
    "openSessions": 1,
    "maxSessions": 8,
-   "peerChecksDone": 5,
+   "peerChecksDone": 7,
    "peerEarnings": 0,
    "earned": 4690
   },
@@ -148,7 +148,7 @@
    "bond": 0,
    "openSessions": 0,
    "maxSessions": 8,
-   "peerChecksDone": 7,
+   "peerChecksDone": 5,
    "peerEarnings": 1000,
    "earned": 3482
   },
@@ -163,14 +163,14 @@
    },
    "served": 0,
    "checksPassed": 17,
-   "checksFailed": 6,
+   "checksFailed": 4,
    "checkRatePct": 50.0,
-   "bond": 99896000,
+   "bond": 99947000,
    "openSessions": 5,
    "maxSessions": 8,
-   "peerChecksDone": 18,
-   "peerEarnings": 2033,
-   "earned": 38169
+   "peerChecksDone": 16,
+   "peerEarnings": 2933,
+   "earned": 38766
   },
   {
    "index": 7,
@@ -182,15 +182,15 @@
     "qg-ternary-demo": 1050
    },
    "served": 3,
-   "checksPassed": 7,
-   "checksFailed": 3,
+   "checksPassed": 8,
+   "checksFailed": 4,
    "checkRatePct": 50.0,
-   "bond": 99997000,
+   "bond": 99996000,
    "openSessions": 2,
    "maxSessions": 8,
    "peerChecksDone": 6,
-   "peerEarnings": 812,
-   "earned": 6632
+   "peerEarnings": 200,
+   "earned": 6020
   },
   {
    "index": 8,
@@ -203,14 +203,14 @@
    },
    "served": 1,
    "checksPassed": 21,
-   "checksFailed": 7,
+   "checksFailed": 5,
    "checkRatePct": 50.0,
-   "bond": 99993000,
+   "bond": 99995000,
    "openSessions": 7,
    "maxSessions": 8,
-   "peerChecksDone": 9,
-   "peerEarnings": 1000,
-   "earned": 41335
+   "peerChecksDone": 10,
+   "peerEarnings": 200,
+   "earned": 15348
   },
   {
    "index": 9,
@@ -228,9 +228,9 @@
    "bond": 0,
    "openSessions": 0,
    "maxSessions": 8,
-   "peerChecksDone": 12,
-   "peerEarnings": 2100,
-   "earned": 59119
+   "peerChecksDone": 13,
+   "peerEarnings": 2000,
+   "earned": 59423
   },
   {
    "index": 10,
@@ -248,9 +248,9 @@
    "bond": 99841000,
    "openSessions": 3,
    "maxSessions": 8,
-   "peerChecksDone": 11,
-   "peerEarnings": 1100,
-   "earned": 8415
+   "peerChecksDone": 6,
+   "peerEarnings": 712,
+   "earned": 8027
   },
   {
    "index": 11,
@@ -265,12 +265,12 @@
    "checksPassed": 17,
    "checksFailed": 4,
    "checkRatePct": 50.0,
-   "bond": 99996000,
+   "bond": 99947000,
    "openSessions": 5,
    "maxSessions": 8,
-   "peerChecksDone": 6,
-   "peerEarnings": 100,
-   "earned": 9703
+   "peerChecksDone": 12,
+   "peerEarnings": 200,
+   "earned": 9803
   }
  ],
  "operators": [
@@ -322,164 +322,164 @@
    "id": 0,
    "model": "qg-ternary-demo",
    "open": true,
-   "seeds": 23,
-   "bytes": 184,
-   "championScorePct": 36.7,
+   "seeds": 19,
+   "bytes": 152,
+   "championScorePct": 59.5,
    "authors": [
     "miner-0",
     "miner-1"
    ],
-   "royaltyPool": 17,
+   "royaltyPool": 9,
    "requestsServed": 12
   }
  ],
  "evolution": [
   {
    "epoch": 5,
-   "championBefore": 36.2,
-   "championAfter": 36.6,
+   "championBefore": 54.9,
+   "championAfter": 55.0,
    "grafted": "miner-1",
-   "seedsAfter": 6,
+   "seedsAfter": 4,
    "entries": [
     {
      "miner": "miner-0",
-     "seeds": 4,
-     "claimPct": 72.2,
-     "hiddenPct": 36.1,
+     "seeds": 2,
+     "claimPct": 81.87,
+     "hiddenPct": 54.9,
      "result": "verified, no gain"
     },
     {
      "miner": "miner-1",
-     "seeds": 6,
-     "claimPct": 72.53,
-     "hiddenPct": 36.6,
+     "seeds": 4,
+     "claimPct": 81.93,
+     "hiddenPct": 55.0,
      "result": "grafted"
     },
     {
      "miner": "miner-cheat",
      "seeds": 5,
      "claimPct": 99.99,
-     "hiddenPct": 36.2,
+     "hiddenPct": 54.8,
      "result": "rejected: claim did not reproduce"
     }
    ]
   },
   {
    "epoch": 6,
-   "championBefore": 35.3,
-   "championAfter": 35.4,
-   "grafted": "miner-1",
-   "seedsAfter": 9,
+   "championBefore": 58.1,
+   "championAfter": 58.1,
+   "grafted": null,
+   "seedsAfter": 4,
    "entries": [
     {
      "miner": "miner-0",
-     "seeds": 2,
-     "claimPct": 72.6,
-     "hiddenPct": 34.9,
+     "seeds": 4,
+     "claimPct": 82.02,
+     "hiddenPct": 58.1,
      "result": "verified, no gain"
     },
     {
      "miner": "miner-1",
-     "seeds": 3,
-     "claimPct": 72.64,
-     "hiddenPct": 35.4,
-     "result": "grafted"
+     "seeds": 4,
+     "claimPct": 82.16,
+     "hiddenPct": 58.0,
+     "result": "verified, no gain"
     },
     {
      "miner": "miner-cheat",
      "seeds": 5,
      "claimPct": 99.99,
-     "hiddenPct": 35.0,
+     "hiddenPct": 58.1,
      "result": "rejected: claim did not reproduce"
     }
    ]
   },
   {
    "epoch": 7,
-   "championBefore": 36.6,
-   "championAfter": 36.9,
-   "grafted": "miner-1",
-   "seedsAfter": 12,
+   "championBefore": 56.6,
+   "championAfter": 56.8,
+   "grafted": "miner-0",
+   "seedsAfter": 10,
    "entries": [
     {
      "miner": "miner-0",
-     "seeds": 2,
-     "claimPct": 72.73,
-     "hiddenPct": 36.5,
-     "result": "verified, no gain"
+     "seeds": 6,
+     "claimPct": 82.16,
+     "hiddenPct": 56.8,
+     "result": "grafted"
     },
     {
      "miner": "miner-1",
      "seeds": 3,
-     "claimPct": 72.73,
-     "hiddenPct": 36.9,
-     "result": "grafted"
+     "claimPct": 82.04,
+     "hiddenPct": 56.8,
+     "result": "verified, no gain"
     },
     {
      "miner": "miner-cheat",
      "seeds": 5,
      "claimPct": 99.99,
-     "hiddenPct": 36.5,
+     "hiddenPct": 56.5,
      "result": "rejected: claim did not reproduce"
     }
    ]
   },
   {
    "epoch": 8,
-   "championBefore": 37.5,
-   "championAfter": 38.0,
-   "grafted": "miner-1",
-   "seedsAfter": 18,
+   "championBefore": 56.9,
+   "championAfter": 57.0,
+   "grafted": "miner-0",
+   "seedsAfter": 17,
    "entries": [
     {
      "miner": "miner-0",
-     "seeds": 4,
-     "claimPct": 72.91,
-     "hiddenPct": 37.3,
-     "result": "verified, no gain"
+     "seeds": 7,
+     "claimPct": 82.42,
+     "hiddenPct": 57.0,
+     "result": "grafted"
     },
     {
      "miner": "miner-1",
-     "seeds": 6,
-     "claimPct": 72.93,
-     "hiddenPct": 38.0,
-     "result": "grafted"
+     "seeds": 2,
+     "claimPct": 82.2,
+     "hiddenPct": 57.0,
+     "result": "verified, no gain"
     },
     {
      "miner": "miner-cheat",
      "seeds": 5,
      "claimPct": 99.99,
-     "hiddenPct": 37.3,
+     "hiddenPct": 56.9,
      "result": "rejected: claim did not reproduce"
     }
    ]
   },
   {
    "epoch": 9,
-   "championBefore": 36.6,
-   "championAfter": 36.7,
-   "grafted": "miner-0",
-   "seedsAfter": 23,
+   "championBefore": 59.4,
+   "championAfter": 59.5,
+   "grafted": "miner-1",
+   "seedsAfter": 19,
    "entries": [
     {
      "miner": "miner-0",
-     "seeds": 5,
-     "claimPct": 73.07,
-     "hiddenPct": 36.7,
-     "result": "grafted"
+     "seeds": 2,
+     "claimPct": 82.47,
+     "hiddenPct": 59.4,
+     "result": "verified, no gain"
     },
     {
      "miner": "miner-1",
      "seeds": 2,
-     "claimPct": 73.0,
-     "hiddenPct": 36.5,
-     "result": "verified, no gain"
+     "claimPct": 82.51,
+     "hiddenPct": 59.5,
+     "result": "grafted"
     },
     {
      "miner": "miner-cheat",
      "seeds": 5,
      "claimPct": 99.99,
-     "hiddenPct": 36.3,
+     "hiddenPct": 59.4,
      "result": "rejected: claim did not reproduce"
     }
    ]
@@ -488,14 +488,14 @@
  "royalties": {
   "pool": 408,
   "paid": {
-   "miner-0": 85,
-   "miner-1": 306,
+   "miner-0": 273,
+   "miner-1": 126,
    "miner-cheat": 0
   }
  },
  "recentChecks": [
   {
-   "id": 121,
+   "id": 122,
    "model": "qg-ternary-demo",
    "server": "guardian-big-n3",
    "peer": "op-delta-n1",
@@ -504,21 +504,30 @@
    "kind": "session receipt"
   },
   {
-   "id": 120,
+   "id": 121,
    "model": "stand-in-2b",
    "server": "op-birch-n1",
-   "peer": "guardian-big-n4",
+   "peer": "guardian-big-n5",
    "status": "verified",
    "charged": 511,
    "kind": "session receipt"
   },
   {
-   "id": 119,
+   "id": 120,
    "model": "stand-in-2b",
    "server": "op-birch-n1",
    "peer": "guardian-big-n4",
    "status": "verified",
    "charged": 263,
+   "kind": "session receipt"
+  },
+  {
+   "id": 119,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n2",
+   "status": "verified",
+   "charged": 467,
    "kind": "session receipt"
   },
   {
@@ -536,7 +545,7 @@
    "server": "op-amber-n1",
    "peer": "guardian-big-n2",
    "status": "verified",
-   "charged": 467,
+   "charged": 538,
    "kind": "session receipt"
   },
   {
@@ -545,16 +554,16 @@
    "server": "op-amber-n1",
    "peer": "guardian-big-n2",
    "status": "verified",
-   "charged": 538,
+   "charged": 206,
    "kind": "session receipt"
   },
   {
    "id": 115,
    "model": "stand-in-2b",
-   "server": "op-amber-n1",
-   "peer": "op-delta-n1",
+   "server": "guardian-big-n4",
+   "peer": "op-amber-n2",
    "status": "verified",
-   "charged": 206,
+   "charged": 454,
    "kind": "session receipt"
   },
   {
@@ -563,7 +572,7 @@
    "server": "guardian-big-n4",
    "peer": "op-birch-n1",
    "status": "verified",
-   "charged": 454,
+   "charged": 175,
    "kind": "session receipt"
   },
   {
@@ -572,7 +581,7 @@
    "server": "guardian-big-n4",
    "peer": "op-delta-n1",
    "status": "verified",
-   "charged": 175,
+   "charged": 362,
    "kind": "session receipt"
   },
   {
@@ -581,16 +590,16 @@
    "server": "guardian-big-n4",
    "peer": "op-elm-n1",
    "status": "verified",
-   "charged": 362,
+   "charged": 263,
    "kind": "session receipt"
   },
   {
    "id": 111,
    "model": "stand-in-2b",
-   "server": "guardian-big-n4",
+   "server": "guardian-big-n1",
    "peer": "op-amber-n2",
    "status": "verified",
-   "charged": 263,
+   "charged": 292,
    "kind": "session receipt"
   },
   {
@@ -599,20 +608,11 @@
    "server": "guardian-big-n1",
    "peer": "op-amber-n1",
    "status": "verified",
-   "charged": 292,
-   "kind": "session receipt"
-  },
-  {
-   "id": 109,
-   "model": "stand-in-2b",
-   "server": "guardian-big-n1",
-   "peer": "op-amber-n1",
-   "status": "verified",
    "charged": 196,
    "kind": "session receipt"
   },
   {
-   "id": 108,
+   "id": 109,
    "model": "stand-in-2b",
    "server": "op-amber-n1",
    "peer": "guardian-big-n3",
@@ -621,12 +621,21 @@
    "kind": "session receipt"
   },
   {
+   "id": 108,
+   "model": "stand-in-2b",
+   "server": "op-amber-n1",
+   "peer": "guardian-big-n3",
+   "status": "verified",
+   "charged": 307,
+   "kind": "session receipt"
+  },
+  {
    "id": 107,
    "model": "stand-in-2b",
    "server": "op-amber-n1",
    "peer": "op-delta-n1",
    "status": "verified",
-   "charged": 307,
+   "charged": 330,
    "kind": "session receipt"
   },
   {
@@ -635,16 +644,16 @@
    "server": "op-amber-n1",
    "peer": "guardian-big-n4",
    "status": "verified",
-   "charged": 330,
+   "charged": 538,
    "kind": "session receipt"
   },
   {
    "id": 105,
    "model": "stand-in-2b",
-   "server": "op-amber-n1",
-   "peer": "guardian-big-n5",
+   "server": "guardian-big-n1",
+   "peer": "op-delta-n1",
    "status": "verified",
-   "charged": 538,
+   "charged": 394,
    "kind": "session receipt"
   },
   {
@@ -653,16 +662,16 @@
    "server": "guardian-big-n1",
    "peer": "op-amber-n2",
    "status": "verified",
-   "charged": 394,
+   "charged": 196,
    "kind": "session receipt"
   },
   {
    "id": 103,
-   "model": "stand-in-2b",
-   "server": "guardian-big-n1",
+   "model": "qg-ternary-demo",
+   "server": "op-delta-n1",
    "peer": "op-amber-n1",
    "status": "verified",
-   "charged": 196,
+   "charged": 4,
    "kind": "session receipt"
   },
   {
@@ -695,7 +704,7 @@
   {
    "id": 99,
    "model": "qg-ternary-demo",
-   "server": "op-delta-n1",
+   "server": "op-elm-n1",
    "peer": "guardian-big-n3",
    "status": "verified",
    "charged": 4,
@@ -731,10 +740,10 @@
   {
    "id": 95,
    "model": "qg-ternary-demo",
-   "server": "op-elm-n1",
-   "peer": "op-birch-n1",
+   "server": "guardian-big-n1",
+   "peer": "op-elm-n1",
    "status": "verified",
-   "charged": 4,
+   "charged": 3,
    "kind": "session receipt"
   },
   {
@@ -767,10 +776,10 @@
   {
    "id": 91,
    "model": "qg-ternary-demo",
-   "server": "guardian-big-n1",
-   "peer": "op-amber-n1",
+   "server": "op-birch-n1",
+   "peer": "guardian-big-n5",
    "status": "verified",
-   "charged": 3,
+   "charged": 4,
    "kind": "session receipt"
   },
   {
@@ -784,11 +793,11 @@
   },
   {
    "id": 89,
-   "model": "qg-ternary-demo",
-   "server": "op-birch-n1",
+   "model": "stand-in-2b",
+   "server": "guardian-big-n5",
    "peer": "op-amber-n1",
    "status": "verified",
-   "charged": 4,
+   "charged": 545,
    "kind": "session receipt"
   },
   {
@@ -812,8 +821,8 @@
   {
    "id": 86,
    "model": "qg-ternary-demo",
-   "server": "op-amber-n1",
-   "peer": "guardian-big-n1",
+   "server": "op-delta-n1",
+   "peer": "op-amber-n1",
    "status": "cheater slashed",
    "charged": 3,
    "kind": "session receipt"
@@ -830,9 +839,9 @@
   {
    "id": 84,
    "model": "qg-ternary-demo",
-   "server": "op-delta-n1",
-   "peer": "op-amber-n1",
-   "status": "cheater slashed",
+   "server": "op-birch-n1",
+   "peer": "op-delta-n1",
+   "status": "verified",
    "charged": 3,
    "kind": "session receipt"
   },
@@ -840,16 +849,7 @@
    "id": 83,
    "model": "qg-ternary-demo",
    "server": "op-birch-n1",
-   "peer": "op-amber-n1",
-   "status": "verified",
-   "charged": 3,
-   "kind": "session receipt"
-  },
-  {
-   "id": 82,
-   "model": "qg-ternary-demo",
-   "server": "op-birch-n1",
-   "peer": "guardian-big-n1",
+   "peer": "op-elm-n1",
    "status": "verified",
    "charged": 3,
    "kind": "session receipt"
@@ -896,13 +896,13 @@
   "receiptRoot": "855514ee4b1deffd"
  },
  "economics": {
-  "burnedTotal": 256500970,
-  "slashedTotal": 50329001,
+  "burnedTotal": 256225971,
+  "slashedTotal": 50279001,
   "oracleFeesDestroyed": 10000,
-  "verifierPool": 289,
+  "verifierPool": 648,
   "dividendPool": 31,
   "escrowHeld": 5024285,
-  "bondsHeld": 1599671000,
+  "bondsHeld": 1599721000,
   "epoch": 16,
   "tick": 1819,
   "split": {
@@ -913,8 +913,8 @@
   },
   "sessionsOpened": 43,
   "settlements": 79,
-  "checksTotal": 121,
-  "computorAttestations": 24595,
+  "checksTotal": 122,
+  "computorAttestations": 24094,
   "operatorCapPct": 30.0
  }
 }

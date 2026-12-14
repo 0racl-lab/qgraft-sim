@@ -28,7 +28,12 @@ def run(ctx):
               and c.sessions[old].finalizeTick == c.tick + C.SESSION_GRACE_TICKS)
 
     # can the contract hand the dead node straight back?
+    # test the moment the dead node has a free slot: it is still ACTIVE, so it is eligible again
+    dead = c.nodes[first.index]
+    saved = dead.openSessions
+    dead.openSessions = min(saved, dead.maxSessions - 1)
     picks = [c._pick_node(mb, 3000, salt=s, needCapacity=True) for s in range(200)]
+    dead.openSessions = saved
     back = picks.count(first.index)
     attempts = 0
     while True:
@@ -42,7 +47,7 @@ def run(ctx):
         ctx.check("with the fix, OpenSession skips the node the user just left", attempts == 1)
     elif back:
         ctx.finding("F5", "OpenSession can hand a user straight back to the node it just failed over from",
-                    f"The contract can't know a node is offline, so it stays eligible: in 200 trial picks the "
+                    f"The contract can't know a node is offline, so it stays eligible whenever it has a free slot: in 200 trial picks the "
                     f"dead node came back {back} times (~1 in {len(set(picks))}). Each bad pick costs the user "
                     "a transaction and locks that session's budget for the 120-tick grace period.",
                     "Add an optional excludeNode input to OpenSession (implemented here as fix 'open_exclude'); "
