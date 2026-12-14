@@ -42,14 +42,15 @@ def run(ctx):
         ctx.check("no oracle fee needed: only the deposit is held", w.ledger.burned == burned0
                   and c.heldDeposits == c.modelDeposit)
 
-    # model 1: a 2B-class stand-in, 25 shards of 50 MB (each under ContentRead's 64 MiB limit)
+    # model 1: a 2B-class ternary stand-in, 10 shards of 50 MB (~0.5 GB; each under ContentRead's 64 MiB limit,
+    # and at most 16 shards so ProposeModel fits QPI's 1,024-byte input limit)
     kind = ctx.config.get("backend", "fake")
     big = make_backend(kind)
-    shards1 = [w.oracles.host_sized(f"2b-shard-{i}", 50 * 2 ** 20) for i in range(25)]
-    out1 = c.invoke("ProposeModel", proposer, c.modelDeposit + 25 * fees, shardSha256=shards1, shardCount=25,
+    shards1 = [w.oracles.host_sized(f"2b-shard-{i}", 50 * 2 ** 20) for i in range(10)]
+    out1 = c.invoke("ProposeModel", proposer, c.modelDeposit + 10 * fees, shardSha256=shards1, shardCount=10,
                     specHash=big.spec_hash, creator=creator1, creatorBps=0, licence=C.LICENCE_APACHE2,
                     shortName="stand-in-2b")
-    ctx.check("2B stand-in proposed as 25 shards", out1["returnCode"] == C.OK)
+    ctx.check("2B stand-in proposed as 10 shards", out1["returnCode"] == C.OK)
 
     # rejected or stuck proposals
     bad_lic = c.invoke("ProposeModel", proposer, c.modelDeposit + fees, shardSha256=[shard0], shardCount=1,
@@ -95,7 +96,7 @@ def run(ctx):
     m0, m1 = c.models[out0["modelId"]], c.models[out1["modelId"]]
     ctx.check("both models confirmed -> CANDIDATE",
               m0.status == C.MODEL_CANDIDATE and m1.status == C.MODEL_CANDIDATE,
-              f"{bin(m1.shardsVerified).count('1')}/25 shards confirmed for the 2B stand-in")
+              f"{bin(m1.shardsVerified).count('1')}/10 shards confirmed for the 2B stand-in")
     ctx.check("shard over 64 MiB never confirms (stays VERIFYING)", c.models[out2["modelId"]].status == C.MODEL_VERIFYING)
     ctx.check("file nobody hosts never confirms (stays VERIFYING)", c.models[out3["modelId"]].status == C.MODEL_VERIFYING)
 

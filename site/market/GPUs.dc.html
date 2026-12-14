@@ -81,7 +81,7 @@ a{color:#2D54D8}a:hover{color:#1E3CA6}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
 <h2 class="h2">Machines</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{ classChips }}" as="f" hint-placeholder-count="5">
+<sc-for list="{{ classChips }}" as="f" hint-placeholder-count="6">
 <button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
 </sc-for></div>
 </div>
@@ -121,7 +121,7 @@ a{color:#2D54D8}a:hover{color:#1E3CA6}
 <div><h2 class="h2">Job templates</h2>
 <p style="margin: 4px 0 0; font-size: 14px" class="muted">Ready-made images, published by hash, for the work QGraft needs. Pick one, pick a machine; the output comes back by hash for Evaluate nodes to check.</p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{ tplChips }}" as="f" hint-placeholder-count="4">
+<sc-for list="{{ tplChips }}" as="f" hint-placeholder-count="5">
 <button type="button" class="chip" onClick="{{ f.go }}" aria-pressed="{{ f.on }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border-color: {{ f.bd }}">{{ f.label }}</button>
 </sc-for></div>
 </div>
@@ -133,6 +133,20 @@ a{color:#2D54D8}a:hover{color:#1E3CA6}
 </div>
 <p style="margin: 0; font-size: 15px; line-height: 1.5"><strong>Example job:</strong> {{ tJob }}</p>
 <p style="margin: 0; font-size: 14px; line-height: 1.5" class="muted">{{ tNote }}</p>
+<sc-if value="{{ isDevkit }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #ECEAE3">
+<h3 style="margin: 0; font-size: 16px">Recent DevKit jobs</h3>
+<p style="margin: 0; font-size: 14px" class="muted">Real runs of the template, from its own tests. Re-running a job from scratch in a separate work directory gave the same verdict hash.</p>
+<div style="overflow-x: auto; border: 1px solid #E2E0D8; border-radius: 14px; background: #FFFFFF" aria-label="Recent DevKit jobs">
+<table class="t" style="min-width: 760px"><thead><tr><th scope="col">Job</th><th scope="col">Stages</th><th scope="col">Verdict</th><th scope="col">Verdict hash</th></tr></thead><tbody>
+<tr><th scope="row" style="font-weight: 600">QTIP task: candidate contract vs hidden tests</th><td>compile · verify · unit 3/3</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">Pass</span></td><td style="font-family: ui-monospace, monospace; font-size: 13px">ec6865bf5d2e…</td></tr>
+<tr><th scope="row" style="font-weight: 600">QTIP task: a wrong candidate (no refund on a bad tip)</th><td>unit 2/3: BadTipsAreRefunded failed</td><td><span class="pill" style="background: #FBE4E4; color: #9B1C1C">Fail</span></td><td style="font-family: ui-monospace, monospace; font-size: 13px">dc98e1f76e55…</td></tr>
+<tr><th scope="row" style="font-weight: 600">QGraft.h v8.1 with the oracle add-on</th><td>compile · verify · unit 4/4</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">Pass</span></td><td style="font-family: ui-monospace, monospace; font-size: 13px">d1bdd288b139…</td></tr>
+<tr><th scope="row" style="font-weight: 600">QGraft.h v7</th><td>compile: array size not 2^N (QGraft.h:2087), ProposeModel input too large (QGraft.h:1014)</td><td><span class="pill" style="background: #FBE4E4; color: #9B1C1C">Fail</span></td><td style="font-family: ui-monospace, monospace; font-size: 13px">9b93267109a2…</td></tr>
+<tr><th scope="row" style="font-weight: 600">QRig.h</th><td>compile · verify</td><td><span class="pill" style="background: #E1F2EF; color: #0D5F55">Pass</span></td><td style="font-family: ui-monospace, monospace; font-size: 13px">764a0e78adb1…</td></tr>
+</tbody></table></div>
+</div>
+</sc-if>
 </section>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
@@ -142,7 +156,7 @@ a{color:#2D54D8}a:hover{color:#1E3CA6}
 <tr><th scope="row" style="font-weight: 600">Class 0</th><td class="num">4,096 × 4,096</td><td>RTX 3090 / 4080 tier</td><td class="num">1</td></tr>
 <tr><th scope="row" style="font-weight: 600">Class 1</th><td class="num">8,192 × 8,192</td><td>RTX 4090, A6000</td><td class="num">3</td></tr>
 <tr><th scope="row" style="font-weight: 600">Class 2</th><td class="num">12,288 × 12,288</td><td>A100, L40S</td><td class="num">2</td></tr>
-<tr><th scope="row" style="font-weight: 600">Class 3</th><td class="num">16,384 × 16,384</td><td>H100, H200</td><td class="num">2</td></tr>
+<tr><th scope="row" style="font-weight: 600">Class 3</th><td class="num">16,384 × 16,384</td><td>H100, H200</td><td class="num">2</td></tr><tr><th scope="row" style="font-weight: 600">CPU</th><td class="num">1,024 × 1,024</td><td>Servers for DevKit and Env-build jobs</td><td class="num">3</td></tr>
 </tbody></table></div>
 <p style="margin: 0; font-size: 14px; line-height: 1.5" class="muted">Sizes are starting values to be calibrated on real GPUs, then changed by shareholder vote. The work grows with n³, so the right class finishes in seconds and a weaker card can't keep up.</p>
 </section>
@@ -166,16 +180,18 @@ renderVals() {
 const mkChips = (labels, cur, key) => labels.map(l => ({label: l, on: String(l === cur),
   bg: l === cur ? '#15171C' : '#FFFFFF', fg: l === cur ? '#FFFFFF' : '#15171C', bd: l === cur ? '#15171C' : '#D5D2C8',
   go: () => this.setState({[key]: l})}));
-const M = [{"provider": "gpu-north", "gpu": "H100 SXM 80 GB", "count": 8, "region": "EU North", "cls": 3, "price": 18000000, "passed": 214, "total": 214, "status": "Available"}, {"provider": "lab-sigma", "gpu": "A100 80 GB", "count": 4, "region": "US East", "cls": 2, "price": 6000000, "passed": 330, "total": 330, "status": "Available"}, {"provider": "op-birch", "gpu": "H100 PCIe 80 GB", "count": 1, "region": "EU West", "cls": 3, "price": 2400000, "passed": 96, "total": 97, "status": "Rented"}, {"provider": "op-elm", "gpu": "L40S 48 GB", "count": 2, "region": "EU West", "cls": 2, "price": 2000000, "passed": 58, "total": 58, "status": "Available"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 4, "region": "UK", "cls": 1, "price": 1900000, "passed": 12, "total": 12, "status": "New"}, {"provider": "guardian-big", "gpu": "RTX A6000 48 GB", "count": 2, "region": "EU Central", "cls": 1, "price": 1100000, "passed": 120, "total": 120, "status": "Rented"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 1, "region": "UK", "cls": 1, "price": 500000, "passed": 410, "total": 412, "status": "Available"}, {"provider": "home-gpu-7", "gpu": "RTX 3090 24 GB", "count": 1, "region": "UK", "cls": 0, "price": 300000, "passed": 61, "total": 64, "status": "Available"}];
-const T = {"Train": {"base": "nanoGPT + TPA + flash-linear-attention + lm-evaluation-harness, all MIT, plus QGraft's ternary BitLinear layer", "url": "https://github.com/karpathy/nanoGPT", "lic": "MIT throughout", "runs": "Class 1\u20133 GPUs: single cards for small sweeps, 8-GPU nodes for larger runs", "out": "Checkpoint, pinned by hash", "check": "Evaluate nodes re-run the benchmarks; scores must agree within a tolerance", "job": "Architecture bake-off: MHA vs TPA vs Gated DeltaNet at 125M, same FineWeb-Edu shards by hash, 12 slots each on class 3", "note": "fp32/bf16 training, so GPU scores agree only roughly. The bit-exact check comes later, on the ternary checkpoint on CPU."}, "Env-build": {"base": "Skill2Env: turns Agent Skills into terminal tasks with tests", "url": "https://github.com/NVlabs/Skill2Env", "lic": "Apache-2.0", "runs": "CPU nodes with Docker, no GPU needed", "out": "Task folders by hash: instruction, Dockerfile, test.sh, rubric, reference solution", "check": "Re-run each task's test.sh against its reference solution", "job": "QPI curriculum: Skills for contract rules and patterns become tasks that compile code and run the contract harness", "note": "Only test.sh decides payouts. Tasks are made by a commercial coding agent, so they train the coder model but never decide lineage grafts."}, "Fold": {"base": "Boltz (MIT) or OpenFold3 (Apache-2.0): protein structure prediction, seeds fixed", "url": "https://github.com/jwohlwend/boltz", "lic": "MIT / Apache-2.0", "runs": "Class 2\u20133 GPUs with the alignment databases cached (Fold-ready machines)", "out": "Structure files and confidence scores, listed in a result manifest by SHA-256, encrypted to the client", "check": "Evaluate nodes re-fold a random sample; structures must agree within a tolerance. Or a private check by the client", "job": "Fold 200 candidate binders against one target for a lab: book slots, upload the job encrypted, collect results by hash", "note": "Part of the rent is held back until the sample check passes and the files match the manifest. Not for AlphaFold 3, whose terms forbid resale."}, "Rollout / serve": {"base": "vLLM with FlashSampling: sampling fused into the last matrix multiply", "url": "https://github.com/FlashSampling/FlashSampling", "lic": "Apache-2.0", "runs": "NVIDIA GPUs", "out": "Rollouts and RL data", "check": "Sampled re-runs, compared statistically", "job": "RL rollouts for the coder model against Env-build tasks, on 1\u00d7 H100 per worker", "note": "Up to about 10% less time per token on small models. Exact in distribution, not bit-identical across GPUs: for speed, not for answers peers must reproduce."}};
+const M = [{"provider": "gpu-north", "gpu": "H100 SXM 80 GB", "count": 8, "region": "EU North", "cls": 3, "price": 18000000, "passed": 214, "total": 214, "status": "Available"}, {"provider": "lab-sigma", "gpu": "A100 80 GB", "count": 4, "region": "US East", "cls": 2, "price": 6000000, "passed": 330, "total": 330, "status": "Available"}, {"provider": "op-birch", "gpu": "H100 PCIe 80 GB", "count": 1, "region": "EU West", "cls": 3, "price": 2400000, "passed": 96, "total": 97, "status": "Rented"}, {"provider": "op-elm", "gpu": "L40S 48 GB", "count": 2, "region": "EU West", "cls": 2, "price": 2000000, "passed": 58, "total": 58, "status": "Available"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 4, "region": "UK", "cls": 1, "price": 1900000, "passed": 12, "total": 12, "status": "New"}, {"provider": "guardian-big", "gpu": "RTX A6000 48 GB", "count": 2, "region": "EU Central", "cls": 1, "price": 1100000, "passed": 120, "total": 120, "status": "Rented"}, {"provider": "rig-ten", "gpu": "RTX 4090 24 GB", "count": 1, "region": "UK", "cls": 1, "price": 500000, "passed": 410, "total": 412, "status": "Available"}, {"provider": "home-gpu-7", "gpu": "RTX 3090 24 GB", "count": 1, "region": "UK", "cls": 0, "price": 300000, "passed": 61, "total": 64, "status": "Available"}, {"provider": "devbox-amber", "gpu": "CPU \u00b7 16 vCPU \u00b7 64 GB RAM", "count": 1, "region": "EU West", "cls": "CPU", "price": 150000, "passed": 88, "total": 88, "status": "Available"}, {"provider": "guardian-ram", "gpu": "CPU \u00b7 32 vCPU \u00b7 128 GB RAM", "count": 1, "region": "EU Central", "cls": "CPU", "price": 260000, "passed": 40, "total": 40, "status": "Available"}, {"provider": "home-lab-3", "gpu": "CPU \u00b7 8 vCPU \u00b7 32 GB RAM", "count": 1, "region": "UK", "cls": "CPU", "price": 70000, "passed": 15, "total": 15, "status": "New"}];
+const T = {"Train": {"base": "nanoGPT + TPA + flash-linear-attention + lm-evaluation-harness, all MIT, plus QGraft's ternary BitLinear layer", "url": "https://github.com/karpathy/nanoGPT", "lic": "MIT throughout", "runs": "Class 1\u20133 GPUs: single cards for small sweeps, 8-GPU nodes for larger runs", "out": "Checkpoint, pinned by hash", "check": "Evaluate nodes re-run the benchmarks; scores must agree within a tolerance", "job": "Architecture bake-off: MHA vs TPA vs Gated DeltaNet at 125M, same FineWeb-Edu shards by hash, 12 slots each on class 3", "note": "fp32/bf16 training, so GPU scores agree only roughly. The bit-exact check comes later, on the ternary checkpoint on CPU."}, "Env-build": {"base": "Skill2Env: turns Agent Skills into terminal tasks with tests", "url": "https://github.com/NVlabs/Skill2Env", "lic": "Apache-2.0", "runs": "CPU nodes with Docker, no GPU needed", "out": "Task folders by hash: instruction, Dockerfile, test.sh, rubric, reference solution", "check": "Re-run each task's test.sh against its reference solution", "job": "QPI curriculum: Skills for contract rules and patterns become tasks that compile code and run the contract harness", "note": "Only test.sh decides payouts. Tasks are made by a commercial coding agent, so they train the coder model but never decide lineage grafts."}, "Fold": {"base": "Boltz (MIT) or OpenFold3 (Apache-2.0): protein structure prediction, seeds fixed", "url": "https://github.com/jwohlwend/boltz", "lic": "MIT / Apache-2.0", "runs": "Class 2\u20133 GPUs with the alignment databases cached (Fold-ready machines)", "out": "Structure files and confidence scores, listed in a result manifest by SHA-256, encrypted to the client", "check": "Evaluate nodes re-fold a random sample; structures must agree within a tolerance. Or a private check by the client", "job": "Fold 200 candidate binders against one target for a lab: book slots, upload the job encrypted, collect results by hash", "note": "Part of the rent is held back until the sample check passes and the files match the manifest. Not for AlphaFold 3, whose terms forbid resale."}, "Rollout / serve": {"base": "vLLM with FlashSampling: sampling fused into the last matrix multiply", "url": "https://github.com/FlashSampling/FlashSampling", "lic": "Apache-2.0", "runs": "NVIDIA GPUs", "out": "Rollouts and RL data", "check": "Sampled re-runs, compared statistically", "job": "RL rollouts for the coder model against Env-build tasks, on 1\u00d7 H100 per worker", "note": "Up to about 10% less time per token on small models. Exact in distribution, not bit-identical across GPUs: for speed, not for answers peers must reproduce."}, "DevKit": {"base": "aio-qubic-dev-kit (core-lite, oracle machine), pinned by commit, with the qubic-oracle-designs add-on and a job runner", "url": "https://github.com/0racl-lab/qrig/tree/main/templates/devkit", "lic": "runner MIT / Apache-2.0; the kit itself publishes no licence yet", "runs": "CPU machines: 4 GB to compile, 16 GB for unit tests, 32 GB and AVX2 for a full local testnet", "out": "result.json: per-stage results, log hashes and a verdict hash", "check": "A second machine re-runs the job; the verdict hashes must match exactly", "job": "QGraft.h: compile against core-lite's real QPI, contract-verify, and 4 unit tests in core's own framework. Its first run found four bugs the mock QPI missed", "note": "This is where QGraft's QPI assistant is graded: a task's hidden tests go in, a verdict comes out. Jobs never need keys or seeds; the full-testnet stage is wiped after every job."}};
 const st = this.state || {};
 const cls = st.cls || 'All classes';
 const sel = st.sel === undefined ? 0 : st.sel;
 const slots = st.slots || 24;
 const f = n => n.toLocaleString('en-GB');
 const statusStyle = s => s === 'Rented' ? ['#F0EEE7', '#3E4250'] : s === 'New' ? ['#E8EDFC', '#2343B8'] : ['#E1F2EF', '#0D5F55'];
-const rows = M.map((m, i) => ({...m, i})).filter(m => cls === 'All classes' || cls === 'Class ' + m.cls).map(m => ({
-  name: m.count + '× ' + m.gpu, provider: m.provider, region: m.region, cls: 'Class ' + m.cls,
+const clsName = c => c === 'CPU' ? 'CPU' : 'Class ' + c;
+const rows = M.map((m, i) => ({...m, i})).filter(m => cls === 'All classes' || cls === clsName(m.cls)).map(m => ({
+  name: (m.cls === 'CPU' ? '' : m.count + '× ') + m.gpu, provider: m.provider, region: m.region,
+  cls: m.cls === 'CPU' ? 'CPU · DevKit-ready' : 'Class ' + m.cls,
   price: f(m.price), record: m.passed + ' / ' + m.total, rate: (100 * m.passed / m.total).toFixed(1) + '%',
   status: m.status, sbg: statusStyle(m.status)[0], sfg: statusStyle(m.status)[1],
   rowBg: m.i === sel ? '#F1F4FD' : '#FFFFFF', canBook: m.status !== 'Rented',
@@ -190,11 +206,12 @@ const slotChips = [1, 6, 24, 72].map(n => ({label: n + (n === 1 ? ' hour' : ' ho
 const tk = st.tpl || 'Train';
 const t = T[tk];
 return {
-  tplChips: mkChips(Object.keys(T), tk, 'tpl'),
+  tplChips: mkChips(Object.keys(T), tk, 'tpl'), isDevkit: tk === 'DevKit',
   tBase: t.base, tRuns: t.runs, tOut: t.out, tCheck: t.check, tJob: t.job, tNote: t.note, tUrl: t.url, tLic: t.lic,
-  classChips: mkChips(['All classes', 'Class 0', 'Class 1', 'Class 2', 'Class 3'], cls, 'cls'),
+  classChips: mkChips(['All classes', 'Class 0', 'Class 1', 'Class 2', 'Class 3', 'CPU'], cls, 'cls'),
   rows, slotChips, empty: rows.length === 0,
-  selName: m.count + '× ' + m.gpu, selProv: m.provider + ' · ' + m.region + ' · class ' + m.cls,
+  selName: (m.cls === 'CPU' ? '' : m.count + '× ') + m.gpu,
+  selProv: m.provider + ' · ' + m.region + ' · ' + (m.cls === 'CPU' ? 'CPU, DevKit-ready' : 'class ' + m.cls),
   rent: f(rent), fee: f(fee), total: f(rent + fee), toProvider: f(Math.round(rent * 0.98)), burned: f(Math.round(rent * 0.02)),
   penalty: f(m.price * 3), slots
 };

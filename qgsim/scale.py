@@ -66,9 +66,9 @@ def run_scale(n_nodes, minutes=10, profile=None, settle_every=8, fixes=(), seed=
     proposer = h("scale-proposer")
     w.fund(proposer, 10 ** 12)
     big = FakeBackend()
-    shards = [w.oracles.host_sized(f"s{i}", 50 * 2 ** 20) for i in range(25)]
-    out = c.invoke("ProposeModel", proposer, c.modelDeposit + 25 * w.oracles.content_fee, shardSha256=shards,
-                   shardCount=25, specHash=big.spec_hash, creator=h("scale-creator"), creatorBps=0,
+    shards = [w.oracles.host_sized(f"s{i}", 50 * 2 ** 20) for i in range(10)]
+    out = c.invoke("ProposeModel", proposer, c.modelDeposit + 10 * w.oracles.content_fee, shardSha256=shards,
+                   shardCount=10, specHash=big.spec_hash, creator=h("scale-creator"), creatorBps=0,
                    licence=C.LICENCE_APACHE2, shortName="stand-in-2b")
     mid = out["modelId"]
     w.advance(3)
