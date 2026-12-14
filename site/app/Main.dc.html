@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QGraft: new task</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0E7C66}a:hover{color:#0A5C4C}
+.side a{color:#121614;text-decoration:none}
+.side a:hover{background:#E7ECEA}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#56605B}
+.link{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:#0E7C66;cursor:pointer;min-height:28px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.code{margin:0;padding:14px 16px;border-radius:12px;background:#F6F8F7;border:1px solid #E3E7E5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;white-space:pre;overflow-x:auto;color:#1B2420}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:640px;font-size:15px}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #E3E7E5;text-align:left}
+.t thead th{font-size:12px;font-weight:600;color:#56605B;letter-spacing:0.04em;text-transform:uppercase;background:#F3F5F4}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.t .num{text-align:right}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'DM Sans', system-ui, sans-serif; color: #121614; background: #FFFFFF">
+<aside class="side" style="flex: 1 1 280px; max-width: 100%; box-sizing: border-box; background: #F3F5F4; border-right: 1px solid #E3E7E5; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#0E7C66"></rect><path d="M11.5 10L7.5 15l4 5M18.5 10l4 5-4 5M16.2 8.5l-2.4 13" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-family: Sora, sans-serif; font-weight: 700; font-size: 18px">QGraft</span><span style="font-size: 12px; color: #56605B">The Qubic specialist</span></span>
+</a>
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D9DFDC; font-weight: 600; font-size: 15px">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="#121614" stroke-width="1.8" stroke-linecap="round"></path></svg>
+New task
+</a>
+<nav aria-label="Recent sessions" style="display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 8px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #56605B">Recent</div>
+<a href="Session.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: transparent">
+<span style="font-size: 15px; font-weight: 600">Vault contract: Deposit and Withdraw</span>
+<span style="font-size: 13px; color: #3F4843">Write QPI · open · 2,352 QU used</span>
+</a>
+</nav>
+<a href="Wallet.dc.html" style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D9DFDC">
+<span style="font-size: 13px; color: #56605B">Wallet</span>
+<span style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 600">999,800,000 QU</span>
+<span style="font-size: 13px; color: #56605B">196,648 held in 1 open session</span>
+</a>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; padding: 48px 32px 56px; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<h1 style="margin: 0; font-family: Sora, sans-serif; font-size: 36px; line-height: 1.15; letter-spacing: -0.01em">What are you working on?</h1>
+<p style="margin: 10px 0 0; font-size: 17px; line-height: 1.55; color: #3F4843">QGraft knows Qubic: QPI contracts, proposals, the core and the docs. Pay per answer in QU, with every answer signed and some re-checked by other nodes.</p>
+</div>
+
+<section aria-label="Task" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ tasks }}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="text-align: left; padding: 16px; border-radius: 14px; border: 2px solid {{ t.ring }}; background: {{ t.bg }}; font: inherit; color: #121614; cursor: pointer; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: Sora, sans-serif; font-size: 16px; font-weight: 600">{{ t.name }}</span>
+<span style="font-size: 14px; line-height: 1.45; color: #3F4843">{{ t.what }}</span>
+</button>
+</sc-for>
+</section>
+
+<form onSubmit="{{ noop }}" style="display: flex; flex-direction: column; gap: 10px">
+<label for="ask" style="font-size: 14px; font-weight: 600">Your task</label>
+<div style="border: 1px solid #D9DFDC; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(18,22,20,0.06)">
+<textarea id="ask" rows="4" placeholder="{{ placeholder }}" style="width: 100%; box-sizing: border-box; border: 0; outline: none; resize: vertical; font: inherit; font-size: 16px; line-height: 1.5; color: #121614; background: transparent"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between">
+<span style="font-size: 13px; color: #56605B; flex: 1 1 300px">{{ taskChecks }}</span>
+<a href="Session.dc.html" class="btn" style="display: inline-flex; align-items: center; background: #0E7C66; color: #FFFFFF; text-decoration: none; font-size: 15px">Start session</a>
+</div>
+</div>
+</form>
+
+<section aria-label="Model" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Model</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ models }}" as="m" hint-placeholder-count="2">
+<button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="text-align: left; padding: 16px; border-radius: 14px; border: 2px solid {{ m.ring }}; background: {{ m.bg }}; font: inherit; color: #121614; cursor: pointer; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-size: 16px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; font-weight: 600; color: #56605B">{{ m.tag }}</span></span>
+<span style="font-size: 14px; line-height: 1.45; color: #3F4843">{{ m.what }}</span>
+<span style="font-size: 14px; font-weight: 600; color: #0A5C4C">{{ m.price }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Privacy and budget" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Where it runs</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ tiers }}" as="b" hint-placeholder-count="2">
+<button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ b.ring }}; background: {{ b.bg }}; color: {{ b.fg }}; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">{{ b.label }}</button>
+</sc-for></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3F4843">{{ tierNote }}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Budget</h2>
+<sc-if value="{{ showBudget }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ budgets }}" as="b" hint-placeholder-count="3">
+<button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ b.ring }}; background: {{ b.bg }}; color: {{ b.fg }}; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">{{ b.label }}</button>
+</sc-for></div>
+</sc-if>
+<p style="margin: 0; font-size: 14px; color: #3F4843"><strong>{{ summary }}</strong>. Held by the contract, not the node; what you don't use comes back when you close.</p>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const task = st.task || 'write';
+const model = st.model || 'coder';
+const budget = st.budget || 200000;
+const tier = st.tier || 'public';
+const T = [{"id": "write", "name": "Write or fix QPI", "what": "Procedures, functions and state, written to QPI's rules.", "checks": "Your client compiles it under QPI's rules and runs contract-verify before you see it.", "ph": "Describe the procedure: inputs, outputs, state changes, fees\u2026"}, {"id": "review", "name": "Review a proposal", "what": "What a contract proposal does, what changed, what looks risky.", "checks": "Structured verdict: each risk with its kind and line, so it can be re-checked exactly.", "ph": "Paste the proposal text or the contract's code\u2026"}, {"id": "audit", "name": "Audit a contract", "what": "A first pass against a library of known Qubic bug patterns.", "checks": "Findings tied to lines. A first pass, not a substitute for a human audit.", "ph": "Paste the contract, or the procedures to focus on\u2026"}, {"id": "docs", "name": "Ask the docs", "what": "Answers from the pinned Qubic docs and code, with sources.", "checks": "Every answer names the source it came from.", "ph": "Ask about QPI, ticks, epochs, contracts, oracles\u2026"}];
+const tasks = T.map((t) => ({ ...t, pressed: t.id === task ? 'true' : 'false', ring: t.id === task ? '#0E7C66' : '#D9DFDC',
+  bg: t.id === task ? '#F4FBF9' : '#FFFFFF', pick: () => this.setState({ task: t.id }) }));
+const cur = T.find((t) => t.id === task);
+const models = [
+  { id: 'coder', name: 'QGraft QPI coder', tag: '10 hosts', what: 'The specialist for writing, reviewing and explaining Qubic contracts.', price: 'About 330 QU per typical reply', per: 330 },
+  { id: 'tern', name: 'qg-ternary-demo', tag: 'Evolving', what: 'Tiny demo of the evolution loop: QPI div and mod, improved by miners.', price: 'About 3 QU per reply', per: 3 }
+].map((m) => ({ ...m, pressed: m.id === model ? 'true' : 'false', ring: m.id === model ? '#0E7C66' : '#D9DFDC', bg: m.id === model ? '#F4FBF9' : '#FFFFFF', pick: () => this.setState({ model: m.id }) }));
+const budgets = [50000, 200000, 500000].map((v) => ({ label: v.toLocaleString('en-GB') + ' QU', pressed: v === budget ? 'true' : 'false', bg: v === budget ? '#0E7C66' : '#FFFFFF', fg: v === budget ? '#FFFFFF' : '#121614', ring: v === budget ? '#0E7C66' : '#D9DFDC', pick: () => this.setState({ budget: v }) }));
+const tiers = [['public', 'Public'], ['local', 'Local']].map(([id, label]) => ({ label, pressed: id === tier ? 'true' : 'false', bg: id === tier ? '#0E7C66' : '#FFFFFF', fg: id === tier ? '#FFFFFF' : '#121614', ring: id === tier ? '#0E7C66' : '#D9DFDC', pick: () => this.setState({ tier: id }) }));
+const per = models.find((m) => m.id === model).per;
+const replies = Math.floor((budget - 1000) / per);
+const approx = replies > 1000 ? Math.round(replies / 1000).toLocaleString('en-GB') + ',000' : (Math.round(replies / 10) * 10).toLocaleString('en-GB');
+return {
+  tasks, models, budgets, tiers,
+  taskChecks: cur.checks, placeholder: cur.ph,
+  tierNote: tier === 'public'
+    ? 'Public: a node answers and other nodes may re-run it, so they see your prompt. Fine for published contracts and docs questions.'
+    : 'Local: the model runs on your own machine. Use it for unreleased contracts and undisclosed bugs; nobody else sees the code.',
+  summary: tier === 'local' ? 'Runs on your machine · no budget needed' : budget.toLocaleString('en-GB') + ' QU budget · about ' + approx + ' replies',
+  showBudget: tier === 'public',
+  noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+};
+}
+}
+</script>
+</body>
+</html>

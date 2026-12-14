@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 0racl-lab
 """
-build_static.py - turn the design pages in site/market and site/chat into a plain static site.
+build_static.py - turn the design pages in site/market and site/app into a plain static site.
 
     python3 export_market.py          # simulate, write reports/market.json
     python3 site/build_portal.py      # market pages from that snapshot
-    python3 site/build_static.py      # -> _site/ (index.html, market/, chat/, dc-lite.js)
+    python3 site/build_static.py      # -> _site/ (index.html, market/, app/, dc-lite.js)
 
 Each page becomes ordinary HTML: its markup sits in a <template>, and dc-lite.js fills in
 the values, repeats and conditions from the page's own Component class and re-renders
@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "_site")
-SECTIONS = {"market": "QGraft Market", "chat": "QGraft Chat"}
+SECTIONS = {"market": "QGraft Market", "app": "QGraft"}
 
 
 def out_name(fn):
@@ -106,10 +106,10 @@ small{color:#5B6070}
 <body>
 <main>
 <h1>QGraft mockups</h1>
-<p>Front-end mockups for QGraft, a verifiable AI inference market on Qubic. The numbers come from
+<p>Front-end mockups for QGraft, a Qubic-native AI specialist for smart contracts, with verified answers. The numbers come from
 <a href="https://github.com/0racl-lab/qgraft-sim">qgraft-sim</a>, rebuilt each time the simulation runs; pages say where data is a placeholder.</p>
 <div class="grid">
-<a class="card" href="chat/"><strong>QGraft Chat</strong><p>For people who chat: pick a model, set a budget, sign a receipt per reply.</p></a>
+<a class="card" href="app/"><strong>QGraft</strong><p>For Qubic developers and computors: write and fix QPI, review proposals, audit contracts, ask the docs.</p></a>
 <a class="card" href="market/"><strong>QGraft Market</strong><p>For the people who run it: nodes, GPU rentals, lineages, training, tests and checks.</p></a>
 </div>
 <p><small>Mockups only. Nothing here connects to Qubic or moves QU. By 0racl-lab.</small></p>

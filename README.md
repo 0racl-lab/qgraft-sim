@@ -154,7 +154,7 @@ qgsim/steps/            the 15 steps
 tests/                  unit tests + end-to-end runs in both modes
 reports/                the last run's reports
 export_market.py        snapshot for the mockup pages -> reports/market.json
-site/                   the mockup pages (market/, chat/), builders and dc-lite.js
+site/                   the mockup pages (market/, app/), builders and dc-lite.js
 ```
 
 ## Mockup site
@@ -180,7 +180,7 @@ once under **Settings > Pages > Source: GitHub Actions**. The site appears at
 `https://0racl-lab.github.io/qgraft-sim/`, with the raw snapshot at `/market.json`.
 
 What updates on each run: the market overview, nodes, lineages, checks and money, and the live
-test generators. Fixed: the chat pages' figures, and the placeholder GPU listings, datasets and
+test generators. Fixed: the app pages' figures, and the placeholder GPU listings, datasets and
 proposed generators, which say so on the page.
 
 ## Tests
