@@ -62,7 +62,7 @@ Run one step with `--step N`. Steps 1 to N−1 then run quietly first, because e
 
 QGraft is a Qubic specialist, so the evolution step improves a QPI skill rather than arithmetic. The toy task is QPI's own integer semantics: contracts must use `div` and `mod` instead of `/` and `%`, and those return 0 for a zero divisor, where plain C++ would crash. Prompts look like `17/05=` and `17%00=`.
 
-The generator never decides what's right in Python. `qgsim/engine/qpi/table.cpp` includes `div` and `mod` exactly as defined in QGraft's mock QPI, is compiled with g++ or clang and run over every pair 0–99, and its output is the answer key, cached in `table.txt` with the hash of its sources. That is the README's principle in miniature: Qubic's own code, not a judge, decides what counts as an improvement. Confirm the zero-divisor result against qubic/core's `qpi.h`.
+The generator never decides what's right in Python. `qgsim/engine/qpi/table.cpp` includes `div` and `mod` exactly as defined in qubic/core's `qpi.h`, is compiled with g++ or clang and run over every pair 0–99, and its output is the answer key, cached in `table.txt` with the hash of its sources. That is the README's principle in miniature: Qubic's own code, not a judge, decides what counts as an improvement.
 
 The base model learns addition and subtraction well and `div`/`mod` only partly (about 68% and 46% on fresh problems). Over five epochs of the export run, miners graft 19 seeds, the champion improves within each epoch, and the cheating miner is rejected every time. Gains are small, as in the prototype: random seed flips nudge a model, they don't teach it a new skill quickly.
 
